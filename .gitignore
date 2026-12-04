@@ -32,3 +32,14 @@ yarn-error.log*
 
 # vercel
 .vercel
+next-env.d.ts
+
+# playwright screenshots
+.playwright-mcp/
+*.tsbuildinfo
+
+# Claude Code
+.claude/
+
+# Written by next dev
+AGENTS.md

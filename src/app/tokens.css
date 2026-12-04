@@ -1,0 +1,269 @@
+/* ---------- Colour ---------- */
+
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --ink: #161a22;
+  --muted: #5b6372;
+  --line: #dce1e8;
+  --link: #2f5bd3;
+  --select: #e4ecfd;
+
+  --k-document: #3e6fe0;
+  --k-font: #138f9e;
+  --k-script: #d0901a;
+  --k-fetch: #7a8596;
+  --k-style: #9a5fd6;
+  --k-wasm: #5a54c8;
+  --k-image: #2e9e68;
+
+  --m-fcp: #2e9e68;
+  --m-lcp: #d6453d;
+  --m-load: #3e6fe0;
+  --merged: #8250df;
+
+  color-scheme: light;
+}
+
+/* Dark follows the OS until the toggle sets data-theme on <html>. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15181e;
+    --surface: #1c2028;
+    --surface-2: #20252e;
+    --ink: #e8ebf1;
+    --muted: #99a2b3;
+    --line: #2c323d;
+    --link: #8fb0ff;
+    --select: #26334d;
+    --k-document: #6f97f5;
+    --k-font: #3cc2d1;
+    --k-script: #e7b04a;
+    --k-fetch: #98a3b5;
+    --k-style: #b88cf0;
+    --k-wasm: #8f89f0;
+    --k-image: #4cc48c;
+    --m-fcp: #4cc48c;
+    --m-lcp: #ff6b62;
+    --m-load: #6f97f5;
+    --merged: #a67ff5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15181e;
+  --surface: #1c2028;
+  --surface-2: #20252e;
+  --ink: #e8ebf1;
+  --muted: #99a2b3;
+  --line: #2c323d;
+  --link: #8fb0ff;
+  --select: #26334d;
+  --k-document: #6f97f5;
+  --k-font: #3cc2d1;
+  --k-script: #e7b04a;
+  --k-fetch: #98a3b5;
+  --k-style: #b88cf0;
+  --k-wasm: #8f89f0;
+  --k-image: #4cc48c;
+  --m-fcp: #4cc48c;
+  --m-lcp: #ff6b62;
+  --m-load: #6f97f5;
+  --merged: #a67ff5;
+  color-scheme: dark;
+}
+
+/* the plain accents are too faint for small text */
+:root {
+  --lane-0: var(--k-document);
+  --lane-1: var(--k-style);
+  --faint: color-mix(in srgb, var(--muted) 95%, var(--surface));
+  --text-of: 65%; /* how much of an accent colour stays in text */
+  --tint-1: 6%; /* hover / selected background */
+  --tint-2: 12%;
+  --tint-3: 22%;
+  --tint-4: 40%; /* fills and rings */
+  --tint-5: 55%;
+  --tint-6: 80%; /* near-solid fills */
+  --bar-wait: 35%; /* the waiting part of a request bar */
+}
+
+/* chess board, same in both themes */
+:root {
+  --board-light: #eee6d6;
+  --board-dark: #b58b62;
+  --board-ink: #1b1b1b;
+  --piano-frame: #d7dce1;
+  --piano-white: #f5f6f7;
+  --piano-white-edge: #b8bdc4;
+  --piano-white-ink: #24292f;
+  --piano-black: #242a33;
+  --piano-black-edge: #0e1116;
+  --piano-black-ink: #f5f6f7;
+  --piano-down: #8fb7ea;
+  --piano-down-ink: #101923;
+  --shadow-ink: 0 0 0; /* rgb, used by every shadow */
+}
+
+/* ---------- Space (4px grid, one half step) ---------- */
+
+:root {
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-18: 72px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-28: 112px;
+
+  --gutter: clamp(var(--space-4), 4vw, var(--space-12));
+
+  /* Layout */
+  --max: 1280px; /* page width */
+  --label-w: 140px; /* the section label column */
+  --name-w: 220px; /* the Network panel's name column */
+  --measure-article: 46rem; /* line lengths */
+  --measure-wide: 54rem;
+  --measure: 44rem;
+  --measure-narrow: 40rem;
+  --measure-compact: 34rem;
+  --measure-demo: 32rem;
+  --basis-aside: 14rem; /* below this the chess notes wrap under the board */
+  --panel-w: 580px; /* the Network panel in the hero */
+  --name-w-hero: 184px;
+  --label-w-print: 110px;
+  --face: clamp(120px, 14vw, 200px); /* the portrait */
+  --face-hero: clamp(120px, 11vw, 168px);
+  --face-small: clamp(96px, 34vw, 140px);
+  --keyboard-h: clamp(100px, 30vw, 155px);
+  --console-min-h: 350px; /* keeps tab switches from jumping */
+  --head-h: 28px; /* Network panel rows */
+  --row-h: 26px;
+
+  /* Small fixed sizes */
+  --size-dot-sm: 8px;
+  --size-dot: 10px;
+  --size-dot-lg: 12px;
+  --size-dot-xl: 16px;
+  --size-glyph: 14px; /* the level icon in a console line */
+  --size-control: 36px;
+  --size-tile: 44px;
+  --size-bulb: 88px;
+  --size-board: 264px;
+  --hairline: 1px;
+  --stroke: 2px;
+  --marker-w: 1.5px;
+}
+
+/* ---------- Shape ---------- */
+
+:root {
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-pill: 999px;
+  --radius-round: 50%;
+
+  --border: 1px solid var(--line);
+  --bar: 3px; /* the accent bar on a card or a quote */
+  --focus-ring: 2px solid var(--link);
+  --focus-offset: 2px; /* outside the element */
+  --focus-inset: -3px; /* inside it, where the parent clips */
+
+  --shadow-sm: 0 1px 3px rgb(var(--shadow-ink) / 0.13);
+  --shadow-md: 0 2px 3px rgb(var(--shadow-ink) / 0.27);
+  --shadow-pop: 0 6px 18px rgb(var(--shadow-ink) / 0.18);
+  --glow-size: 40px;
+
+  --z-raised: 1;
+  --z-tip: 2;
+  --z-bar: 5;
+  --z-skip: 10;
+}
+
+/* ---------- Type ---------- */
+
+:root {
+  --underline-offset: 0.18em;
+  --font-sans: var(--font-display), system-ui, sans-serif; /* --font-display is set by next/font on <html> */
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --text-2xs: 0.7rem;
+  --text-xs: 0.78rem;
+  --text-sm: 0.85rem;
+  --text-md: 0.92rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-code: 0.88em; /* inline code, relative to its text */
+  --text-print: 11pt;
+  /* Fluid, one per role */
+  --text-kicker: clamp(1rem, 1.6vw, 1.25rem);
+  --text-pitch: clamp(1.125rem, 1.8vw, 1.35rem);
+  --text-card: clamp(1.3rem, 2.2vw, 1.6rem);
+  --text-job: clamp(1.35rem, 2.4vw, 1.7rem);
+  --text-title: clamp(2.2rem, 6vw, 3.6rem);
+  --text-name: clamp(3.4rem, 9vw, 7.5rem);
+  --text-name-hero: clamp(3.4rem, 7vw, 6.25rem);
+  --text-name-small: 15vw;
+
+  --leading-display: 0.95;
+  --leading-none: 1;
+  --leading-tight: 1.15;
+  --leading-snug: 1.4;
+  --leading-normal: 1.5;
+  --leading-body: 1.6;
+  --leading-relaxed: 1.7;
+  --leading-code: 1.8;
+
+  --tracking-display: -0.05em;
+  --tracking-title: -0.03em;
+  --tracking-heading: -0.02em;
+  --tracking-snug: -0.01em;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 750;
+  --weight-black: 800;
+}
+
+/* ---------- Motion ---------- */
+
+:root {
+  --duration-instant: 1ms;
+  --duration-fast: 70ms;
+  --duration-base: 160ms;
+  --duration-slow: 250ms;
+  --duration-slower: 350ms;
+  --duration-spin: 800ms;
+  --ease-out: ease-out;
+}
+
+/* ---------- Print (light palette on white, whatever the screen theme) ---------- */
+
+@media print {
+  :root:root:root {
+    --bg: #fff;
+    --surface: #fff;
+    --surface-2: #fff;
+    --ink: #000;
+    --muted: #444;
+    --line: #bbb;
+    --link: #1a3fa8;
+    color-scheme: light;
+  }
+}
