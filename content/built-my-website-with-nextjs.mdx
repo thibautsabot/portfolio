@@ -1,7 +1,11 @@
 ---
-title: Built my website without compromise using to Next.js
-description: Built my website without compromise using to Next.js
+title: Building my website without compromise using Next.js
+description: Mixing SSG, ISR and client rendering to get a fast personal site with live GitHub data.
+date: 2021-11-17
 ---
+
+> This post describes the previous version of this site. Its Twitter and GitHub pages are gone, so their links
+> now go to my profiles.
 
 Rich Harris the creator of [Svelte](https://svelte.dev/)
 (who recently [joined Vercel](https://twitter.com/Rich_Harris/status/1458822051263823875)) [made a talk about "Transition App"](https://www.youtube.com/watch?v=860d8usGC0o)
@@ -26,7 +30,7 @@ Here a quick summary of the technical choices I made for my website's pages:
 
 <br />
 
-### Homepage
+# Homepage
 
 The [Homepage](/) uses [ISR](https://vercel.com/docs/concepts/next.js/incremental-static-regeneration) because this is the main entry to my website.
 
@@ -41,11 +45,11 @@ ISR allows me to serve a static page but to keep my activities relatively up to 
 
 This data fetching method is truly amazing as I can have a very fast response time with almost up to date informations!
 
-### Twitter page
+# Twitter page
 
 Note: Since the Twitter API changes, you cannot fetch your latest tweets.
 
-The [twitter](/twitter) page contains my latest tweets and retweets.
+The [Twitter](https://x.com/thibautsabot) page contains my latest tweets and retweets.
 
 For this page I chose to render it via SSR!
 
@@ -65,9 +69,9 @@ The second reason why I chose SSR is because the Twitter API in authenticated an
 
 By making the calls server-side, I'm making sure that the token is safe and that only my provider (Vercel) can use it.
 
-### GitHub page
+# GitHub page
 
-[This page](/github) shows all of my activities from PR, commits, branches, discussions, ...
+[This page](https://github.com/thibautsabot) shows all of my activities from PR, commits, branches, discussions, ...
 
 Like the Twitter page, I want this one to show always up-to-date information.
 
@@ -92,7 +96,7 @@ To keep this up-to-date and more responsive during navigation, I'm using [SWR](h
 > With SWR, components will get a stream of data updates constantly and automatically.
 > And the UI will be always fast and reactive.
 
-### Blog articles
+# Blog articles
 
 The [blogs pages](/blog) are the one you are reading right now, they are stored in local `.mdx` files.
 
@@ -130,8 +134,10 @@ Learn more about it here:
 <figure>
   <iframe
     width="100%"
-    height="400px%"
-    src="https://www.youtube.com/embed/TQQPAU21ZUw"
+    height="400"
+    src="https://www.youtube-nocookie.com/embed/TQQPAU21ZUw"
+    title="Video: SSR streaming and React Server Components in Next.js"
+    loading="lazy"
     allowFullScreen
   ></iframe>
 </figure>
