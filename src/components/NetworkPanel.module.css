@@ -1,0 +1,309 @@
+@media (min-width: 1280px) {
+  .devtools {
+    --name-w: var(--name-w-hero);
+  }
+}
+
+/* Paused until data-started. --start and --dur (ms) both time a bar and place it. */
+:global(.preplay) .devtools:not([data-started]) :is(.row, .markers) {
+  opacity: 0;
+}
+
+.devtools[data-started] :is(.row, .marker) {
+  animation: dt-in var(--duration-instant) linear calc(var(--start) * 1ms) backwards;
+}
+
+.devtools[data-started] .bar {
+  transform-origin: left center;
+  animation: dt-grow calc(var(--dur) * 1ms) linear calc(var(--start) * 1ms) backwards;
+}
+
+@keyframes dt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dt-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.devtools {
+  margin: 0;
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius-xl);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  overflow: hidden;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border);
+  background: var(--surface-2);
+}
+
+.rec {
+  width: var(--size-dot);
+  height: var(--size-dot);
+  border-radius: var(--radius-round);
+  background: var(--line);
+}
+
+.devtools[data-running] .rec {
+  background: var(--m-lcp);
+}
+
+.title {
+  font-weight: var(--weight-semibold);
+}
+
+.reload {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+
+.reload:hover {
+  background: var(--select);
+}
+
+.stat {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sep {
+  width: 1px;
+  height: var(--size-dot-lg);
+  background: var(--line);
+}
+
+.grid {
+  position: relative;
+}
+
+.head,
+.row {
+  display: grid;
+  grid-template-columns: var(--name-w) 1fr;
+  align-items: center;
+}
+
+.head {
+  color: var(--muted);
+  border-bottom: var(--border);
+  height: var(--head-h);
+}
+
+.head > span {
+  padding: 0 var(--space-3);
+}
+
+.ruler,
+.track {
+  position: relative;
+  height: 100%;
+  margin-right: var(--space-4);
+}
+
+.ruler span {
+  position: absolute;
+  left: calc(var(--tick) / var(--scale) * 100%);
+  top: 50%;
+  transform: translate(var(--space-1), -50%);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--space-6);
+}
+
+.row {
+  height: var(--row-h);
+}
+
+.row:nth-child(even) {
+  background: var(--surface-2);
+}
+
+.row:hover,
+.row:has(:focus-visible) {
+  background: var(--select);
+}
+
+.rowButton {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.rowButton:focus-visible {
+  outline-offset: var(--focus-inset);
+}
+
+.tip {
+  --i: calc(var(--row) + 1); /* the tip sits under its row */
+  position: absolute;
+  top: calc(var(--head-h) + var(--i) * var(--row-h));
+  left: calc(var(--name-w) - var(--space-2));
+  right: var(--space-3);
+  z-index: var(--z-tip);
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: var(--leading-snug);
+  pointer-events: none;
+  box-shadow: var(--shadow-pop);
+}
+
+.tip.above {
+  --i: var(--row); /* or above it, for the lower rows */
+  margin-top: calc(var(--space-1) * -1);
+  transform: translateY(-100%);
+}
+
+.name {
+  padding: 0 var(--space-3);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* --k comes from the row */
+.rowButton .name::before {
+  content: "";
+  display: inline-block;
+  width: var(--size-dot);
+  height: var(--size-dot-lg);
+  margin-right: var(--space-2);
+  border-radius: var(--radius-xs);
+  vertical-align: middle;
+  background: var(--k);
+}
+
+.track {
+  background-image: linear-gradient(to right, var(--line) var(--hairline), transparent var(--hairline));
+  background-size: 25% 100%;
+}
+
+.bar {
+  position: absolute;
+  left: calc(var(--start) / var(--scale) * 100%);
+  width: calc(var(--dur) / var(--scale) * 100%);
+  top: var(--space-2);
+  height: var(--size-dot);
+  min-width: var(--stroke);
+  border-radius: var(--radius-xs);
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--k) var(--tint-4), transparent) 0 var(--bar-wait),
+    var(--k) var(--bar-wait)
+  );
+}
+
+.markers {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--name-w);
+  right: var(--space-4);
+  pointer-events: none;
+}
+
+.marker {
+  position: absolute;
+  left: calc(var(--start) / var(--scale) * 100%);
+  top: 0;
+  bottom: 0;
+  border-left: var(--marker-w) solid var(--c);
+}
+
+.marker b {
+  position: absolute;
+  bottom: var(--space-1);
+  left: var(--space-1);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-2xs);
+  color: var(--c);
+  background: var(--surface);
+  padding: 0 var(--space-1);
+}
+
+.fcp {
+  --c: var(--m-fcp);
+}
+
+.lcp {
+  --c: var(--m-lcp);
+}
+
+.load {
+  --c: var(--m-load);
+}
+
+@media (max-width: 760px) {
+  .devtools {
+    --name-w: 44%;
+  }
+  .ruler span:not(:first-child):not(:last-child) {
+    display: none;
+  }
+  .tip {
+    left: var(--space-3);
+  }
+  .requestCount,
+  .requestCount + .sep {
+    display: none;
+  }
+  .devtools {
+    font-size: var(--text-2xs);
+    margin: 0 calc(var(--gutter) * -1 + var(--space-2));
+  }
+}
+
+.load b {
+  left: auto;
+  right: var(--space-1);
+}
+
+@media print {
+  .devtools {
+    display: none !important;
+  }
+}
