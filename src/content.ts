@@ -18,9 +18,46 @@ export const profile = {
 };
 
 export const about = [
-  "I have been building for the web since 2013. I like the unglamorous parts of frontend work: architecture, build tooling, lint rules, CI, performance budgets. The things that keep a codebase pleasant when dozens of developers work in it every day.",
-  "For eight years at leboncoin, one of France's ten most visited websites, I went from frontend developer to leading the web division of more than 60 developers, and drove the migration of the legacy frontend to Next.js. Today I'm a Staff Front-End Engineer at Qonto, working on credit and banking products.",
-  "Outside work I take things apart. Unity games at runtime with Frida, Android binary formats, license checks. And I build small tools for my own life, like a Stream Deck plugin that runs my smart home.",
+  "I'm a French software engineer based in Paris, currently working as a Staff Front-End Engineer at Qonto. I've been building for the web since 2013, with a particular interest in software architecture, web performance and developer tooling.",
+  "I enjoy solving difficult problems and making things better for the people who use and build them. At leboncoin, that meant leading a web division of more than 60 developers and driving the migration of the legacy frontend to Next.js. These days, I work on credit and banking products.",
+  "Outside work, I'm curious about anything with an interesting mechanism behind it: Android internals, home automation, mechanical clocks, chess and video games with intricate worlds or deep systems. I'm also learning to play the piano. I rarely leave things exactly as they came out of the box.",
+];
+
+export const hobbies = {
+  mechanisms: [
+    "There's something fascinating about objects you can understand just by watching them move.",
+    "Mechanical clocks, gears, locks, kinetic sculptures and marble machines. I love seeing simple components work together to produce complex behaviour.",
+    "Lately, I've been exploring lockpicking to understand the mechanisms inside everyday locks.",
+  ],
+  reverseEngineering: [
+    "I like understanding software beyond its public API. From inspecting running Unity applications with Frida to exploring Android internals, custom ROMs and system hooks.",
+    "Sometimes figuring out how something works is more satisfying than actually fixing it.",
+    "Tools and rabbit holes: LineageOS, microG, LSPosed, mitmproxy and Frida.",
+  ],
+  smartHome: [
+    "My home is a playground for software and hardware experiments. I like connecting devices that weren't designed to work together and making them run locally.",
+    "Home Assistant, Zigbee, MQTT and ESP32. My latest rabbit hole: identifying individual appliances from the electricity consumption of my home (NILM).",
+  ],
+  games: [
+    "I enjoy games that let me build, explore, experiment and master complex systems, as well as games that surprise me through their atmosphere or storytelling.",
+  ],
+  chess: [
+    "Simple rules, seemingly endless complexity. I like understanding why a move works rather than just memorizing it. Around 1300 on Chess.com, still plenty to learn.",
+    "I enjoy learning from Daniel Naroditsky, ChessNetwork and John Bartholomew.",
+  ],
+  piano: [
+    "Currently learning to play the piano. It's refreshing to learn something where understanding the theory isn't enough: progress comes from repetition, patience and practice.",
+    "For once, there's no debugger to tell me what went wrong.",
+  ],
+};
+
+export type Achievement = { title: string; text: string; icon: string; locked?: boolean };
+
+export const gameAchievements: Achievement[] = [
+  { title: "The factory must grow", text: "There's always something left to optimize. — Satisfactory", icon: "⚙︎" },
+  { title: "Into the unknown", text: "Discovering worlds worth getting lost in. — Horizon, Subnautica", icon: "⌖" },
+  { title: "Thinking outside the game", text: "When a game challenges the very idea of a game. — The Stanley Parable", icon: "◇" },
+  { title: "Just one more build…", text: "Character builds, progression and mastery. Waiting for the full release of Path of Exile 2.", icon: "?", locked: true },
 ];
 
 export type Role = {

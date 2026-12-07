@@ -51,7 +51,7 @@ export default async function Home() {
         <section aria-labelledby="about-h" className="block">
           <h2 id="about-h">About</h2>
           <div className="prose">
-            {about.slice(0, 2).map((p) => (
+            {about.map((p) => (
               <p key={p.slice(0, 20)}>{p}</p>
             ))}
             <ul className="facts">
