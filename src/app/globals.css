@@ -20,7 +20,6 @@
   --m-fcp: #2e9e68;
   --m-lcp: #d6453d;
   --m-load: #3e6fe0;
-  --paint: rgba(46, 158, 104, 0.32);
   --merged: #8250df;
 
   --gutter: clamp(16px, 4vw, 48px);
@@ -51,7 +50,6 @@
     --m-fcp: #4cc48c;
     --m-lcp: #ff6b62;
     --m-load: #6f97f5;
-    --paint: rgba(76, 196, 140, 0.3);
     --merged: #a67ff5;
     color-scheme: dark;
   }
@@ -75,7 +73,6 @@
   --m-fcp: #4cc48c;
   --m-lcp: #ff6b62;
   --m-load: #6f97f5;
-  --paint: rgba(76, 196, 140, 0.3);
   --merged: #a67ff5;
   color-scheme: dark;
 }
@@ -211,9 +208,6 @@ h3 {
 .name span {
   display: block;
 }
-.name span + span {
-  padding-left: 0;
-}
 
 .pitch {
   margin-top: clamp(24px, 4vw, 40px);
@@ -265,15 +259,6 @@ h3 {
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: 50%;
-}
-
-@media (max-width: 640px) {
-  .name {
-    font-size: 19vw;
-  }
-  .name span + span {
-    padding-left: 0;
-  }
 }
 
 /* ---------- DevTools drawer ---------- */
@@ -835,8 +820,9 @@ h3 {
   .px-dump-wrap {
     display: none !important;
   }
-  .wk-more[hidden] {
-    display: block;
+  /* Print the work history in full, including jobs that are collapsed on screen. */
+  .wk-details::details-content {
+    content-visibility: visible;
   }
   .hero,
   .sections,

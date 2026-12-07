@@ -5,7 +5,6 @@ import ContactLinks from "@/components/ContactLinks";
 import PostList from "@/components/PostList";
 import ProjectsHex from "@/components/home/ProjectsHex";
 import WorkGraph from "@/components/home/WorkGraph";
-import InView from "@/components/home/InView";
 import { about, mergedPrCounts, profile } from "@/content";
 import { getPosts } from "@/lib/posts";
 import { jsonLd, siteUrl } from "@/lib/site";
@@ -58,7 +57,7 @@ export default function Home() {
 
         <section aria-labelledby="work-h" className="block" id="work">
           <h2 id="work-h">Work</h2>
-          <InView className="tool git-tool">
+          <div className="tool git-tool">
             <div className="tool-bar">
               <span className="tool-title">Git</span>
               <span className="tool-file">git log --graph main</span>
@@ -67,7 +66,7 @@ export default function Home() {
             <div className="git-body">
               <WorkGraph />
             </div>
-          </InView>
+          </div>
         </section>
 
         <section aria-labelledby="projects-h" className="block" id="projects">

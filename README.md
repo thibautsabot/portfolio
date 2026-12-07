@@ -23,6 +23,4 @@ npm run lint
 npm run typecheck
 ```
 
-Linting is [oxlint](https://oxc.rs) (`.oxlintrc.json`): the React, React hooks, jsx-a11y and Next.js rule sets, no ESLint or `typescript-eslint` needed. Type errors are `tsc`'s job.
-
-TypeScript 7 runs side by side with the 6.0 API: `tsc` (the `typecheck` script) is TypeScript 7, while `typescript` itself is aliased to `@typescript/typescript6`, because TypeScript 7 ships no JS API yet and Next.js still imports one for its build-time type check. Drop the alias once Next.js supports TypeScript 7.1.
+Linting is [oxlint](https://oxc.rs) with type-aware rules (`.oxlintrc.json`, `oxlint-tsgolint`): the React, React hooks, jsx-a11y and Next.js rule sets plus rules like `no-floating-promises`, with no ESLint or `typescript-eslint`. Type errors are `tsc`'s job (TypeScript 7), and `next build` type-checks too. GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck and build on every push and pull request.

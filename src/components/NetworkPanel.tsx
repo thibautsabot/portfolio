@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { profile, nextjsPrCount } from "@/content";
+import type { CSSVars } from "@/lib/css";
 
 type Kind = "document" | "font" | "script" | "fetch" | "style" | "wasm" | "image";
 
@@ -32,7 +33,7 @@ const SCALE = 1500; // ms shown on the ruler
 const TICKS = [0, 500, 1000];
 
 const pct = (ms: number) => `${(ms / SCALE) * 100}%`;
-const at = (ms: number, dur = 0) => ({ "--s": `${ms}ms`, "--d": `${dur}ms` }) as React.CSSProperties;
+const at = (ms: number, dur = 0): CSSVars => ({ "--s": `${ms}ms`, "--d": `${dur}ms` });
 
 /**
  * The Network panel. The waterfall itself is CSS animation (see .devtools[data-started] in globals.css), so React
@@ -67,7 +68,7 @@ export default function NetworkPanel() {
       paint(END);
       return;
     }
-    void el.offsetWidth; // restart the CSS animations
+    el.getBoundingClientRect(); // force a reflow so the CSS animations restart
     el.setAttribute("data-started", "");
     // Start the clock on the first rendered frame, the same moment the CSS animations start.
     let t0 = -1;

@@ -6,12 +6,12 @@ const DIR = path.join(process.cwd(), "content");
 
 export type PostMeta = { slug: string; title: string; description: string; date: string; minutes: number };
 
-function read(slug: string) {
+function read(slug: string): { meta: PostMeta; content: string } {
   const raw = fs.readFileSync(path.join(DIR, `${slug}.mdx`), "utf8");
   const { data, content } = matter(raw);
   const minutes = Math.max(1, Math.round(content.split(/\s+/).length / 230));
   const date = data.date instanceof Date ? data.date.toISOString().slice(0, 10) : String(data.date);
-  return { meta: { slug, title: data.title, description: data.description, date, minutes } as PostMeta, content };
+  return { meta: { slug, title: data.title, description: data.description, date, minutes }, content };
 }
 
 export function getPosts(): PostMeta[] {

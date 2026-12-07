@@ -12,7 +12,7 @@ export const profile = {
     linkedin: "https://www.linkedin.com/in/thibaut-sabot-2a133788/",
     x: "https://x.com/thibautsabot",
   },
-  education: { school: "Epitech", degree: "Master's degree, software development", period: "2012 – 2017" },
+  education: { school: "Epitech", degree: "Master's degree, software development" },
   certification: "Accessible websites (RGAA 4)",
   languages: ["French (native)", "English (full professional)"],
 };
@@ -27,9 +27,6 @@ export type Role = {
   company: string;
   url?: string;
   title: string;
-  /** ISO-ish year-month, used for ordering and timelines. */
-  start: string;
-  end: string | null;
   period: string;
   points: string[];
   tags?: string[];
@@ -40,8 +37,6 @@ export const career: Role[] = [
     company: "Qonto",
     url: "https://qonto.com",
     title: "Staff Front-End Engineer",
-    start: "2026-09",
-    end: null,
     period: "Sep 2026 – now",
     points: [
       "Credit and banking products, helping my team deliver from design to production.",
@@ -54,8 +49,6 @@ export const career: Role[] = [
     company: "leboncoin",
     url: "https://www.leboncoin.fr",
     title: "Lead Frontend Developer",
-    start: "2019-07",
-    end: "2026-10",
     period: "Jul 2019 – Oct 2026",
     points: [
       "Led the frontend web division: more than 60 developers, 30 million monthly visitors.",
@@ -70,8 +63,6 @@ export const career: Role[] = [
     company: "leboncoin",
     url: "https://www.leboncoin.fr",
     title: "Frontend Developer",
-    start: "2018-09",
-    end: "2019-06",
     period: "Sep 2018 – Jun 2019",
     points: [
       "Contact feature team, spread between Paris and Barcelona.",
@@ -82,8 +73,6 @@ export const career: Role[] = [
   {
     company: "Matters Startup Studio",
     title: "Software Engineer",
-    start: "2016-09",
-    end: "2018-07",
     period: "Sep 2016 – Jul 2018",
     points: [
       "Built products with entrepreneurs and startups from around the world.",
@@ -95,8 +84,6 @@ export const career: Role[] = [
   {
     company: "EdenBeat",
     title: "Co-founder, developer",
-    start: "2015-09",
-    end: "2017-08",
     period: "Sep 2015 – Aug 2017",
     points: [
       "Free music search and streaming on a huge catalog.",
@@ -108,8 +95,6 @@ export const career: Role[] = [
   {
     company: "Grand Lyon",
     title: "Software Manager",
-    start: "2013-07",
-    end: "2013-12",
     period: "Jul – Dec 2013",
     points: [
       "Media management service for the archive department of the Lyon metropolitan authority.",

@@ -31,7 +31,7 @@ export function ogImage({ title, kicker }: { title: string; kicker: string }) {
           </div>
           <div style={{ fontSize: 28, color: "#9aa4b5", marginTop: 32 }}>{profile.name}</div>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {/* oxlint-disable-next-line next/no-img-element */}
         <img src={portrait} alt="" width={300} height={300} style={{ borderRadius: 150, objectFit: "cover" }} />
       </div>
     ),

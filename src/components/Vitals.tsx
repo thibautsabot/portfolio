@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+type LayoutShiftEntry = PerformanceEntry & { value: number; hadRecentInput: boolean };
+const isLayoutShift = (e: PerformanceEntry): e is LayoutShiftEntry => "value" in e && "hadRecentInput" in e;
+
 type Vitals = { ttfb?: number; fcp?: number; lcp?: number; cls?: number };
 
 const rate = (v: number | undefined, good: number, poor: number) =>
@@ -24,7 +27,7 @@ export default function Vitals() {
     };
 
     observe("navigation", (es) => {
-      const nav = es[0] as PerformanceNavigationTiming | undefined;
+      const nav = es.find((e): e is PerformanceNavigationTiming => e instanceof PerformanceNavigationTiming);
       if (nav) setV((s) => ({ ...s, ttfb: nav.responseStart }));
     });
     observe("paint", (es) => {
@@ -37,8 +40,8 @@ export default function Vitals() {
     });
     let cls = 0;
     observe("layout-shift", (es) => {
-      for (const e of es as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
-        if (!e.hadRecentInput) cls += e.value;
+      for (const e of es) {
+        if (isLayoutShift(e) && !e.hadRecentInput) cls += e.value;
       }
       setV((s) => ({ ...s, cls }));
     });

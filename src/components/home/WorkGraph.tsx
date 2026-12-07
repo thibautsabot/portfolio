@@ -1,6 +1,3 @@
-"use client";
-
-import { useState } from "react";
 import { career } from "@/content";
 
 /**
@@ -108,23 +105,16 @@ function Rail({ row }: { row: Row }) {
   );
 }
 
-export default function WorkGraph() {
-  const [open, setOpen] = useState<Set<string>>(() => new Set());
-  const toggle = (id: string) =>
-    setOpen((s) => {
-      const n = new Set(s);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
+/** The first jobs start expanded; the rest open with a click. Native <details>, so this needs no client JavaScript. */
+const OPEN_BY_DEFAULT = 2;
 
+export default function WorkGraph() {
   return (
     <ol className="wk-log">
       {ROWS.map((r, i) => {
-        const expanded = open.has(r.id);
         const hasMore = Boolean(r.more?.length || r.tags?.length);
         return (
-          <li key={r.id} className={`wk-commit ${r.minor ? "minor" : ""} lane-${r.lane}`} style={{ "--i": i } as React.CSSProperties}>
+          <li key={r.id} className={`wk-commit ${r.minor ? "minor" : ""} lane-${r.lane}`}>
             <Rail row={r} />
             <div className="wk-main">
               <p className="wk-meta">
@@ -142,9 +132,12 @@ export default function WorkGraph() {
               </h3>
               <p className="wk-summary">{r.summary}</p>
               {hasMore && (
-                <>
-                  {/* Always in the HTML (for search engines and print), only hidden until opened. */}
-                  <div className="wk-more" id={`wk-${r.id}`} hidden={!expanded}>
+                <details className="wk-details" open={i < OPEN_BY_DEFAULT}>
+                  <summary className="wk-toggle">
+                    <span className="wk-closed">{r.more?.length ? `Show ${r.more.length} more` : "Show stack"}</span>
+                    <span className="wk-opened">Show less</span>
+                  </summary>
+                  <div className="wk-more">
                     {r.more && r.more.length > 0 && (
                       <ul>
                         {r.more.map((p) => (
@@ -154,16 +147,7 @@ export default function WorkGraph() {
                     )}
                     {r.tags && <p className="wk-tags">{r.tags.join("  ")}</p>}
                   </div>
-                  <button
-                    type="button"
-                    className="wk-toggle"
-                    aria-expanded={expanded}
-                    aria-controls={`wk-${r.id}`}
-                    onClick={() => toggle(r.id)}
-                  >
-                    {expanded ? "Show less" : `Show ${r.more?.length ? `${r.more.length} more` : "stack"}`}
-                  </button>
-                </>
+                </details>
               )}
             </div>
           </li>

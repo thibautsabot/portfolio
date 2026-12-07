@@ -47,6 +47,15 @@ function build() {
 
 const hue = (i: number) => (i === projects.length ? "k-more" : `k-${HUES[i % HUES.length]}`);
 
+/** GitHub's own star (the Octicons "star-fill" glyph). */
+function GitHubStar() {
+  return (
+    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="currentColor">
+      <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z" />
+    </svg>
+  );
+}
+
 export default function ProjectsHex() {
   const { bytes, owner, regions } = useMemo(() => build(), []);
   const N = bytes.length;
@@ -58,7 +67,7 @@ export default function ProjectsHex() {
 
   useEffect(() => {
     const el = root.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
     setArmed(true);
     setCursor(0);
     const io = new IntersectionObserver(
@@ -142,7 +151,13 @@ export default function ProjectsHex() {
                   <span className="px-addr">
                     0x{off(rg.start)}–0x{off(rg.end - 1)}
                     <span className="px-kind">{p.kind}</span>
-                    {p.stars ? <span className="px-stars">★ {p.stars}</span> : null}
+                    {p.stars ? (
+                      <span className="px-stars" title={`${p.stars} stars on GitHub`}>
+                        <GitHubStar />
+                        {p.stars}
+                        <span className="sr-only"> stars on GitHub</span>
+                      </span>
+                    ) : null}
                   </span>
                   <span className="px-name">{p.name}</span>
                   <span className="px-blurb">{p.blurb}</span>

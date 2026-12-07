@@ -84,7 +84,7 @@ export function ChessPuzzle() {
       <div className="chess-board" role="grid" aria-label="Chess puzzle, white to play">
         {[8, 7, 6, 5, 4, 3, 2, 1].map((rank) => (
           <div role="row" key={rank} className="chess-rank">
-            {[...FILES].map((f, fi) => {
+            {FILES.split("").map((f, fi) => {
               const sq = `${f}${rank}`;
               const dark = (fi + rank) % 2 === 1;
               return (

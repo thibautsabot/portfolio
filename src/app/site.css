@@ -228,42 +228,55 @@
   color: var(--muted);
   word-spacing: 0.5em;
 }
+/* The "Show more" toggle is the <summary> of a native <details>. */
 .wk-toggle {
+  display: inline-block;
   margin-top: 10px;
   padding: 2px 0;
-  font: inherit;
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--link);
-  background: none;
-  border: 0;
   cursor: pointer;
+  list-style: none;
+}
+.wk-toggle::-webkit-details-marker {
+  display: none;
 }
 .wk-toggle:hover {
   text-decoration: underline;
 }
-
-/* Draw the graph once, top to bottom, when it scrolls into view. */
-@media (prefers-reduced-motion: no-preference) {
-  .preplay .git-tool:not([data-inview]) :is(.wk-edge, .wk-curve, .wk-dot) {
-    opacity: 0;
-  }
-  .git-tool[data-inview] .wk-edge {
-    animation: draw 0.35s ease-out both;
-    animation-delay: calc(var(--i) * 70ms);
-  }
-  .git-tool[data-inview] :is(.wk-curve, .wk-dot) {
-    animation: appear 0.25s ease-out both;
-    animation-delay: calc(var(--i) * 70ms + 140ms);
-  }
+.wk-opened,
+.wk-details[open] .wk-closed {
+  display: none;
 }
+.wk-details[open] .wk-opened {
+  display: inline;
+}
+.wk-details[open] > .wk-toggle {
+  margin-bottom: 2px;
+}
+
+/* The graph draws itself as it scrolls into view. Scroll-driven, so it needs no JavaScript; browsers without
+   support (and reduced motion) simply show the finished graph. */
 @keyframes draw {
   from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
 }
 @keyframes appear {
   from { opacity: 0; }
-  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .wk-commit .wk-edge {
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .wk-commit :is(.wk-curve, .wk-dot) {
+      animation: appear linear both;
+      animation-timeline: view();
+      animation-range: entry 20% entry 60%;
+    }
+  }
 }
 
 @media (max-width: 640px) {
@@ -322,10 +335,6 @@
 .px-dump .done.nul {
   color: var(--faint);
 }
-.px-dump .done.magic {
-  color: var(--m-lcp);
-  font-weight: 700;
-}
 .px-dump .head {
   background: var(--ink);
   color: var(--surface);
@@ -376,6 +385,9 @@
   font-weight: 600;
 }
 .px-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: color-mix(in srgb, var(--k-script) var(--text-of), var(--ink));
   font-weight: 600;
 }
@@ -510,11 +522,6 @@ ul.facts {
   display: grid;
   gap: 16px;
   max-width: 54rem;
-}
-.contact-intro {
-  margin: 0;
-  font-size: 1.25rem;
-  line-height: 1.4;
 }
 .console {
   overflow: hidden;
