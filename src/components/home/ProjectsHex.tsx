@@ -4,6 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { profile, projects } from "@/content";
 import type { FirefoxAddonStats } from "@/lib/firefox-addon";
 import { ChromeIcon, FirefoxIcon } from "@/components/BrowserIcons";
+import { cx, vars } from "@/lib/css";
+import styles from "./ProjectsHex.module.css";
+import tool from "../toolWindow.module.css";
+import kinds from "../kinds.module.css";
 
 /**
  * projects.bin: the real UTF-8 bytes of every project (name NUL kind NUL), shown as a hex editor with a
@@ -12,7 +16,7 @@ import { ChromeIcon, FirefoxIcon } from "@/components/BrowserIcons";
  */
 
 // Projects take these colours in turn (the class names are the request kinds of the Network panel).
-const ENTRY_COLOR_KINDS = ["document", "style", "image", "script", "font"];
+const ENTRY_COLOR_KINDS = [kinds.document, kinds.style, kinds.image, kinds.script, kinds.font];
 const MORE_ON_GITHUB_LABEL = "And plenty more on GitHub";
 const MORE_ON_GITHUB_ENTRY_INDEX = projects.length; // the closing entry comes after the last project
 const PARSE_SWEEP_DURATION_IN_MS = 4500; // for the parse cursor to sweep the whole file
@@ -46,9 +50,7 @@ function buildProjectsFile() {
 }
 
 const colorClassOf = (entryIndex: number) =>
-  entryIndex === MORE_ON_GITHUB_ENTRY_INDEX
-    ? "k-more"
-    : `k-${ENTRY_COLOR_KINDS[entryIndex % ENTRY_COLOR_KINDS.length]}`;
+  entryIndex === MORE_ON_GITHUB_ENTRY_INDEX ? styles.kMore : ENTRY_COLOR_KINDS[entryIndex % ENTRY_COLOR_KINDS.length];
 
 /** A filled star (the Octicons "star-fill" glyph, as on GitHub). */
 function StarIcon() {
@@ -80,20 +82,20 @@ function ExtensionLinks({
   const summary = usersLabel ? `${usersLabel}${hasRating ? `, rated ${ratingLabel} from ${reviewsLabel}` : ""}` : null;
 
   return (
-    <span className="px-addon">
+    <span className={styles.addon}>
       {firefoxUrl && (
-        <span className="px-addon-group">
-          <a className="px-addon-link" href={firefoxUrl}>
+        <span className={styles.addonGroup}>
+          <a className={styles.addonLink} href={firefoxUrl}>
             <FirefoxIcon />
             Firefox<span className="sr-only"> add-on</span>
           </a>
           {summary && (
             <span title={`On Firefox Add-ons: ${summary}`}>
               <span className="sr-only">{summary}</span>
-              <span aria-hidden="true" className="px-addon-stats">
+              <span aria-hidden="true" className={styles.addonStats}>
                 {usersLabel}
                 {hasRating && (
-                  <span className="px-addon-rating">
+                  <span className={styles.addonRating}>
                     <StarIcon />
                     {ratingLabel} ({firefoxStats?.reviewCount})
                   </span>
@@ -104,7 +106,7 @@ function ExtensionLinks({
         </span>
       )}
       {chromeUrl && (
-        <a className="px-addon-link" href={chromeUrl}>
+        <a className={styles.addonLink} href={chromeUrl}>
           <ChromeIcon />
           Chrome<span className="sr-only"> extension</span>
         </a>
@@ -113,7 +115,7 @@ function ExtensionLinks({
   );
 }
 
-export default function ProjectsHex({
+export function ProjectsHex({
   addonStatsByProject = {},
   starCountByProject = {},
 }: {
@@ -156,13 +158,14 @@ export default function ProjectsHex({
   }, [byteCount]);
 
   const classNameOfByte = ({ value, entryIndex }: FileByte, byteIndex: number) =>
-    [
-      `rg ${colorClassOf(entryIndex)}`,
-      value === 0 ? "nul" : "",
-      byteIndex < parseCursor ? "done" : "",
-      byteIndex === parseCursor ? "head" : "",
-      highlightedEntryIndex !== null && entryIndex === highlightedEntryIndex ? "hl" : "",
-    ].join(" ");
+    cx(
+      styles.byte,
+      colorClassOf(entryIndex),
+      value === 0 && styles.nul,
+      byteIndex < parseCursor && styles.done,
+      byteIndex === parseCursor && styles.head,
+      entryIndex === highlightedEntryIndex && styles.hl,
+    );
 
   const isBeingParsed = (entryIndex: number) => {
     const range = entryRanges[entryIndex];
@@ -171,7 +174,8 @@ export default function ProjectsHex({
 
   const hexDump = (
     <div
-      className={`px-dump cols-${BYTES_PER_ROW}`}
+      className={styles.dump}
+      style={vars({ "--cols": BYTES_PER_ROW })}
       aria-hidden="true"
       onPointerLeave={() => setHighlightedEntryIndex(null)}
     >
@@ -179,9 +183,9 @@ export default function ProjectsHex({
         const rowOffset = rowIndex * BYTES_PER_ROW;
         const rowBytes = bytes.slice(rowOffset, rowOffset + BYTES_PER_ROW);
         return (
-          <div className="px-row" key={rowOffset}>
-            <span className="px-off">{formatRowOffset(rowOffset)}</span>
-            <span className="px-bytes">
+          <div className={styles.row} key={rowOffset}>
+            <span className={styles.offset}>{formatRowOffset(rowOffset)}</span>
+            <span className={styles.bytes}>
               {rowBytes.map((byte, column) => (
                 <span
                   key={rowOffset + column}
@@ -209,41 +213,46 @@ export default function ProjectsHex({
   });
 
   return (
-    <div className="tool px-tool" ref={rootRef} data-armed={isParsingAnimated || undefined}>
-      <div className="tool-bar">
-        <span className="tool-title">Hex</span>
-        <span className="tool-file">projects.bin</span>
-        <span className="tool-stat">
+    <div className={tool.window} ref={rootRef} data-armed={isParsingAnimated || undefined}>
+      <div className={tool.bar}>
+        <span className={tool.title}>Hex</span>
+        <span className={tool.file}>projects.bin</span>
+        <span className={tool.stat}>
           {projects.length} picks and the rest, {byteCount} bytes
           {isParsingAnimated && parseCursor < byteCount ? ", parsing…" : ""}
         </span>
       </div>
-      <div className="px-body">
-        <ol className="px-list" onMouseLeave={() => setHighlightedEntryIndex(null)}>
+      <div className={styles.body}>
+        <ol className={styles.list} onMouseLeave={() => setHighlightedEntryIndex(null)}>
           {projects.map((project, projectIndex) => (
             <li
               key={project.name}
-              className={`px-entry ${colorClassOf(projectIndex)} ${isBeingParsed(projectIndex) ? "parsing" : ""} ${highlightedEntryIndex === projectIndex ? "hl" : ""}`}
+              className={cx(
+                styles.entry,
+                colorClassOf(projectIndex),
+                isBeingParsed(projectIndex) && styles.parsing,
+                highlightedEntryIndex === projectIndex && styles.hl,
+              )}
               {...highlightHandlers(projectIndex)}
             >
-              <div className="px-card">
-                <span className="px-meta">
-                  <span className="px-kind">{project.kind}</span>
+              <div className={styles.card}>
+                <span className={styles.meta}>
+                  <span className={styles.kind}>{project.kind}</span>
                   {starCountByProject[project.name] ? (
-                    <span className="px-stars" title={`${starCountByProject[project.name]} stars on GitHub`}>
+                    <span className={styles.stars} title={`${starCountByProject[project.name]} stars on GitHub`}>
                       <StarIcon />
                       {starCountByProject[project.name]}
                       <span className="sr-only"> stars on GitHub</span>
                     </span>
                   ) : null}
                 </span>
-                <span className="px-name">
-                  <a className="px-link" href={project.url}>
+                <span className={styles.name}>
+                  <a className={styles.link} href={project.url}>
                     {project.name}
                   </a>
                 </span>
-                <span className="px-blurb">{project.blurb}</span>
-                <span className="px-stack">{project.stack.join(", ")}</span>
+                <span className={styles.blurb}>{project.blurb}</span>
+                <span className={styles.stack}>{project.stack.join(", ")}</span>
                 {(project.firefoxAddon || project.chromeExtension) && (
                   <ExtensionLinks
                     firefoxUrl={
@@ -257,22 +266,30 @@ export default function ProjectsHex({
             </li>
           ))}
           <li
-            className={`px-entry px-more k-more ${isBeingParsed(MORE_ON_GITHUB_ENTRY_INDEX) ? "parsing" : ""} ${highlightedEntryIndex === MORE_ON_GITHUB_ENTRY_INDEX ? "hl" : ""}`}
+            className={cx(
+              styles.entry,
+              styles.more,
+              styles.kMore,
+              isBeingParsed(MORE_ON_GITHUB_ENTRY_INDEX) && styles.parsing,
+              highlightedEntryIndex === MORE_ON_GITHUB_ENTRY_INDEX && styles.hl,
+            )}
             {...highlightHandlers(MORE_ON_GITHUB_ENTRY_INDEX)}
           >
-            <div className="px-card">
-              <span className="px-name">
-                <a className="px-link" href={`${profile.links.github}?tab=repositories`}>
+            <div className={styles.card}>
+              <span className={styles.name}>
+                <a className={styles.link} href={`${profile.links.github}?tab=repositories`}>
                   {MORE_ON_GITHUB_LABEL}
                 </a>
               </span>
-              <span className="px-blurb">Tools, experiments, Stream Deck plugins and reverse engineering notes.</span>
+              <span className={styles.blurb}>
+                Tools, experiments, Stream Deck plugins and reverse engineering notes.
+              </span>
             </div>
           </li>
         </ol>
-        <div className="px-dump-wrap" aria-hidden="true">
+        <div className={styles.dumpWrap} aria-hidden="true">
           {hexDump}
-          <p className="px-legend">Hover a byte to find its project.</p>
+          <p className={styles.legend}>Hover a byte to find its project.</p>
         </div>
       </div>
     </div>

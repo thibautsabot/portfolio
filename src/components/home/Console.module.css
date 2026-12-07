@@ -1,0 +1,96 @@
+.console {
+  overflow: hidden;
+}
+
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: var(--border);
+  background: var(--surface-2);
+  scrollbar-width: none;
+}
+
+.tabs button {
+  flex: none;
+  padding: var(--space-2) var(--space-4) var(--space-2);
+  border: 0;
+  border-bottom: var(--stroke) solid transparent;
+  background: none;
+  color: var(--muted);
+  font: var(--weight-medium) var(--text-sm)/var(--leading-tight) var(--font-sans);
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  color: var(--ink);
+}
+
+.tabs button[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--link);
+}
+
+.tabs button:focus-visible {
+  outline-offset: var(--focus-inset);
+}
+
+/* No inner scroll area: a fixed-height box that swallows the wheel traps trackpad scrolling. The panel keeps a
+   minimum height so switching tabs does not jump much. */
+.panel {
+  min-height: var(--console-min-h);
+  padding: var(--space-2) 0 var(--space-4);
+}
+
+/* Video games */
+.achievements {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.achievements li {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+
+.achievements strong {
+  display: block;
+}
+
+.achievements strong a {
+  color: inherit;
+}
+
+.achievements li > span:last-child > span {
+  color: var(--muted);
+  font-size: var(--text-md);
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size-tile);
+  height: var(--size-tile);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--k-script) var(--tint-3), var(--surface));
+  color: var(--k-script);
+  font-size: var(--text-2xl);
+}
+
+.achievements .locked {
+  border-style: dashed;
+  background: transparent;
+}
+
+.achievements .locked .icon {
+  background: var(--surface-2);
+  color: var(--faint);
+}

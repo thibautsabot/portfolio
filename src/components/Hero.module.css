@@ -1,0 +1,106 @@
+.hero {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(var(--space-8), 6vw, var(--space-18)) var(--gutter) 0;
+  display: grid;
+  gap: var(--space-10);
+}
+
+@media (min-width: 1280px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) var(--panel-w);
+    align-items: center;
+    gap: var(--space-20);
+    padding-top: clamp(var(--space-12), 9vh, var(--space-28));
+  }
+  /* Name and portrait must fit their column, otherwise they spill into the gap next to the panel. */
+  .hero .name {
+    font-size: var(--text-name-hero);
+  }
+  .hero .nameRow {
+    gap: var(--space-7);
+  }
+  .hero .face {
+    width: var(--face-hero);
+  }
+}
+
+.viewport {
+  display: grid;
+  gap: 0;
+  align-content: center;
+}
+
+.kicker {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-kicker);
+  color: var(--muted);
+  width: fit-content;
+}
+
+.name {
+  font-size: var(--text-name);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-display);
+  width: fit-content;
+}
+
+.name span {
+  display: block;
+}
+
+.pitch {
+  margin-top: clamp(var(--space-6), 4vw, var(--space-10));
+  max-width: var(--measure-compact);
+}
+
+.pitch p {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-pitch);
+  line-height: var(--leading-normal);
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--space-5), 3vw, var(--space-10));
+}
+
+.face {
+  flex: none;
+  width: var(--face);
+}
+
+.face img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-round);
+}
+
+@media (max-width: 640px) {
+  .nameRow {
+    gap: var(--space-4);
+  }
+  .face {
+    width: var(--face-small);
+  }
+  .name {
+    font-size: var(--text-name-small);
+  }
+}
+
+@media print {
+  .hero {
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .hero {
+    display: block;
+    padding-top: 0;
+  }
+}

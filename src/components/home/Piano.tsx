@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { vars } from "@/lib/css";
+import { cx, vars } from "@/lib/css";
 import styles from "./Piano.module.css";
 
 /** A tiny chromatic keyboard, synthesized locally with the Web Audio API. */
@@ -206,7 +206,10 @@ export function Piano() {
           <button
             key={key.midiNumber}
             type="button"
-            className={`${key.isBlack ? styles.blackKey : styles.whiteKey} ${litMidiNumber === key.midiNumber ? styles.lit : ""}`}
+            className={cx(
+              key.isBlack ? styles.blackKey : styles.whiteKey,
+              litMidiNumber === key.midiNumber && styles.lit,
+            )}
             style={vars({ "--position": key.position })}
             aria-label={`Play ${key.label}`}
             onClick={() => {

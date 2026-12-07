@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { nextjsMergedPullRequests, profile } from "@/content";
-import { vars } from "@/lib/css";
+import { cx, vars } from "@/lib/css";
+import styles from "./NetworkPanel.module.css";
+import kinds from "./kinds.module.css";
 
 type RequestType = "document" | "font" | "script" | "fetch" | "style" | "wasm" | "image";
 
@@ -101,10 +103,10 @@ const FIRST_REQUEST_WITH_TOOLTIP_ABOVE = 6; // the lower rows would push their t
 const timing = (startInMs: number, durationInMs = 0) => vars({ "--start": startInMs, "--dur": durationInMs });
 
 /**
- * The Network panel. The waterfall itself is CSS animation (see .devtools[data-started] in globals.css), so React
+ * The Network panel. The waterfall itself is CSS animation (see .devtools[data-started] in NetworkPanel.module.css), so React
  * does not re-render every frame: an animation-frame loop only writes the two counters straight into the DOM.
  */
-export default function NetworkPanel() {
+export function NetworkPanel() {
   const panelRef = useRef<HTMLDivElement>(null);
   const requestCountRef = useRef<HTMLSpanElement>(null);
   const elapsedTimeRef = useRef<HTMLSpanElement>(null);
@@ -172,16 +174,16 @@ export default function NetworkPanel() {
 
   return (
     <div
-      className="devtools"
+      className={styles.devtools}
       ref={panelRef}
       role="group"
       aria-label="Page load trace"
       style={vars({ "--scale": RULER_LENGTH_IN_MS })}
     >
-      <div className="dt-toolbar">
-        <span className="dt-rec" aria-hidden="true" />
-        <span className="dt-title">Network</span>
-        <button type="button" className="dt-reload" onClick={playTrace}>
+      <div className={styles.toolbar}>
+        <span className={styles.rec} aria-hidden="true" />
+        <span className={styles.title}>Network</span>
+        <button type="button" className={styles.reload} onClick={playTrace}>
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
             <path
               d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3"
@@ -194,18 +196,18 @@ export default function NetworkPanel() {
           </svg>
           Reload
         </button>
-        <span className="dt-stat">
-          <span className="dt-req" ref={requestCountRef}>
+        <span className={styles.stat}>
+          <span className={styles.requestCount} ref={requestCountRef}>
             {REQUESTS.length} requests
           </span>{" "}
-          <span className="dt-sep" /> <span ref={elapsedTimeRef}>{TRACE_END_IN_MS} ms</span>
+          <span className={styles.sep} /> <span ref={elapsedTimeRef}>{TRACE_END_IN_MS} ms</span>
         </span>
       </div>
 
-      <div className="dt-grid">
-        <div className="dt-head">
-          <span className="dt-col-name">Name</span>
-          <span className="dt-ruler" aria-hidden="true">
+      <div className={styles.grid}>
+        <div className={styles.head}>
+          <span className={styles.name}>Name</span>
+          <span className={styles.ruler} aria-hidden="true">
             {RULER_TICKS_IN_MS.map((tickInMs) => (
               <span key={tickInMs} style={vars({ "--tick": tickInMs })}>
                 {tickInMs} ms
@@ -214,14 +216,14 @@ export default function NetworkPanel() {
           </span>
         </div>
 
-        <ul className="dt-rows" role="listbox" aria-label="Requests">
+        <ul className={styles.rows} role="listbox" aria-label="Requests">
           {REQUESTS.map((request, requestIndex) => (
             <li
               key={request.fileName}
               ref={(row) => {
                 requestRowRefs.current[requestIndex] = row;
               }}
-              className="dt-row"
+              className={styles.row}
               role="option"
               aria-selected={tooltipRequestIndex === requestIndex}
               onKeyDown={handleRowKeyDown}
@@ -236,12 +238,12 @@ export default function NetworkPanel() {
               }}
               onBlur={() => setTooltipRequestIndex(null)}
             >
-              <span className="dt-col-name">
-                <span className={`dt-icon k-${request.type}`} aria-hidden="true" />
+              <span className={styles.name}>
+                <span className={cx(styles.icon, kinds[request.type])} aria-hidden="true" />
                 {request.fileName}
               </span>
-              <span className="dt-track" aria-hidden="true">
-                <span className={`dt-bar k-${request.type}`} />
+              <span className={styles.track} aria-hidden="true">
+                <span className={cx(styles.bar, kinds[request.type])} />
               </span>
             </li>
           ))}
@@ -251,21 +253,21 @@ export default function NetworkPanel() {
           <div
             id="dt-tip"
             role="tooltip"
-            className={`dt-tip ${tooltipRequestIndex >= FIRST_REQUEST_WITH_TOOLTIP_ABOVE ? "above" : ""}`}
+            className={cx(styles.tip, tooltipRequestIndex >= FIRST_REQUEST_WITH_TOOLTIP_ABOVE && styles.above)}
             style={vars({ "--row": tooltipRequestIndex })}
           >
             {REQUESTS[tooltipRequestIndex]?.description}
           </div>
         )}
 
-        <div className="dt-markers" aria-hidden="true">
-          <span className="dt-marker m-fcp" style={timing(FIRST_CONTENTFUL_PAINT_IN_MS)}>
+        <div className={styles.markers} aria-hidden="true">
+          <span className={cx(styles.marker, styles.fcp)} style={timing(FIRST_CONTENTFUL_PAINT_IN_MS)}>
             <b>FCP</b>
           </span>
-          <span className="dt-marker m-lcp" style={timing(LARGEST_CONTENTFUL_PAINT_IN_MS)}>
+          <span className={cx(styles.marker, styles.lcp)} style={timing(LARGEST_CONTENTFUL_PAINT_IN_MS)}>
             <b>LCP</b>
           </span>
-          <span className="dt-marker m-load" style={timing(LOAD_IN_MS)}>
+          <span className={cx(styles.marker, styles.load)} style={timing(LOAD_IN_MS)}>
             <b>Load</b>
           </span>
         </div>

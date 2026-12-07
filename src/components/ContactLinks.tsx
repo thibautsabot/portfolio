@@ -1,9 +1,10 @@
 import { profile } from "@/content";
+import styles from "./ContactLinks.module.css";
 
 /** GitHub, LinkedIn and email as icon buttons. */
-export default function ContactLinks() {
+export function ContactLinks() {
   return (
-    <ul className="hero-links">
+    <ul className={styles.links}>
       <li>
         <a href={profile.links.github}>
           <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">

@@ -14,7 +14,9 @@ Content lives in `src/content.ts`, blog posts in `content/*.mdx`.
 
 Share images are generated (`opengraph-image.tsx`, one for the site and one per post).
 
-Theme: follows the system, with a toggle (`ThemeToggle.tsx`) that saves the choice. There is also a print stylesheet at the end of `globals.css`.
+Theme: follows the system, with a toggle (`ThemeToggle.tsx`) that saves the choice.
+
+Styles: every component has a CSS module next to it, print rules included. `src/app/globals.css` only holds the reset and the base element styles. The Console demos share `consoleLine.module.css`, and the Git, Hex and Console windows share `toolWindow.module.css`.
 
 Every colour, space, size and duration is a token in `src/app/tokens.css`. The few colours needed outside CSS (the theme-color meta tag and the share images) are repeated in `src/lib/theme.ts`.
 

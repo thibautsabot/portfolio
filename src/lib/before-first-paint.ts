@@ -7,7 +7,7 @@ export const THEME_STORAGE_KEY = "theme";
  *
  * 1. Apply the theme the reader chose last time, so the page does not flash the other one. Without a saved choice
  *    the stylesheet follows the system theme.
- * 2. Mark the page as "preplay", which hides the Network trace until its animation starts (see globals.css).
+ * 2. Mark the page as "preplay", which hides the Network trace until its animation starts (see NetworkPanel.module.css).
  *    Not done when motion is reduced, so those readers get the finished trace at once.
  */
 function beforeFirstPaint(themeStorageKey: string) {

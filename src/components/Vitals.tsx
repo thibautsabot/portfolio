@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { cx } from "@/lib/css";
+import styles from "./Vitals.module.css";
 
 type LayoutShiftEntry = PerformanceEntry & { value: number; hadRecentInput: boolean };
 const isLayoutShift = (entry: PerformanceEntry): entry is LayoutShiftEntry =>
@@ -26,7 +28,7 @@ const formatDuration = (milliseconds: number) =>
   milliseconds >= 1000 ? `${(milliseconds / 1000).toFixed(2)} s` : `${Math.round(milliseconds)} ms`;
 
 /** Real Core Web Vitals for this visit, measured in the reader's browser. */
-export default function Vitals() {
+export function Vitals() {
   const [vitals, setVitals] = useState<WebVitals>({ cumulativeLayoutShift: 0 });
 
   useEffect(() => {
@@ -101,10 +103,10 @@ export default function Vitals() {
   ];
 
   return (
-    <div className="vitals">
+    <div className={styles.vitals}>
       <dl>
         {metrics.map((metric) => (
-          <div key={metric.label} className={`vital ${metric.rating}`}>
+          <div key={metric.label} className={cx(styles.vital, styles[metric.rating])}>
             <dt>{metric.label}</dt>
             <dd>{metric.value === undefined ? "…" : metric.format(metric.value)}</dd>
           </div>

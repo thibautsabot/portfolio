@@ -1,15 +1,17 @@
-import Hero from "@/components/Hero";
-import Vitals from "@/components/Vitals";
-import Console from "@/components/home/Console";
-import ContactLinks from "@/components/ContactLinks";
-import UpstreamLinks from "@/components/UpstreamLinks";
-import PostList from "@/components/PostList";
-import ProjectsHex from "@/components/home/ProjectsHex";
-import WorkGraph from "@/components/home/WorkGraph";
+import { Hero } from "@/components/Hero";
+import { Vitals } from "@/components/Vitals";
+import { Console } from "@/components/home/Console";
+import { ContactLinks } from "@/components/ContactLinks";
+import { UpstreamLinks } from "@/components/UpstreamLinks";
+import { PostList } from "@/components/PostList";
+import { ProjectsHex } from "@/components/home/ProjectsHex";
+import { WorkGraph } from "@/components/home/WorkGraph";
 import { about, mergedPullRequestsByRepo, profile, projects } from "@/content";
 import { getGithubStarCount } from "@/lib/github-stars";
 import { getFirefoxAddonStats, type FirefoxAddonStats } from "@/lib/firefox-addon";
 import { getPosts } from "@/lib/posts";
+import { cx } from "@/lib/css";
+import styles from "./page.module.css";
 
 /** One chip per upstream repository, linking to my merged pull requests there. */
 const upstreamChips = Object.entries(mergedPullRequestsByRepo).map(([repo, mergedPullRequests]) => ({
@@ -37,14 +39,14 @@ export default async function Home() {
     <>
       <Hero />
 
-      <main id="main" className="sections">
-        <section aria-labelledby="about-h" className="block">
+      <main id="main" className={styles.sections}>
+        <section aria-labelledby="about-h" className={styles.block}>
           <h2 id="about-h">About</h2>
-          <div className="prose">
+          <div className={styles.prose}>
             {about.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
-            <ul className="facts">
+            <ul className={styles.facts}>
               <li>
                 {profile.education.degree}, {profile.education.school}
               </li>
@@ -54,52 +56,43 @@ export default async function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="work-h" className="block" id="work">
+        <section aria-labelledby="work-h" className={styles.block} id="work">
           <h2 id="work-h">Work</h2>
-          <div className="tool git-tool">
-            <div className="tool-bar">
-              <span className="tool-title">Git</span>
-              <span className="tool-file">git log --graph main</span>
-              <span className="tool-stat">since {profile.buildingSince}</span>
-            </div>
-            <div className="git-body">
-              <WorkGraph />
-            </div>
-          </div>
+          <WorkGraph />
         </section>
 
-        <section aria-labelledby="projects-h" className="block" id="projects">
+        <section aria-labelledby="projects-h" className={styles.block} id="projects">
           <h2 id="projects-h">Projects</h2>
           <ProjectsHex addonStatsByProject={addonStatsByProject} starCountByProject={starCountByProject} />
-          <div className="upstream">
-            <h3>Merged upstream</h3>
-            <p>Fixes I sent to the tools I use every day.</p>
-            <UpstreamLinks chips={upstreamChips} />
-          </div>
+          <UpstreamLinks chips={upstreamChips} />
         </section>
 
-        <section aria-labelledby="writing-h" className="block" id="writing">
+        <section aria-labelledby="writing-h" className={cx(styles.block, styles.textFirst)} id="writing">
           <h2 id="writing-h">Writing</h2>
           <PostList posts={posts} />
         </section>
 
-        <section aria-labelledby="likes-h" className="block" id="likes">
+        <section aria-labelledby="likes-h" className={cx(styles.block, styles.likes)} id="likes">
           <h2 id="likes-h">Things I like</h2>
-          <div className="contact-body">
+          <div className={styles.consoleColumn}>
             <Console />
           </div>
         </section>
 
-        <section aria-labelledby="contact-h" className="block contact" id="contact">
+        <section
+          aria-labelledby="contact-h"
+          className={cx(styles.block, styles.textFirst, styles.contact)}
+          id="contact"
+        >
           <h2 id="contact-h">Say hello</h2>
-          <div className="hello">
+          <div className={styles.hello}>
             <p>Hiring, building something hard on the web, or want to talk web performance?</p>
             <ContactLinks />
           </div>
         </section>
       </main>
 
-      <footer className="footer">
+      <footer className={styles.footer}>
         <Vitals />
       </footer>
     </>

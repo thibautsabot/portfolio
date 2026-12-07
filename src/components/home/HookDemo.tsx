@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { vars } from "@/lib/css";
+import { cx, vars } from "@/lib/css";
 import styles from "./HookDemo.module.css";
 
 /**
@@ -80,7 +80,7 @@ export function HookDemo() {
           </div>
         </div>
 
-        <div className={`${styles.panel} ${isHookAttached ? styles.attached : ""}`}>
+        <div className={cx(styles.panel, isHookAttached && styles.attached)}>
           <p className={styles.title}>agent.js (Frida)</p>
           <pre className={styles.code}>
             <code>{AGENT_SOURCE_LINES.join("\n")}</code>

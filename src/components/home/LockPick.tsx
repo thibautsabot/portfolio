@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { vars } from "@/lib/css";
+import { cx, vars } from "@/lib/css";
 import styles from "./LockPick.module.css";
 import {
   MAX_LIFT,
@@ -139,7 +139,7 @@ export function LockPick() {
               ref={(pinElement) => {
                 pinElements.current[pinIndex] = pinElement;
               }}
-              className={`${styles.pin} ${isSet ? styles.isSet : isOverset ? styles.isStuck : ""}`}
+              className={cx(styles.pin, isSet && styles.isSet, !isSet && isOverset && styles.isStuck)}
               role="slider"
               tabIndex={0}
               aria-orientation="vertical"
@@ -229,7 +229,7 @@ export function LockPick() {
           {bindingPin !== undefined && <span className="sr-only">. Pin {pinNumberOf(bindingPin)} is binding.</span>}
         </span>
       </div>
-      <p className={`${styles.status} ${styles[lock.messageTone]}`} aria-live="polite">
+      <p className={cx(styles.status, styles[lock.messageTone])} aria-live="polite">
         {lock.message}
       </p>
       <p className={styles.note}>

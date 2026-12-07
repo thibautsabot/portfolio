@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 import { getProjectUrl } from "@/content";
+import { cx } from "@/lib/css";
+import styles from "./SmartHomeLights.module.css";
+import consoleLine from "./consoleLine.module.css";
 
 /** The Smart home tab: a light bulb you can switch on and off. */
 export function SmartHomeLights() {
   const [isLightOn, setIsLightOn] = useState(false);
 
   return (
-    <div className="lights">
+    <div className={styles.lights}>
       <button
         type="button"
-        className={`bulb ${isLightOn ? "on" : ""}`}
+        className={cx(styles.bulb, isLightOn && styles.on)}
         aria-pressed={isLightOn}
         onClick={() => setIsLightOn(!isLightOn)}
       >
@@ -21,15 +24,15 @@ export function SmartHomeLights() {
         <span className="sr-only">Living room light</span>
       </button>
       <div>
-        <p className="c-line lv-log">
-          <span className="c-cmd">&gt; lights.livingRoom.toggle()</span>
+        <p className={cx(consoleLine.line, styles.line)}>
+          <span className={consoleLine.cmd}>&gt; lights.livingRoom.toggle()</span>
         </p>
-        <p className={`c-line ${isLightOn ? "lv-info" : "lv-log"}`} aria-live="polite">
+        <p className={cx(consoleLine.line, isLightOn && consoleLine.info, styles.line)} aria-live="polite">
           {isLightOn
             ? "Living room: on. (Not really. Mine are wired to a Stream Deck.)"
             : "Living room: off. Click the bulb."}
         </p>
-        <p className="c-line lv-log">
+        <p className={cx(consoleLine.line, styles.line)}>
           My lights, scenes and devices are on{" "}
           <a href={getProjectUrl("Stream Deck × SmartThings")}>a Stream Deck plugin I wrote</a>. Other people with the
           same setup use it too.

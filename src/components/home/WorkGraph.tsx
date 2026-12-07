@@ -1,5 +1,7 @@
 import { career, profile, type Role } from "@/content";
-import { vars } from "@/lib/css";
+import { cx, vars } from "@/lib/css";
+import styles from "./WorkGraph.module.css";
+import tool from "../toolWindow.module.css";
 
 /**
  * Career as a readable `git log --graph`: main is the job history, EdenBeat is a branch that forks and merges back.
@@ -121,16 +123,23 @@ const GEOMETRY = vars({
   "--rail-pad": `${RAIL_PADDING}px`,
 });
 
-const MAIN_EDGE: Record<MainLineSegment, string> = {
-  full: "edge-full",
-  fromDot: "edge-from-dot",
-  toDot: "edge-to-dot",
+const LANE = [styles.lane0, styles.lane1];
+const REF: Record<"head" | "tag" | "branch", string | undefined> = {
+  head: styles.refHead,
+  tag: styles.refTag,
+  branch: styles.refBranch,
 };
-const BRANCH_EDGE: Record<BranchLineSegment, string | null> = {
+
+const MAIN_EDGE: Record<MainLineSegment, string | undefined> = {
+  full: styles.edgeFull,
+  fromDot: styles.edgeFromDot,
+  toDot: styles.edgeToDot,
+};
+const BRANCH_EDGE: Record<BranchLineSegment, string | null | undefined> = {
   none: null,
-  full: "edge-full",
-  mergeIn: "edge-merge-in",
-  forkFromDot: "edge-fork",
+  full: styles.edgeFull,
+  mergeIn: styles.edgeMergeIn,
+  forkFromDot: styles.edgeFork,
 };
 
 function Rail({ commit }: { commit: Commit }) {
@@ -145,16 +154,21 @@ function Rail({ commit }: { commit: Commit }) {
         : null;
 
   return (
-    <span className="wk-rail" aria-hidden="true">
-      <span className={`wk-edge lane-0 ${MAIN_EDGE[commit.main]}`} />
-      {branch && <span className={`wk-edge lane-1 ${branch}`} />}
+    <span className={styles.rail} aria-hidden="true">
+      <span className={cx(styles.edge, styles.lane0, MAIN_EDGE[commit.main])} />
+      {branch && <span className={cx(styles.edge, styles.lane1, branch)} />}
       {curve && (
-        <svg className="wk-curve lane-1" width={RAIL_WIDTH} height={DOT_Y + CURVE_HEIGHT + 2}>
+        <svg className={cx(styles.curve, styles.lane1)} width={RAIL_WIDTH} height={DOT_Y + CURVE_HEIGHT + 2}>
           <path d={curve} />
         </svg>
       )}
       <span
-        className={`wk-dot lane-${commit.lane} ${commit.branch === "mergeIn" ? "merge" : ""} ${commit.refs?.some((ref) => ref.kind === "head") ? "head" : ""}`}
+        className={cx(
+          styles.dot,
+          LANE[commit.lane],
+          commit.branch === "mergeIn" && styles.merge,
+          commit.refs?.some((ref) => ref.kind === "head") && styles.head,
+        )}
       />
     </span>
   );
@@ -163,53 +177,62 @@ function Rail({ commit }: { commit: Commit }) {
 /** The first jobs start expanded; the rest open with a click. Native <details>, so this needs no client JavaScript. */
 const COMMITS_OPEN_BY_DEFAULT = 2;
 
-export default function WorkGraph() {
+export function WorkGraph() {
   return (
-    <ol className="wk-log" style={GEOMETRY}>
-      {COMMITS.map((commit, commitIndex) => {
-        const hasMore = Boolean(commit.more?.length || commit.tags?.length);
-        return (
-          <li key={commit.id} className={`wk-commit ${commit.minor ? "minor" : ""} lane-${commit.lane}`}>
-            <Rail commit={commit} />
-            <div className="wk-main">
-              <p className="wk-meta">
-                <span className="wk-hash">{commit.hash}</span>
-                {commit.refs?.map((ref) => (
-                  <span key={ref.label} className={`wk-ref ref-${ref.kind}`}>
-                    {ref.kind === "tag" ? `tag: ${ref.label}` : ref.label}
-                  </span>
-                ))}
-                <span className="wk-when">{commit.when}</span>
-              </p>
-              <h3 className="wk-title">
-                {commit.url ? <a href={commit.url}>{commit.title}</a> : commit.title}
-                {commit.role && <span className="wk-role">{commit.role}</span>}
-              </h3>
-              <p className="wk-summary">{commit.summary}</p>
-              {hasMore && (
-                <details className="wk-details" open={commitIndex < COMMITS_OPEN_BY_DEFAULT}>
-                  <summary className="wk-toggle">
-                    <span className="wk-closed">
-                      {commit.more?.length ? `Show ${commit.more.length} more` : "Show stack"}
-                    </span>
-                    <span className="wk-opened">Show less</span>
-                  </summary>
-                  <div className="wk-more">
-                    {commit.more && commit.more.length > 0 && (
-                      <ul>
-                        {commit.more.map((point) => (
-                          <li key={point}>{point}</li>
-                        ))}
-                      </ul>
-                    )}
-                    {commit.tags && <p className="wk-tags">{commit.tags.join("  ")}</p>}
-                  </div>
-                </details>
-              )}
-            </div>
-          </li>
-        );
-      })}
-    </ol>
+    <div className={tool.window}>
+      <div className={tool.bar}>
+        <span className={tool.title}>Git</span>
+        <span className={tool.file}>git log --graph main</span>
+        <span className={tool.stat}>since {profile.buildingSince}</span>
+      </div>
+      <div className={styles.body}>
+        <ol className={styles.log} style={GEOMETRY}>
+          {COMMITS.map((commit, commitIndex) => {
+            const hasMore = Boolean(commit.more?.length || commit.tags?.length);
+            return (
+              <li key={commit.id} className={cx(styles.commit, commit.minor && styles.minor, LANE[commit.lane])}>
+                <Rail commit={commit} />
+                <div className={styles.main}>
+                  <p className={styles.meta}>
+                    <span className={styles.hash}>{commit.hash}</span>
+                    {commit.refs?.map((ref) => (
+                      <span key={ref.label} className={cx(styles.ref, REF[ref.kind])}>
+                        {ref.kind === "tag" ? `tag: ${ref.label}` : ref.label}
+                      </span>
+                    ))}
+                    <span className={styles.when}>{commit.when}</span>
+                  </p>
+                  <h3 className={styles.title}>
+                    {commit.url ? <a href={commit.url}>{commit.title}</a> : commit.title}
+                    {commit.role && <span className={styles.role}>{commit.role}</span>}
+                  </h3>
+                  <p className={styles.summary}>{commit.summary}</p>
+                  {hasMore && (
+                    <details className={styles.details} open={commitIndex < COMMITS_OPEN_BY_DEFAULT}>
+                      <summary className={styles.toggle}>
+                        <span className={styles.closed}>
+                          {commit.more?.length ? `Show ${commit.more.length} more` : "Show stack"}
+                        </span>
+                        <span className={styles.opened}>Show less</span>
+                      </summary>
+                      <div className={styles.more}>
+                        {commit.more && commit.more.length > 0 && (
+                          <ul>
+                            {commit.more.map((point) => (
+                              <li key={point}>{point}</li>
+                            ))}
+                          </ul>
+                        )}
+                        {commit.tags && <p className={styles.tags}>{commit.tags.join("  ")}</p>}
+                      </div>
+                    </details>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </div>
   );
 }

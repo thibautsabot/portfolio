@@ -8,3 +8,6 @@ export type CSSVars = CSSProperties & { [name: `--${string}`]: string | number }
  * properties (style={vars({ "--row": 3 })}) and the stylesheet decides what they mean.
  */
 export const vars = (cssVariables: CSSVars): CSSProperties => cssVariables;
+
+/** The class names that are set, joined: cx("tab", isOn && "on") is "tab on" or "tab". */
+export const cx = (...classNames: (string | false | null | undefined)[]) => classNames.filter(Boolean).join(" ");

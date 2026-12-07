@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { formatDate, getPost, getPosts } from "@/lib/posts";
 import { profile } from "@/content";
+import { cx } from "@/lib/css";
+import styles from "../article.module.css";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -61,17 +63,17 @@ export default async function Post({ params }: Params) {
   const { date } = post.meta;
 
   return (
-    <main id="main" className="article">
-      <Link href="/#writing" className="back">
+    <main id="main" className={styles.article}>
+      <Link href="/#writing" className={styles.back}>
         {profile.name}
       </Link>
       <header>
         <h1>{post.meta.title}</h1>
-        <p className="post-meta">
+        <p className={styles.meta}>
           <time dateTime={date}>{formatDate(date)}</time> · {post.meta.minutes} min read
         </p>
       </header>
-      <div className="prose article-body">
+      <div className={cx(styles.prose, styles.body)}>
         <MDXRemote source={post.content} components={mdxComponents} />
       </div>
     </main>

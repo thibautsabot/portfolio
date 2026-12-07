@@ -1,23 +1,24 @@
 import Image from "next/image";
-import ContactLinks from "@/components/ContactLinks";
-import NetworkPanel from "@/components/NetworkPanel";
+import { ContactLinks } from "@/components/ContactLinks";
+import { NetworkPanel } from "@/components/NetworkPanel";
 import { profile } from "@/content";
+import styles from "./Hero.module.css";
 
-export default function Hero() {
+export function Hero() {
   return (
-    <section className="hero" aria-label="Introduction">
-      <div className="viewport">
-        <div className="viewport-text">
-          <p className="kicker">
+    <section className={styles.hero} aria-label="Introduction">
+      <div className={styles.viewport}>
+        <div>
+          <p className={styles.kicker}>
             {profile.role} at <a href={profile.current.url}>{profile.current.company}</a>, {profile.location}
           </p>
-          <div className="name-row">
-            <h1 className="name">
+          <div className={styles.nameRow}>
+            <h1 className={styles.name}>
               {profile.name.split(" ").map((part) => (
                 <span key={part}>{part}</span>
               ))}
             </h1>
-            <div className="face">
+            <div className={styles.face}>
               <Image
                 src="/portrait.jpg"
                 alt={`Portrait of ${profile.name}`}
@@ -28,7 +29,7 @@ export default function Hero() {
               />
             </div>
           </div>
-          <div className="pitch">
+          <div className={styles.pitch}>
             <p>{profile.pitch}</p>
             <ContactLinks />
           </div>

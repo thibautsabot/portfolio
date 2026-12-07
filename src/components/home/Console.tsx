@@ -4,6 +4,10 @@ import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { gameAchievements, getProjectUrl, hobbies } from "@/content";
 import { ChessPuzzle } from "./ChessPuzzle";
+import { cx } from "@/lib/css";
+import styles from "./Console.module.css";
+import tool from "../toolWindow.module.css";
+import consoleLine from "./consoleLine.module.css";
 
 /** A DevTools panel with one tab per thing I like. */
 
@@ -15,7 +19,7 @@ const importSmartHomeLights = () => import("./SmartHomeLights");
 const importPiano = () => import("./Piano");
 
 // next/dynamic needs its options written inline, so each demo repeats them.
-const showLoadingLine = () => <p className="c-line lv-log">Loading…</p>;
+const showLoadingLine = () => <p className={consoleLine.line}>Loading…</p>;
 const LockPick = dynamic(() => importLockPick().then((module) => module.LockPick), {
   ssr: false,
   loading: showLoadingLine,
@@ -46,7 +50,7 @@ function ConsoleLines({ lines }: { lines: readonly string[] }) {
   return (
     <>
       {lines.map((line, lineIndex) => (
-        <p key={line} className={`c-line lv-${lineIndex === 0 ? "info" : "log"}`}>
+        <p key={line} className={cx(consoleLine.line, lineIndex === 0 && consoleLine.info)}>
           {line}
         </p>
       ))}
@@ -58,7 +62,7 @@ function ReverseEngineeringTab() {
   return (
     <>
       <ConsoleLines lines={hobbies.reverseEngineering} />
-      <p className="c-line lv-log">
+      <p className={consoleLine.line}>
         I built <a href={getProjectUrl("AURA")}>AURA</a> to inspect Unity IL2CPP applications at runtime.
       </p>
       <FridaHookDemo />
@@ -70,10 +74,10 @@ function GamesTab() {
   return (
     <>
       <ConsoleLines lines={hobbies.games} />
-      <ul className="achievements">
+      <ul className={styles.achievements}>
         {gameAchievements.map((achievement) => (
-          <li key={achievement.title} className={achievement.locked ? "locked" : ""}>
-            <span className="ach-icon" aria-hidden="true">
+          <li key={achievement.title} className={achievement.locked ? styles.locked : undefined}>
+            <span className={styles.icon} aria-hidden="true">
               {achievement.icon}
             </span>
             <span>
@@ -87,7 +91,7 @@ function GamesTab() {
   );
 }
 
-export default function Console() {
+export function Console() {
   const [selectedTabId, setSelectedTabId] = useState<TabId>("chess");
   const tabButtons = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
 
@@ -110,8 +114,8 @@ export default function Console() {
   };
 
   return (
-    <div className="tool console">
-      <div className="console-tabs" role="tablist" aria-label="Things I like">
+    <div className={cx(tool.window, styles.console)}>
+      <div className={styles.tabs} role="tablist" aria-label="Things I like">
         {CONSOLE_TABS.map((tab) => (
           <button
             key={tab.id}
@@ -134,7 +138,7 @@ export default function Console() {
         ))}
       </div>
       <div
-        className="console-panel"
+        className={styles.panel}
         id="console-panel"
         role="tabpanel"
         aria-labelledby={`console-tab-${selectedTabId}`}

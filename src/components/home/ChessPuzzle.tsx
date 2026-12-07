@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { profile } from "@/content";
+import { cx } from "@/lib/css";
 import {
   QUEEN_SACRIFICE,
   SMOTHERED_MATE,
@@ -12,6 +13,8 @@ import {
   type PieceCode,
   type Square,
 } from "./chess";
+import styles from "./ChessPuzzle.module.css";
+import consoleLine from "./consoleLine.module.css";
 
 /** The Chess tab: a mate in two to solve on a board you can play with the mouse or the keyboard. */
 
@@ -65,7 +68,7 @@ const wrongMoveMessage = (moveNumber: MoveNumber): Message => ({
 
 function PieceImage({ piece }: { piece: PieceCode }) {
   return (
-    <svg className="chess-piece" viewBox="0 0 1 1" aria-hidden="true">
+    <svg className={styles.piece} viewBox="0 0 1 1" aria-hidden="true">
       <use href={`${PIECE_SPRITE_URL}#${piece}`} width="1" height="1" />
     </svg>
   );
@@ -156,21 +159,21 @@ export function ChessPuzzle() {
   };
 
   return (
-    <div className="chess">
-      <div className="chess-board" role="grid" aria-label="Chess puzzle, white to play">
+    <div className={styles.chess}>
+      <div className={styles.board} role="grid" aria-label="Chess puzzle, white to play">
         {RANKS_FROM_TOP.map((rank) => (
-          <div role="row" key={rank} className="chess-rank">
+          <div role="row" key={rank} className={styles.rank}>
             {FILE_LETTERS.map((file, fileIndex) => {
               const square = `${file}${rank}`;
               const piece = position[square];
               const isDarkSquare = (fileIndex + rank) % 2 === 1;
-              const classNames = [
-                "chess-sq",
-                isDarkSquare && "dark",
-                selectedSquare === square && "from",
-                !isSolved && isWhitePiece(piece) && "mine",
-                isSolved && square === SMOTHERED_MATE.to && "mate",
-              ];
+              const className = cx(
+                styles.square,
+                isDarkSquare && styles.dark,
+                selectedSquare === square && styles.from,
+                !isSolved && isWhitePiece(piece) && styles.mine,
+                isSolved && square === SMOTHERED_MATE.to && styles.mate,
+              );
               return (
                 <button
                   key={square}
@@ -183,7 +186,7 @@ export function ChessPuzzle() {
                   type="button"
                   role="gridcell"
                   aria-label={piece ? `${square}, ${PIECE_DESCRIPTIONS[piece]}` : square}
-                  className={classNames.filter(Boolean).join(" ")}
+                  className={className}
                   onClick={(event) => {
                     event.currentTarget.focus(); // Safari does not focus a button on click
                     handleSquareClick(square);
@@ -196,17 +199,17 @@ export function ChessPuzzle() {
           </div>
         ))}
       </div>
-      <div className="chess-side">
-        <p className={`c-line lv-${displayedMessage.level}`} aria-live="polite">
+      <div className={styles.side}>
+        <p className={cx(consoleLine.line, consoleLine[displayedMessage.level], styles.line)} aria-live="polite">
           {displayedMessage.text}
         </p>
-        <p className="c-line lv-log">
+        <p className={cx(consoleLine.line, styles.line)}>
           I learn with chess.com lessons, and once wrote{" "}
           <a href={`${profile.links.github}/chess-scrapper`}>a scraper</a> to keep them offline. Challenge me on{" "}
           <a href={profile.links.chessCom}>chess.com</a>: I am {profile.chessComUsername}.
         </p>
         {(hasMadeWrongMove || moveNumber === 2 || isSolved) && (
-          <button type="button" className="c-btn" onClick={restartPuzzle}>
+          <button type="button" className={cx(consoleLine.button, styles.button)} onClick={restartPuzzle}>
             Reset board
           </button>
         )}
