@@ -19,10 +19,7 @@ export default function Blog() {
       <header>
         <h1>Writing</h1>
         <p className="post-meta">
-          Articles on Next.js, web performance and large frontend migrations.{" "}
-          {/* The feed is a route handler, not a page, so a plain link is right. */}
-          {/* oxlint-disable-next-line next/no-html-link-for-pages */}
-          <a href="/feed.xml">RSS</a>
+          Articles on Next.js, web performance and large frontend migrations.
         </p>
       </header>
       <PostList posts={getPosts()} />

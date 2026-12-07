@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { formatDate, getPost, getPosts } from "@/lib/posts";
-import { jsonLd, siteUrl } from "@/lib/site";
 import { profile } from "@/content";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -47,20 +46,10 @@ export default async function Post({ params }: Params) {
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) notFound();
-  const { title, description, date, slug: id } = post.meta;
-  const article = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: title,
-    description,
-    datePublished: date,
-    mainEntityOfPage: new URL(`/blog/${id}`, siteUrl).toString(),
-    author: { "@type": "Person", name: profile.name, url: new URL("/", siteUrl).toString() },
-  };
+  const { date } = post.meta;
 
   return (
     <main id="main" className="article">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(article) }} />
       <Link href="/#writing" className="back">
         Thibaut Sabot
       </Link>

@@ -9,7 +9,6 @@ import WorkGraph from "@/components/home/WorkGraph";
 import { about, mergedPrCounts, profile, projects } from "@/content";
 import { getAddonStats, type AddonStats } from "@/lib/amo";
 import { getPosts } from "@/lib/posts";
-import { jsonLd, siteUrl } from "@/lib/site";
 
 // One chip per upstream repo, linking to the merged PRs there.
 function upstream() {
@@ -30,22 +29,9 @@ export default async function Home() {
       if (stats) addons[p.name] = stats;
     }),
   );
-  const person = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: profile.name,
-    jobTitle: profile.role,
-    url: siteUrl.toString(),
-    image: new URL("/portrait.jpg", siteUrl).toString(),
-    address: { "@type": "PostalAddress", addressLocality: profile.location },
-    worksFor: { "@type": "Organization", name: profile.current.company, url: profile.current.url },
-    alumniOf: { "@type": "CollegeOrUniversity", name: profile.education.school },
-    sameAs: Object.values(profile.links),
-  };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(person) }} />
       <Hero />
 
       <main id="main" className="sections">

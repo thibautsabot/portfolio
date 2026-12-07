@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: { default: siteTitle, template: `%s | ${profile.name}` },
   description: siteDescription,
   authors: [{ name: profile.name, url: profile.links.github }],
-  alternates: { canonical: "/", types: { "application/rss+xml": "/feed.xml" } },
+  alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: profile.name, title: siteTitle, description: siteDescription, url: "/" },
   twitter: { card: "summary_large_image", title: siteTitle, description: siteDescription },
 };

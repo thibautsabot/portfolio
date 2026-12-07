@@ -12,7 +12,7 @@ The page is a set of developer tools:
 
 Content lives in `src/content.ts`, blog posts in `content/*.mdx`.
 
-SEO: `robots.ts`, `sitemap.ts`, `/feed.xml` (RSS), generated share images (`opengraph-image.tsx`, one for the site and one per post), and JSON-LD for the person and for each post. The canonical origin comes from `VERCEL_PROJECT_PRODUCTION_URL` (see `src/lib/site.ts`).
+Share images are generated (`opengraph-image.tsx`, one for the site and one per post).
 
 Theme: follows the system, with a toggle (`ThemeToggle.tsx`) that saves the choice. There is also a print stylesheet at the end of `globals.css`.
 
