@@ -5,7 +5,8 @@ import ContactLinks from "@/components/ContactLinks";
 import PostList from "@/components/PostList";
 import ProjectsHex from "@/components/home/ProjectsHex";
 import WorkGraph from "@/components/home/WorkGraph";
-import { about, mergedPrCounts, profile } from "@/content";
+import { about, mergedPrCounts, profile, projects } from "@/content";
+import { getAddonStats, type AddonStats } from "@/lib/amo";
 import { getPosts } from "@/lib/posts";
 import { jsonLd, siteUrl } from "@/lib/site";
 
@@ -18,8 +19,16 @@ function upstream() {
   }));
 }
 
-export default function Home() {
+export default async function Home() {
   const posts = getPosts();
+  // Live add-on stats, keyed by project name.
+  const addons: Record<string, AddonStats> = {};
+  await Promise.all(
+    projects.map(async (p) => {
+      const stats = p.firefoxAddon ? await getAddonStats(p.firefoxAddon) : null;
+      if (stats) addons[p.name] = stats;
+    }),
+  );
   const person = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -71,7 +80,7 @@ export default function Home() {
 
         <section aria-labelledby="projects-h" className="block" id="projects">
           <h2 id="projects-h">Projects</h2>
-          <ProjectsHex />
+          <ProjectsHex addons={addons} />
           <div className="upstream">
             <h3>Merged upstream</h3>
             <p>Fixes I sent to the tools I use every day.</p>

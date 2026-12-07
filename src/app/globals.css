@@ -849,7 +849,8 @@ h3 {
   .hero-links a::after,
   .prose a::after,
   .article-body a[href^="http"]::after,
-  .px-entry a::after,
+  .px-link::after,
+  .px-addon-link::after,
   .posts a::after,
   .contact a::after {
     content: " (" attr(href) ")";
@@ -858,9 +859,10 @@ h3 {
     color: var(--muted);
     word-break: break-all;
   }
-  .px-entry a::after,
+  .px-link::after,
   .posts a::after {
     display: block;
+    position: static; /* the screen stylesheet stretches .px-link::after over the card */
   }
   a {
     color: var(--ink);

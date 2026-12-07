@@ -357,19 +357,36 @@
 .px-entry + .px-entry {
   border-top: 1px solid var(--line);
 }
-.px-entry a {
+.px-entry {
+  position: relative;
+}
+.px-card {
   display: grid;
   gap: 4px;
   padding: 20px 24px 22px 21px;
   border-left: 3px solid transparent;
   color: var(--ink);
-  text-decoration: none;
 }
-.px-entry.hl a {
+.px-entry.hl .px-card {
   border-left-color: var(--k);
   background: color-mix(in srgb, var(--k) 8%, transparent);
 }
-.px-entry a:focus-visible {
+/* The project name is the real link; its ::after stretches over the whole card so the card is clickable too.
+   Links inside the card (the store links) sit above that overlay with z-index. */
+.px-link {
+  color: inherit;
+  text-decoration: none;
+}
+.px-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.px-link:focus-visible {
+  outline: none;
+}
+.px-card:has(.px-link:focus-visible) {
+  outline: 2px solid var(--link);
   outline-offset: -3px;
 }
 .px-addr {
@@ -390,6 +407,48 @@
   gap: 4px;
   color: color-mix(in srgb, var(--k-script) var(--text-of), var(--ink));
   font-weight: 600;
+}
+.px-addon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin-top: 6px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.px-addon-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+}
+.px-addon-stats {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+}
+.px-addon-link {
+  position: relative; /* above the card's stretched link */
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--k-script) var(--text-of), var(--ink));
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2em;
+}
+.px-addon-link:hover {
+  text-decoration-color: currentColor;
+}
+.px-addon-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 .px-name {
   font-size: clamp(1.3rem, 2.2vw, 1.6rem);
@@ -413,7 +472,7 @@
 }
 
 /* While parsing, the entry under the cursor is marked; content itself is always visible. */
-.px-entry.parsing a {
+.px-entry.parsing .px-card {
   border-left-color: var(--k);
   background: color-mix(in srgb, var(--k) 6%, transparent);
 }
@@ -505,7 +564,7 @@ ul.facts {
 .k-more {
   --k: var(--m-lcp);
 }
-.px-more a {
+.px-more .px-card {
   background: color-mix(in srgb, var(--m-lcp) 6%, var(--surface));
   border-radius: 0 0 0 10px;
 }

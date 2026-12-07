@@ -134,6 +134,10 @@ export type Project = {
   blurb: string;
   stack: string[];
   stars?: number;
+  /** Slug of the Firefox add-on, to show its live user count and rating. */
+  firefoxAddon?: string;
+  /** Chrome Web Store page of the same extension. */
+  chromeExtension?: string;
 };
 
 export const projects: Project[] = [
@@ -158,6 +162,8 @@ export const projects: Project[] = [
     kind: "Extension",
     blurb: "Knocks down the \"sign in to see more\" wall on Google Maps: full opening hours, and review search and sorting. For Chrome and Firefox.",
     stack: ["JavaScript", "Browser extension"],
+    firefoxAddon: "unlocker-for-google-maps",
+    chromeExtension: "https://chromewebstore.google.com/detail/unlocker-%E2%80%94-for-google-map/jekkpekmgniicmbhnpejageopllocbea",
   },
   {
     name: "Bypassing a license check",
