@@ -1,24 +1,71 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { gameAchievements, getProjectUrl, hobbies } from "@/content";
 import { ChessPuzzle } from "./ChessPuzzle";
-import { HookDemo } from "./HookDemo";
-import { LockPick } from "./LockPick";
-import { Piano } from "./Piano";
-import { SmartHomeLights } from "./SmartHomeLights";
 import { cx } from "@/lib/css";
 import styles from "./Console.module.css";
 import tool from "../toolWindow.module.css";
 import consoleLine from "./consoleLine.module.css";
 
+// Chess is the default tab, so it ships with the page. The others are lazy and prefetch when their tab is
+// hovered or focused.
+const loadLockPick = () => import("./LockPick");
+const loadHookDemo = () => import("./HookDemo");
+const loadLights = () => import("./SmartHomeLights");
+const loadPiano = () => import("./Piano");
+
+// same size as the demo so nothing jumps
+function Skeleton({ shape }: { shape: "lock" | "hook" | "lights" | "piano" }) {
+  return (
+    <div className={cx(styles.skeleton, styles[shape])}>
+      <span className="sr-only">Loading…</span>
+      <div className={styles.shapes} aria-hidden="true">
+        {shape === "hook" ? (
+          <div className={styles.pair}>
+            <span className={styles.block} />
+            <span className={styles.block} />
+          </div>
+        ) : (
+          <span className={styles.block} />
+        )}
+        {(shape === "lock" || shape === "piano") && <span className={styles.controls} />}
+        <div className={styles.lines}>
+          <span className={styles.line} />
+          {shape === "lock" && <span className={styles.line} />}
+          <span className={cx(styles.line, styles.short)} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// next/dynamic wants literal options, hence the copy-paste.
+const LockPick = dynamic(() => loadLockPick().then((module) => module.LockPick), {
+  ssr: false,
+  loading: () => <Skeleton shape="lock" />,
+});
+const HookDemo = dynamic(() => loadHookDemo().then((module) => module.HookDemo), {
+  ssr: false,
+  loading: () => <Skeleton shape="hook" />,
+});
+const SmartHomeLights = dynamic(() => loadLights().then((module) => module.SmartHomeLights), {
+  ssr: false,
+  loading: () => <Skeleton shape="lights" />,
+});
+const Piano = dynamic(() => loadPiano().then((module) => module.Piano), {
+  ssr: false,
+  loading: () => <Skeleton shape="piano" />,
+});
+
 const TABS = [
   { id: "chess", label: "Chess" },
-  { id: "mechanisms", label: "Mechanisms" },
-  { id: "reverse", label: "Reverse engineering" },
-  { id: "home", label: "Smart home" },
+  { id: "mechanisms", label: "Mechanisms", preload: loadLockPick },
+  { id: "reverse", label: "Reverse engineering", preload: loadHookDemo },
+  { id: "home", label: "Smart home", preload: loadLights },
   { id: "games", label: "Video games" },
-  { id: "piano", label: "Piano" },
+  { id: "piano", label: "Piano", preload: loadPiano },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -106,6 +153,8 @@ export function Console() {
             tabIndex={selected === tab.id ? 0 : -1}
             onClick={() => setSelected(tab.id)}
             onKeyDown={handleTabKeyDown}
+            onPointerEnter={"preload" in tab ? tab.preload : undefined}
+            onFocus={"preload" in tab ? tab.preload : undefined}
           >
             {tab.label}
           </button>

@@ -91,3 +91,110 @@
   background: var(--surface-2);
   color: var(--faint);
 }
+
+/* Skeletons. The delay is so a prefetched tab never flashes one. */
+.skeleton {
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  animation: skeleton-in var(--duration-base) linear 150ms backwards;
+}
+
+.shapes {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lines {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.block,
+.controls,
+.line {
+  display: block;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--surface-2) 0%, var(--line) 50%, var(--surface-2) 100%) 0 0 / 200% 100%;
+  animation: skeleton-shimmer 1.4s linear infinite;
+}
+
+.line {
+  height: 0.8em;
+  width: 70%;
+}
+
+.short {
+  width: 40%;
+}
+
+.controls {
+  height: 2rem;
+  width: 45%;
+}
+
+.lock,
+.piano {
+  margin-inline: auto;
+}
+
+.lock {
+  max-width: var(--measure-compact);
+}
+
+.lock .block {
+  aspect-ratio: 392 / 200; /* the lock picture's viewBox */
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: var(--space-3);
+}
+
+.hook .block {
+  height: 260px;
+}
+
+.lights .shapes {
+  grid-template-columns: var(--size-bulb) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.lights .block {
+  height: var(--size-bulb);
+  border-radius: var(--radius-round);
+}
+
+.piano {
+  max-width: var(--measure-demo);
+}
+
+.piano .block {
+  height: var(--keyboard-h);
+}
+
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block,
+  .controls,
+  .line {
+    animation: none;
+  }
+}
