@@ -1,0 +1,99 @@
+.demo {
+  padding: var(--space-3) var(--space-4) var(--space-1);
+  max-width: var(--measure-demo);
+  margin-inline: auto;
+}
+.note {
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  font: var(--text-xs)/var(--leading-normal) var(--font-mono);
+  text-align: center;
+}
+/* left = --position × one white key */
+.keyboard {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  --key-w: 12.5%;
+  --black-w: 7.5%;
+  position: relative;
+  width: 100%;
+  height: var(--keyboard-h);
+  border-radius: var(--radius-md);
+  background: var(--piano-frame);
+  box-shadow: var(--shadow-sm);
+}
+.whiteKey,
+.blackKey {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0 0 var(--space-2);
+  cursor: pointer;
+  font: var(--text-2xs) var(--font-mono);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+.whiteKey {
+  left: calc(var(--position) * var(--key-w));
+  width: var(--key-w);
+  height: 100%;
+  border: 1px solid var(--piano-white-edge);
+  color: var(--piano-white-ink);
+  background: var(--piano-white);
+}
+.blackKey {
+  z-index: var(--z-raised);
+  left: calc(var(--position) * var(--key-w) - var(--black-w) / 2);
+  width: var(--black-w);
+  height: 62%;
+  border: 1px solid var(--piano-black-edge);
+  color: var(--piano-black-ink);
+  background: var(--piano-black);
+  box-shadow: var(--shadow-md);
+}
+.whiteKey:active,
+.blackKey:active {
+  background: var(--piano-down);
+  color: var(--piano-down-ink);
+}
+.whiteKey:focus-visible,
+.blackKey:focus-visible {
+  z-index: var(--z-tip);
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-inset);
+}
+.lit,
+.lit:active {
+  background: var(--piano-down);
+  color: var(--piano-down-ink);
+}
+.tune {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-3);
+}
+.tuneButton {
+  padding: var(--space-1) var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+.tuneButton:hover {
+  border-color: var(--ink);
+}
+.tuneButton[aria-pressed="true"] {
+  border-color: var(--link);
+}
+.tuneButton:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
