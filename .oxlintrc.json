@@ -24,6 +24,12 @@
       "rules": {
         "jsx-a11y/no-noninteractive-element-interactions": "off"
       }
+    },
+    {
+      "files": ["**/*.test.ts"],
+      "rules": {
+        "typescript/no-floating-promises": "off"
+      }
     }
   ],
   "ignorePatterns": [".next", "node_modules", "next-env.d.ts"],

@@ -2,38 +2,21 @@
 
 import { useRef, useState } from "react";
 import { profile } from "@/content";
+import {
+  QUEEN_SACRIFICE,
+  SMOTHERED_MATE,
+  STARTING_POSITION,
+  applyMove,
+  isWhitePiece,
+  type MoveNumber,
+  type PieceCode,
+  type Square,
+} from "./chess";
 
 /** The Chess tab: a mate in two to solve on a board you can play with the mouse or the keyboard. */
 
-type Square = string; // "a1" to "h8"
-type PieceCode = "wK" | "wQ" | "wR" | "wB" | "wN" | "wP" | "bK" | "bQ" | "bR" | "bB" | "bN" | "bP";
-type Position = Partial<Record<Square, PieceCode>>;
 type MessageLevel = "info" | "warn" | "log";
 type Message = { level: MessageLevel; text: string };
-type MoveNumber = 1 | 2;
-
-// White to play: 1.Qg8+! Rxg8 (forced, the queen is guarded by Bc4) 2.Nf7# (smothered mate).
-// Qxd8 and Nf7+ at once are the tempting wrong answers.
-const STARTING_POSITION: Position = {
-  a1: "wR",
-  g1: "wK",
-  f2: "wP",
-  g2: "wP",
-  h2: "wP",
-  d5: "wQ",
-  c4: "wB",
-  g5: "wN",
-  d8: "bQ",
-  f8: "bR",
-  h8: "bK",
-  a7: "bP",
-  b6: "bP",
-  g7: "bP",
-  h7: "bP",
-};
-const QUEEN_SACRIFICE = { from: "d5", to: "g8" };
-const BLACK_ROOK_RECAPTURES_FROM = "f8";
-const SMOTHERED_MATE = { from: "g5", to: "f7" };
 
 const FILE_LETTERS = "abcdefgh".split("");
 const RANKS_FROM_TOP = [8, 7, 6, 5, 4, 3, 2, 1];
@@ -64,7 +47,6 @@ const SOLVED_MESSAGE: Message = {
 };
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const isWhitePiece = (piece: PieceCode | undefined) => piece?.startsWith("w") ?? false;
 
 /** The message for a move that is not the solution. */
 const wrongMoveMessage = (moveNumber: MoveNumber): Message => ({
@@ -103,18 +85,12 @@ export function ChessPuzzle() {
       : message;
 
   const playMove = (from: Square, to: Square) => {
-    const afterMove = { ...position, [to]: position[from] };
-    delete afterMove[from];
-
-    if (moveNumber === 1 && from === QUEEN_SACRIFICE.from && to === QUEEN_SACRIFICE.to) {
-      // The only move, and Black's reply is forced.
-      delete afterMove[BLACK_ROOK_RECAPTURES_FROM];
-      afterMove[to] = "bR";
-      setPosition(afterMove);
+    const { outcome, position: afterMove } = applyMove(position, moveNumber, from, to);
+    setPosition(afterMove);
+    if (outcome === "sacrifice") {
       setMoveNumber(2);
       setMessage(AFTER_QUEEN_SACRIFICE_MESSAGE);
-    } else if (moveNumber === 2 && from === SMOTHERED_MATE.from && to === SMOTHERED_MATE.to) {
-      setPosition(afterMove);
+    } else if (outcome === "mate") {
       setMessage(SOLVED_MESSAGE);
     } else {
       setHasMadeWrongMove(true);
