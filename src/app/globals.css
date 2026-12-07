@@ -733,7 +733,7 @@ h3 {
     gap: 16px;
   }
   .face {
-    width: 84px;
+    width: clamp(96px, 34vw, 140px);
   }
   .name {
     font-size: 15vw;

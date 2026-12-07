@@ -423,14 +423,9 @@
     mask-image: linear-gradient(to bottom, #000 75%, transparent);
   }
 }
+/* On phones the hex dump is only decoration, and it pushes the projects down: hide it. */
 @media (max-width: 640px) {
-  .px-dump {
-    font-size: 11.5px;
-  }
   .px-dump-wrap {
-    padding: 12px;
-  }
-  .px-legend {
     display: none;
   }
 }
@@ -551,11 +546,11 @@ ul.facts {
 .console-tabs button:focus-visible {
   outline-offset: -3px;
 }
+/* No inner scroll area: a fixed-height box that swallows the wheel traps trackpad scrolling. The panel keeps a
+   minimum height so switching tabs does not jump much. */
 .console-panel {
-  height: 350px;
-  overflow-y: auto;
+  min-height: 350px;
   padding: 10px 0 14px;
-  overscroll-behavior: contain;
 }
 
 .c-line {
