@@ -1,0 +1,123 @@
+.sections {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(var(--space-4), 3vw, var(--space-8)) var(--gutter) 0;
+}
+
+.block {
+  display: grid;
+  grid-template-columns: var(--label-w) minmax(0, 1fr);
+  gap: var(--space-3) var(--space-6);
+  padding: var(--space-10) 0;
+  border-top: var(--border);
+}
+
+/* Writing and Say hello open with a paragraph rather than a card, so the label sits on its first line. */
+.block.textFirst {
+  align-items: baseline;
+}
+
+.block > h2 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--muted);
+  padding-top: var(--space-1);
+}
+
+.block > :not(h2) {
+  grid-column: 2;
+}
+
+@media (max-width: 760px) {
+  .block {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .block > :not(h2) {
+    grid-column: 1;
+  }
+}
+
+.prose {
+  max-width: var(--measure-wide);
+}
+
+.prose p {
+  margin: 0 0 1em;
+}
+
+.block .prose p:first-child {
+  font-size: var(--text-xl);
+  line-height: var(--leading-normal);
+}
+
+.footer {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--gutter) var(--space-12);
+  background: linear-gradient(var(--line), var(--line)) var(--gutter) 0 / calc(100% - 2 * var(--gutter)) var(--hairline)
+    no-repeat;
+  color: var(--muted);
+  font-size: var(--text-md);
+}
+
+@media (min-width: 761px) {
+  /* label column + gap, same as the sections above */
+  .footer {
+    padding-left: calc(var(--gutter) + var(--label-w) + var(--space-6));
+  }
+}
+
+.hello {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+}
+
+.hello p {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+@media print {
+  .likes,
+  .footer {
+    display: none !important;
+  }
+  .sections {
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .block {
+    grid-template-columns: var(--label-w-print) minmax(0, 1fr);
+    padding: var(--space-4) 0;
+    break-inside: avoid-page;
+  }
+  .prose a::after,
+  .contact a::after {
+    content: " (" attr(href) ")";
+    font-weight: var(--weight-regular);
+    font-size: 0.85em;
+    color: var(--muted);
+    word-break: break-all;
+  }
+}
+
+.facts {
+  color: var(--muted);
+  font-size: var(--text-md);
+}
+
+ul.facts {
+  list-style: none;
+  margin: 1.5em 0 0;
+  padding: 0;
+  line-height: var(--leading-relaxed);
+}
+
+.consoleColumn {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--measure-wide);
+}
