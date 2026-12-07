@@ -3,7 +3,9 @@
 :root {
   --lane-0: var(--k-document);
   --lane-1: var(--k-style);
-  --faint: color-mix(in srgb, var(--muted) 60%, var(--surface));
+  --faint: color-mix(in srgb, var(--muted) 95%, var(--surface));
+  /* Accent colours darkened (light theme) or lightened (dark theme) toward the text colour, so small text stays readable. */
+  --text-of: 65%;
 }
 
 .sr-only {
@@ -155,10 +157,10 @@
   border-color: var(--lane-0);
 }
 .wk-ref.ref-branch {
-  color: var(--lane-1);
+  color: color-mix(in srgb, var(--lane-1) var(--text-of), var(--ink));
 }
 .wk-ref.ref-tag {
-  color: var(--k-script);
+  color: color-mix(in srgb, var(--k-script) var(--text-of), var(--ink));
 }
 .wk-when {
   margin-left: auto;
@@ -370,11 +372,11 @@
   color: var(--faint);
 }
 .px-kind {
-  color: var(--k);
+  color: color-mix(in srgb, var(--k) var(--text-of), var(--ink));
   font-weight: 600;
 }
 .px-stars {
-  color: var(--k-script);
+  color: color-mix(in srgb, var(--k-script) var(--text-of), var(--ink));
   font-weight: 600;
 }
 .px-name {
@@ -575,7 +577,7 @@ ul.facts {
 .lv-info::before { content: "i"; color: var(--k-document); }
 .lv-warn { background: color-mix(in srgb, var(--k-script) 10%, transparent); }
 .lv-warn::before { content: "!"; color: var(--k-script); }
-.lv-error { background: color-mix(in srgb, var(--m-lcp) 8%, transparent); color: var(--m-lcp); }
+.lv-error { background: color-mix(in srgb, var(--m-lcp) 8%, transparent); color: color-mix(in srgb, var(--m-lcp) var(--text-of), var(--ink)); }
 .lv-error::before { content: "×"; color: var(--m-lcp); }
 .lv-cmd {
   font-family: var(--font-mono), ui-monospace, monospace;

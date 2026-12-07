@@ -143,18 +143,17 @@ export default function WorkGraph() {
               <p className="wk-summary">{r.summary}</p>
               {hasMore && (
                 <>
-                  {expanded && (
-                    <div className="wk-more" id={`wk-${r.id}`}>
-                      {r.more && r.more.length > 0 && (
-                        <ul>
-                          {r.more.map((p) => (
-                            <li key={p}>{p}</li>
-                          ))}
-                        </ul>
-                      )}
-                      {r.tags && <p className="wk-tags">{r.tags.join("  ")}</p>}
-                    </div>
-                  )}
+                  {/* Always in the HTML (for search engines and print), only hidden until opened. */}
+                  <div className="wk-more" id={`wk-${r.id}`} hidden={!expanded}>
+                    {r.more && r.more.length > 0 && (
+                      <ul>
+                        {r.more.map((p) => (
+                          <li key={p}>{p}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {r.tags && <p className="wk-tags">{r.tags.join("  ")}</p>}
+                  </div>
                   <button
                     type="button"
                     className="wk-toggle"

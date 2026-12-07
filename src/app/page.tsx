@@ -1,13 +1,14 @@
-import Link from "next/link";
-import Trace from "@/components/Trace";
+import Hero from "@/components/Hero";
 import Vitals from "@/components/Vitals";
 import Console from "@/components/home/Console";
 import ContactLinks from "@/components/ContactLinks";
+import PostList from "@/components/PostList";
 import ProjectsHex from "@/components/home/ProjectsHex";
 import WorkGraph from "@/components/home/WorkGraph";
 import InView from "@/components/home/InView";
 import { about, mergedPrCounts, profile } from "@/content";
 import { getPosts } from "@/lib/posts";
+import { jsonLd, siteUrl } from "@/lib/site";
 
 // One chip per upstream repo, linking to the merged PRs there.
 function upstream() {
@@ -20,10 +21,23 @@ function upstream() {
 
 export default function Home() {
   const posts = getPosts();
+  const person = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile.name,
+    jobTitle: profile.role,
+    url: siteUrl.toString(),
+    image: new URL("/portrait.jpg", siteUrl).toString(),
+    address: { "@type": "PostalAddress", addressLocality: profile.location },
+    worksFor: { "@type": "Organization", name: profile.current.company, url: profile.current.url },
+    alumniOf: { "@type": "CollegeOrUniversity", name: profile.education.school },
+    sameAs: Object.values(profile.links),
+  };
 
   return (
     <>
-      <Trace />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(person) }} />
+      <Hero />
 
       <main id="main" className="sections">
         <section aria-labelledby="about-h" className="block">
@@ -77,17 +91,7 @@ export default function Home() {
 
         <section aria-labelledby="writing-h" className="block" id="writing">
           <h2 id="writing-h">Writing</h2>
-          <ul className="posts">
-            {posts.map((p) => (
-              <li key={p.slug}>
-                <Link href={`/blog/${p.slug}`}>
-                  <h3>{p.title}</h3>
-                  <p>{p.description}</p>
-                  <span className="post-meta">{p.minutes} min read</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <PostList posts={posts} />
         </section>
 
         <section aria-labelledby="likes-h" className="block" id="likes">

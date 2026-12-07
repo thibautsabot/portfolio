@@ -27,17 +27,6 @@ export function getPost(slug: string) {
   return read(slug);
 }
 
-// Old URLs used the file name, e.g. "/blog/How we migrated our legacy frontend to NextJS".
-const LEGACY: Record<string, string> = {
-  "Built my website without compromise using Nextjs": "built-my-website-with-nextjs",
-  "How we are improving our Web performance": "improving-web-performance",
-  "How we migrated our legacy frontend to NextJS": "migrating-legacy-frontend-to-nextjs",
-};
-
-export function legacySlug(slug: string): string | undefined {
-  return LEGACY[decodeURIComponent(slug)];
-}
-
 export function formatDate(date: string) {
   return new Date(date).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
 }

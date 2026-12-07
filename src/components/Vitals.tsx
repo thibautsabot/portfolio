@@ -9,13 +9,10 @@ const rate = (v: number | undefined, good: number, poor: number) =>
 
 /** Real Core Web Vitals for this visit, measured in the reader's browser. */
 export default function Vitals() {
-  const [v, setV] = useState<Vitals>({});
+  const [v, setV] = useState<Vitals>({ cls: 0 });
 
   useEffect(() => {
     const observers: PerformanceObserver[] = [];
-    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    if (nav) setV((s) => ({ ...s, ttfb: nav.responseStart }));
-
     const observe = (type: string, cb: (entries: PerformanceEntryList) => void) => {
       try {
         const po = new PerformanceObserver((list) => cb(list.getEntries()));
@@ -26,6 +23,10 @@ export default function Vitals() {
       }
     };
 
+    observe("navigation", (es) => {
+      const nav = es[0] as PerformanceNavigationTiming | undefined;
+      if (nav) setV((s) => ({ ...s, ttfb: nav.responseStart }));
+    });
     observe("paint", (es) => {
       const e = es.find((x) => x.name === "first-contentful-paint");
       if (e) setV((s) => ({ ...s, fcp: e.startTime }));
@@ -41,7 +42,6 @@ export default function Vitals() {
       }
       setV((s) => ({ ...s, cls }));
     });
-    setV((s) => ({ ...s, cls: s.cls ?? 0 }));
 
     return () => observers.forEach((o) => o.disconnect());
   }, []);

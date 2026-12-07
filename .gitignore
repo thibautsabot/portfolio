@@ -37,3 +37,6 @@ next-env.d.ts
 # playwright screenshots
 .playwright-mcp/
 *.tsbuildinfo
+
+# Claude Code
+.claude/

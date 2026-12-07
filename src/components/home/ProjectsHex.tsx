@@ -48,7 +48,7 @@ function build() {
 const hue = (i: number) => (i === projects.length ? "k-more" : `k-${HUES[i % HUES.length]}`);
 
 export default function ProjectsHex() {
-  const { bytes, owner, regions } = useMemo(build, []);
+  const { bytes, owner, regions } = useMemo(() => build(), []);
   const N = bytes.length;
   const [cursor, setCursor] = useState(N);
   const [armed, setArmed] = useState(false);
@@ -96,7 +96,7 @@ export default function ProjectsHex() {
   const dump = (cols: number) => (
     <div className={`px-dump cols-${cols}`} aria-hidden="true" onPointerLeave={() => setActive(null)}>
       {Array.from({ length: Math.ceil(N / cols) }, (_, r) => {
-        const idx = Array.from({ length: cols }, (_, k) => r * cols + k);
+        const idx = Array.from({ length: cols }, (_c, k) => r * cols + k);
         return (
           <div className="px-row" key={r}>
             <span className="px-off">{off(r * cols)}</span>
@@ -168,7 +168,7 @@ export default function ProjectsHex() {
             </a>
           </li>
         </ol>
-        <div className="px-dump-wrap">
+        <div className="px-dump-wrap" aria-hidden="true">
           {dump(8)}
           <p className="px-legend">Hover a byte to find its project.</p>
         </div>

@@ -1,4 +1,5 @@
 :root {
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --bg: #f3f5f8;
   --surface: #ffffff;
   --surface-2: #f8f9fb;
@@ -29,8 +30,9 @@
   color-scheme: light;
 }
 
+/* Dark theme: follows the system unless the toggle set data-theme on <html>. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #15181e;
     --surface: #1c2028;
     --surface-2: #20252e;
@@ -53,6 +55,29 @@
     --merged: #a67ff5;
     color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #15181e;
+  --surface: #1c2028;
+  --surface-2: #20252e;
+  --ink: #e8ebf1;
+  --muted: #99a2b3;
+  --line: #2c323d;
+  --link: #8fb0ff;
+  --select: #26334d;
+  --k-document: #6f97f5;
+  --k-font: #3cc2d1;
+  --k-script: #e7b04a;
+  --k-fetch: #98a3b5;
+  --k-style: #b88cf0;
+  --k-wasm: #8f89f0;
+  --k-image: #4cc48c;
+  --m-fcp: #4cc48c;
+  --m-lcp: #ff6b62;
+  --m-load: #6f97f5;
+  --paint: rgba(76, 196, 140, 0.3);
+  --merged: #a67ff5;
+  color-scheme: dark;
 }
 
 *,
@@ -150,10 +175,23 @@ h3 {
   align-content: center;
 }
 
-/* Content is always visible; only the trace itself builds up. */
-.preplay .hero:not([data-started]) .dt-row,
-.preplay .hero:not([data-started]) .dt-markers {
+/* Content is always visible; only the trace itself builds up. Rows, bars and markers play as CSS animations
+   once the panel is started (data-started), with --s as start delay and --d as duration. */
+.preplay .devtools:not([data-started]) :is(.dt-row, .dt-markers) {
   opacity: 0;
+}
+.devtools[data-started] :is(.dt-row, .dt-marker) {
+  animation: dt-in 1ms linear var(--s) backwards;
+}
+.devtools[data-started] .dt-bar {
+  transform-origin: left center;
+  animation: dt-grow calc(var(--d)) linear var(--s) backwards;
+}
+@keyframes dt-in {
+  from { opacity: 0; }
+}
+@keyframes dt-grow {
+  from { transform: scaleX(0); }
 }
 
 .kicker {
@@ -264,7 +302,7 @@ h3 {
   border-radius: 50%;
   background: var(--line);
 }
-.dt-rec.on {
+.devtools[data-running] .dt-rec {
   background: var(--m-lcp);
 }
 .dt-title {
@@ -372,9 +410,6 @@ h3 {
 .dt-tip.above {
   margin-top: -4px;
   transform: translateY(-100%);
-}
-.hero[data-started] .dt-row:not(.shown) {
-  opacity: 0;
 }
 
 .dt-col-name,
@@ -714,4 +749,142 @@ h3 {
 .hello p {
   margin: 0;
   font-size: 1.15rem;
+}
+
+/* ---------- Theme toggle ---------- */
+
+.topbar {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+  z-index: 5;
+}
+.theme-toggle {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+/* Show the icon of the theme you would switch to. */
+.theme-toggle .icon-sun {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .icon-sun {
+    display: block;
+  }
+  :root:not([data-theme="light"]) .theme-toggle .icon-moon {
+    display: none;
+  }
+}
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+  display: block;
+}
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
+}
+
+/* ---------- Print ---------- */
+
+@page {
+  margin: 14mm 14mm 16mm;
+}
+
+@media print {
+  /* Always print on white with the light palette, whatever the screen theme. */
+  :root:root:root {
+    --bg: #fff;
+    --surface: #fff;
+    --surface-2: #fff;
+    --ink: #000;
+    --muted: #444;
+    --line: #bbb;
+    --link: #1a3fa8;
+    color-scheme: light;
+  }
+  body {
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+  /* Interactive and decorative parts that mean nothing on paper. */
+  .topbar,
+  .skip,
+  .devtools,
+  .wk-toggle,
+  .wk-rail,
+  #likes,
+  .footer,
+  .back,
+  .px-dump-wrap {
+    display: none !important;
+  }
+  .wk-more[hidden] {
+    display: block;
+  }
+  .hero,
+  .sections,
+  .article {
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .hero {
+    display: block;
+    padding-top: 0;
+  }
+  .block {
+    grid-template-columns: 110px minmax(0, 1fr);
+    padding: 14px 0;
+    break-inside: avoid-page;
+  }
+  .wk-commit,
+  .px-entry,
+  .posts li {
+    break-inside: avoid;
+  }
+  /* Show where links go. */
+  .hero-links a::after,
+  .prose a::after,
+  .article-body a[href^="http"]::after,
+  .px-entry a::after,
+  .posts a::after,
+  .contact a::after {
+    content: " (" attr(href) ")";
+    font-weight: 400;
+    font-size: 0.85em;
+    color: var(--muted);
+    word-break: break-all;
+  }
+  .px-entry a::after,
+  .posts a::after {
+    display: block;
+  }
+  a {
+    color: var(--ink);
+  }
+  .article-body pre {
+    white-space: pre-wrap;
+    break-inside: avoid;
+  }
+  .article-body img {
+    max-width: 100%;
+    break-inside: avoid;
+  }
 }

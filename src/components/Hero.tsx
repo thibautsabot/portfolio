@@ -1,0 +1,34 @@
+import Image from "next/image";
+import ContactLinks from "@/components/ContactLinks";
+import NetworkPanel from "@/components/NetworkPanel";
+import { profile } from "@/content";
+
+/** Server-rendered intro; only the Network panel next to it is a client component. */
+export default function Hero() {
+  return (
+    <section className="hero" aria-label="Introduction">
+      <div className="viewport">
+        <div className="viewport-text">
+          <p className="kicker">
+            {profile.role} at <a href={profile.current.url}>{profile.current.company}</a>, {profile.location}
+          </p>
+          <div className="name-row">
+            <h1 className="name">
+              <span>Thibaut</span>
+              <span>Sabot</span>
+            </h1>
+            <div className="face">
+              <Image src="/portrait.jpg" alt="Portrait of Thibaut Sabot" width={320} height={320} sizes="180px" priority />
+            </div>
+          </div>
+          <div className="pitch">
+            <p>{profile.pitch}</p>
+            <ContactLinks />
+          </div>
+        </div>
+      </div>
+
+      <NetworkPanel />
+    </section>
+  );
+}
