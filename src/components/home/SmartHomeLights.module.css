@@ -1,0 +1,55 @@
+.lights {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4) 0;
+}
+
+.lights > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.lights .line {
+  padding-left: var(--space-7);
+  padding-right: 0;
+}
+
+.lights .line::before {
+  left: var(--space-1);
+}
+
+.bulb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size-bulb);
+  height: var(--size-bulb);
+  border: var(--border);
+  border-radius: var(--radius-round);
+  background: var(--surface-2);
+  color: var(--faint);
+  cursor: pointer;
+  transition:
+    background var(--duration-slow),
+    color var(--duration-slow),
+    box-shadow var(--duration-slow);
+}
+
+.bulb svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bulb.on {
+  color: var(--k-script);
+  background: color-mix(in srgb, var(--k-script) var(--tint-3), var(--surface));
+  box-shadow: 0 0 var(--glow-size) color-mix(in srgb, var(--k-script) var(--tint-4), transparent);
+}
+
+.bulb.on svg {
+  fill: color-mix(in srgb, var(--k-script) var(--tint-4), transparent);
+}
