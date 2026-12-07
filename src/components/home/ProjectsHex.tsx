@@ -11,7 +11,7 @@ import { profile, projects } from "@/content";
 
 const HUES = ["document", "style", "image", "script", "font"];
 const MORE = "And plenty more on GitHub";
-const DURATION = 1800;
+const DURATION = 4500; // ms for the parse cursor to sweep the whole file
 
 const hex2 = (n: number) => n.toString(16).toUpperCase().padStart(2, "0");
 const off = (n: number, w = 4) => n.toString(16).toUpperCase().padStart(w, "0");

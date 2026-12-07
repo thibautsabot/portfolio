@@ -9,8 +9,8 @@ type Row = { file: string; kind: Kind; start: number; dur: number; size: string;
 
 const ROWS: Row[] = [
   { file: "thibaut.html", kind: "document", start: 0, dur: 110, size: "2013", detail: "Building for the web since 2013, after an Epitech master's." },
-  { file: "geist.woff2", kind: "font", start: 120, dur: 190, size: "variable", detail: "Fonts preloaded and swapped, so nothing jumps while you read." },
-  { file: "typescript.js", kind: "script", start: 130, dur: 300, size: "daily", detail: "TypeScript, React and Next.js every day. Node.js and React Native before that." },
+  { file: "fr-en.woff2", kind: "font", start: 120, dur: 190, size: "FR, EN", detail: "French (native) and English (full professional)." },
+  { file: "react.js", kind: "script", start: 130, dur: 300, size: "daily", detail: "React in TypeScript every day, with a focus on performance. Node.js and React Native before that." },
   { file: "leboncoin.chunk.js", kind: "script", start: 220, dur: 380, size: "8 years", detail: "From frontend developer to leading a web division of 60+ developers, for 30M monthly visitors." },
   { file: `${profile.current.company.toLowerCase()}.chunk.js`, kind: "script", start: 300, dur: 300, size: "current", detail: `${profile.role} at ${profile.current.company}, on credit and banking products.` },
   { file: "next.js.patch", kind: "fetch", start: 420, dur: 320, size: `${nextjsPrCount} PRs`, detail: `${nextjsPrCount} pull requests merged into Next.js, mostly ESLint rules.` },

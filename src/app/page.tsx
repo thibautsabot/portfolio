@@ -104,7 +104,7 @@ export default function Home() {
         <section aria-labelledby="contact-h" className="block contact" id="contact">
           <h2 id="contact-h">Say hello</h2>
           <div className="hello">
-            <p>Hiring, building something hard on the web, or want to talk Next.js?</p>
+            <p>Hiring, building something hard on the web, or want to talk web performance?</p>
             <ContactLinks />
           </div>
         </section>
