@@ -3,54 +3,6 @@
   max-width: 32rem;
   margin-inline: auto;
 }
-.gears {
-  display: block;
-  width: 100%;
-  max-width: 24rem;
-  margin-inline: auto;
-}
-.gear {
-  color: var(--muted);
-}
-.driverAccent {
-  color: var(--k-script);
-}
-.gearLabel {
-  font: 8px var(--font-mono), monospace;
-  fill: var(--muted);
-}
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 16px;
-  align-items: center;
-  justify-content: center;
-}
-.button {
-  padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-.button:hover {
-  border-color: var(--link);
-}
-.speed {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  color: var(--muted);
-  font: 0.8rem var(--font-mono), monospace;
-}
-.speed input {
-  width: 7rem;
-  accent-color: var(--link);
-}
 .note {
   margin: 10px 0 0;
   color: var(--muted);

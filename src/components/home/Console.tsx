@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { gameAchievements, hobbies, profile, projects } from "@/content";
+import { ChessPuzzle } from "./ChessPuzzle";
 
 /** A DevTools panel with one tab per thing I like. */
 
@@ -11,21 +12,22 @@ type Line = { level: Level; text: React.ReactNode };
 
 const repo = (name: string) => projects.find((p) => p.name === name)?.url ?? profile.links.github;
 
-// Interactive demos are loaded on demand, with preloading on hover and focus.
+// The chess puzzle is the first tab, so it is part of the page. The other interactive demos are loaded on demand,
+// with preloading on hover and focus.
 const loadExtras = () => import("./ConsoleExtras");
+const loadLockPick = () => import("./LockPick");
 const loadHobbies = () => import("./HobbyExtras");
 const loading = () => <p className="c-line lv-log">Loading…</p>;
-const ChessPuzzle = dynamic(() => loadExtras().then((m) => m.ChessPuzzle), { ssr: false, loading });
 const Lights = dynamic(() => loadExtras().then((m) => m.Lights), { ssr: false, loading });
-const Gears = dynamic(() => loadHobbies().then((m) => m.Gears), { ssr: false, loading });
+const LockPick = dynamic(() => loadLockPick().then((m) => m.LockPick), { ssr: false, loading });
 const Piano = dynamic(() => loadHobbies().then((m) => m.Piano), { ssr: false, loading });
 
 const TABS = [
-  { id: "mechanisms", label: "Mechanisms", command: "thibaut.mechanisms.explore()", preload: loadHobbies },
+  { id: "chess", label: "Chess", command: "thibaut.chess.puzzle()" },
+  { id: "mechanisms", label: "Mechanisms", command: "thibaut.mechanisms.explore()", preload: loadLockPick },
   { id: "reverse", label: "Reverse engineering", command: "thibaut.inspect()" },
   { id: "home", label: "Smart home", command: "thibaut.home.status()", preload: loadExtras },
   { id: "games", label: "Video games", command: "thibaut.games.achievements" },
-  { id: "chess", label: "Chess", command: "thibaut.chess.puzzle()", preload: loadExtras },
   { id: "piano", label: "Piano", command: "thibaut.piano.play()", preload: loadHobbies },
 ] as const;
 
@@ -75,7 +77,7 @@ function ReverseEngineering() {
 }
 
 export default function Console() {
-  const [tab, setTab] = useState<Tab>("mechanisms");
+  const [tab, setTab] = useState<Tab>("chess");
   const current = TABS.find((t) => t.id === tab) ?? TABS[0];
 
   const onKey = (e: React.KeyboardEvent) => {
@@ -120,7 +122,7 @@ export default function Console() {
           <span className="c-caret" aria-hidden="true">&gt;</span>
           {current.command}
         </p>
-        {tab === "mechanisms" && <><Lines lines={hobbies.mechanisms} /><Gears /></>}
+        {tab === "mechanisms" && <><Lines lines={hobbies.mechanisms} /><LockPick /></>}
         {tab === "reverse" && <ReverseEngineering />}
         {tab === "home" && <><Lines lines={hobbies.smartHome} /><Lights /></>}
         {tab === "games" && (
