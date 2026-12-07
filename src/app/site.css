@@ -389,13 +389,14 @@
   outline: 2px solid var(--link);
   outline-offset: -3px;
 }
-.px-addr {
+.px-meta {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 4px 12px;
+  margin-bottom: 4px;
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 0.76rem;
-  color: var(--faint);
 }
 .px-kind {
   color: color-mix(in srgb, var(--k) var(--text-of), var(--ink));
@@ -549,6 +550,30 @@
 .upstream-count {
   color: var(--muted);
 }
+/* The chip you clicked: the dot becomes a spinner until GitHub answers. */
+.upstream a.is-pending {
+  border-color: var(--merged);
+  cursor: progress;
+}
+.upstream a.is-pending::before {
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  background: none;
+  border: 2px solid color-mix(in srgb, var(--merged) 30%, transparent);
+  border-top-color: var(--merged);
+  animation: upstream-spin 0.8s linear infinite;
+}
+@keyframes upstream-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .upstream a.is-pending::before {
+    animation: none;
+  }
+}
 
 /* ---------- About facts ---------- */
 
@@ -640,16 +665,6 @@ ul.facts {
 .lv-warn::before { content: "!"; color: var(--k-script); }
 .lv-error { background: color-mix(in srgb, var(--m-lcp) 8%, transparent); color: color-mix(in srgb, var(--m-lcp) var(--text-of), var(--ink)); }
 .lv-error::before { content: "×"; color: var(--m-lcp); }
-.lv-cmd {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.85rem;
-  padding-left: 16px;
-}
-.c-caret {
-  color: var(--link);
-  font-weight: 700;
-  margin-right: 10px;
-}
 .c-cmd {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 0.85rem;
@@ -752,18 +767,27 @@ ul.facts {
   font-family: system-ui, "Segoe UI Symbol", sans-serif;
   font-size: 1.9rem;
   line-height: 1;
+  cursor: default;
+}
+.chess-sq.mine {
   cursor: pointer;
 }
 .chess-sq.dark {
   background: #b58b62;
 }
 .chess-sq.from {
+  background: color-mix(in srgb, var(--link) 45%, #eee6d6);
   box-shadow: inset 0 0 0 3px var(--link);
+}
+.chess-sq.dark.from {
+  background: color-mix(in srgb, var(--link) 45%, #b58b62);
 }
 .chess-sq.mate {
   background: color-mix(in srgb, var(--k-image) 55%, #eee6d6);
 }
-.chess-sq:focus-visible {
+/* Any focus gets a ring, mouse clicks included: it shows which square you are on. */
+.chess-sq:focus {
+  outline: 2px solid #1b1b1b; /* the squares are the same in both themes, so the ring is too */
   outline-offset: -3px;
 }
 .chess-side {

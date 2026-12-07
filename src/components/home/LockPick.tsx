@@ -5,7 +5,7 @@ import styles from "./LockPick.module.css";
 
 /**
  * A pin tumbler lock you can pick, with the real rules:
- * - Without tension the pins just spring back.
+ * - Without tension the pins just spring back (it starts on: release it to see).
  * - With tension the plug binds on one pin at a time, in a random order. That pin moves stiffly.
  * - Lift the binding pin until the gap between its two halves reaches the shear line and it sets with a click.
  *   Lift too far and it oversets: release tension to drop every pin and start again.
@@ -40,7 +40,7 @@ type Game = {
   tone: Tone;
 };
 
-const HINT = "Apply tension, then lift the pins. One of them moves stiffly: that is the binding pin. Raise it until it clicks.";
+const HINT = "Tension is on. Lift the pins: one of them moves stiffly, and that is the binding pin. Raise it until it clicks.";
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const setCount = (g: Game) => g.set.filter(Boolean).length;
@@ -57,7 +57,7 @@ function newGame(): Game {
     lifts: Array<number>(PINS).fill(0),
     set: Array<boolean>(PINS).fill(false),
     stuck: null,
-    tension: false,
+    tension: true,
     done: false,
     oversets: 0,
     startedAt: null,
@@ -226,6 +226,7 @@ export function LockPick() {
                 <path className={styles.keyPin} d={`M${x - 8} ${gap}H${x + 8}V${KEY_BOTTOM - 7}L${x} ${KEY_BOTTOM}L${x - 8} ${KEY_BOTTOM - 7}Z`} />
               </g>
               <rect className={styles.hit} x={x - 20} y={SHEAR - 14} width="40" height="112" />
+              <rect className={styles.tag} x={x - 10} y="163" width="20" height="17" rx="4" />
               <text className={styles.label} x={x} y="176" textAnchor="middle" aria-hidden="true">
                 {i + 1}
               </text>

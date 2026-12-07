@@ -7,6 +7,7 @@ export const profile = {
   current: { company: "Qonto", url: "https://qonto.com" },
   pitch:
     "I build large React and Next.js frontends, keep them fast, and help the teams that work on them ship with confidence.",
+  email: "thibaut.sabot+portfolio@protonmail.com",
   links: {
     github: "https://github.com/thibautsabot",
     linkedin: "https://www.linkedin.com/in/thibaut-sabot-2a133788/",
@@ -14,7 +15,7 @@ export const profile = {
   },
   education: { school: "Epitech", degree: "Master's degree, software development" },
   certification: "Accessible websites (RGAA 4)",
-  languages: ["French (native)", "English (full professional)"],
+  languages: ["French (native)", "English (full professional, TOEFL certified)"],
 };
 
 export const about = [

@@ -25,7 +25,6 @@
   --gutter: clamp(16px, 4vw, 48px);
   --max: 1280px;
   --name-w: 220px;
-  --size-w: 96px;
   color-scheme: light;
 }
 
@@ -152,8 +151,7 @@ h3 {
   }
   .hero .devtools {
     --name-w: 184px;
-    --size-w: 96px;
-  }
+    }
   /* Name and portrait must fit their column, otherwise they spill into the gap next to the panel. */
   .hero .name {
     font-size: clamp(3.4rem, 7vw, 6.25rem);
@@ -330,7 +328,7 @@ h3 {
 .dt-head,
 .dt-row {
   display: grid;
-  grid-template-columns: var(--name-w) var(--size-w) 1fr;
+  grid-template-columns: var(--name-w) 1fr;
   align-items: center;
 }
 
@@ -378,7 +376,7 @@ h3 {
 }
 .dt-tip {
   position: absolute;
-  left: calc(var(--name-w) + var(--size-w) - 8px);
+  left: calc(var(--name-w) - 8px);
   right: 12px;
   z-index: 2;
   margin-top: 4px;
@@ -397,8 +395,7 @@ h3 {
   transform: translateY(-100%);
 }
 
-.dt-col-name,
-.dt-col-size {
+.dt-col-name {
   padding: 0 12px;
   white-space: nowrap;
   overflow: hidden;
@@ -408,9 +405,6 @@ h3 {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.dt-col-size {
-  color: var(--muted);
 }
 
 .dt-icon {
@@ -446,7 +440,7 @@ h3 {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(var(--name-w) + var(--size-w));
+  left: var(--name-w);
   right: 16px;
   pointer-events: none;
 }
@@ -473,15 +467,6 @@ h3 {
 @media (max-width: 760px) {
   :root {
     --name-w: 44%;
-    --size-w: 0px;
-  }
-  .dt-col-size,
-  .dt-head .dt-col-size {
-    display: none;
-  }
-  .dt-head,
-  .dt-row {
-    grid-template-columns: var(--name-w) 1fr;
   }
   .dt-ruler span:not(:first-child):not(:last-child) {
     display: none;

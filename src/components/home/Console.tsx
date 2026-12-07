@@ -17,18 +17,20 @@ const repo = (name: string) => projects.find((p) => p.name === name)?.url ?? pro
 const loadExtras = () => import("./ConsoleExtras");
 const loadLockPick = () => import("./LockPick");
 const loadHobbies = () => import("./HobbyExtras");
+const loadHook = () => import("./HookDemo");
 const loading = () => <p className="c-line lv-log">Loading…</p>;
 const Lights = dynamic(() => loadExtras().then((m) => m.Lights), { ssr: false, loading });
 const LockPick = dynamic(() => loadLockPick().then((m) => m.LockPick), { ssr: false, loading });
+const Hook = dynamic(() => loadHook().then((m) => m.HookDemo), { ssr: false, loading });
 const Piano = dynamic(() => loadHobbies().then((m) => m.Piano), { ssr: false, loading });
 
 const TABS = [
-  { id: "chess", label: "Chess", command: "thibaut.chess.puzzle()" },
-  { id: "mechanisms", label: "Mechanisms", command: "thibaut.mechanisms.explore()", preload: loadLockPick },
-  { id: "reverse", label: "Reverse engineering", command: "thibaut.inspect()" },
-  { id: "home", label: "Smart home", command: "thibaut.home.status()", preload: loadExtras },
-  { id: "games", label: "Video games", command: "thibaut.games.achievements" },
-  { id: "piano", label: "Piano", command: "thibaut.piano.play()", preload: loadHobbies },
+  { id: "chess", label: "Chess" },
+  { id: "mechanisms", label: "Mechanisms", preload: loadLockPick },
+  { id: "reverse", label: "Reverse engineering", preload: loadHook },
+  { id: "home", label: "Smart home", preload: loadExtras },
+  { id: "games", label: "Video games" },
+  { id: "piano", label: "Piano", preload: loadHobbies },
 ] as const;
 
 type Tab = (typeof TABS)[number]["id"];
@@ -50,35 +52,13 @@ function ReverseEngineering() {
     <>
       <Lines lines={hobbies.reverseEngineering} />
       <Line level="log" text={<>I built <a href={repo("AURA")}>AURA</a> to inspect Unity IL2CPP applications at runtime.</>} />
-      <div style={{ padding: "12px 16px 0", fontFamily: "var(--font-mono), ui-monospace, monospace", fontSize: "0.85rem" }}>
-        <p style={{ margin: "0 0 8px", color: "var(--muted)" }}>Example runtime tree · expand to inspect</p>
-        <details open>
-          <summary>Assembly-CSharp</summary>
-          <div style={{ paddingInlineStart: 20 }}>
-            <details>
-              <summary>PlayerController</summary>
-              <div style={{ paddingInlineStart: 20 }}>
-                <div>fields: health, position</div>
-                <div>methods: Move(), Update()</div>
-              </div>
-            </details>
-            <details>
-              <summary>GameManager</summary>
-              <div style={{ paddingInlineStart: 20 }}>
-                <div>fields: currentState</div>
-                <div>methods: Start(), Reset()</div>
-              </div>
-            </details>
-          </div>
-        </details>
-      </div>
+      <Hook />
     </>
   );
 }
 
 export default function Console() {
   const [tab, setTab] = useState<Tab>("chess");
-  const current = TABS.find((t) => t.id === tab) ?? TABS[0];
 
   const onKey = (e: React.KeyboardEvent) => {
     const i = TABS.findIndex((t) => t.id === tab);
@@ -118,10 +98,6 @@ export default function Console() {
         ))}
       </div>
       <div className="console-panel" id="cpanel" role="tabpanel" aria-labelledby={`ctab-${tab}`} tabIndex={0}>
-        <p className="c-line lv-cmd">
-          <span className="c-caret" aria-hidden="true">&gt;</span>
-          {current.command}
-        </p>
         {tab === "mechanisms" && <><Lines lines={hobbies.mechanisms} /><LockPick /></>}
         {tab === "reverse" && <ReverseEngineering />}
         {tab === "home" && <><Lines lines={hobbies.smartHome} /><Lights /></>}

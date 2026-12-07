@@ -54,3 +54,34 @@
   outline: 2px solid var(--link);
   outline-offset: -3px;
 }
+.lit,
+.lit:active {
+  background: #8fb7ea;
+  color: #101923;
+}
+.tune {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+.tuneButton {
+  padding: 5px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tuneButton:hover {
+  border-color: var(--ink);
+}
+.tuneButton[aria-pressed="true"] {
+  border-color: var(--link);
+}
+.tuneButton:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}

@@ -6,20 +6,20 @@ import type { CSSVars } from "@/lib/css";
 
 type Kind = "document" | "font" | "script" | "fetch" | "style" | "wasm" | "image";
 
-type Row = { file: string; kind: Kind; start: number; dur: number; size: string; detail: string };
+type Row = { file: string; kind: Kind; start: number; dur: number; detail: string };
 
 const ROWS: Row[] = [
-  { file: "thibaut.html", kind: "document", start: 0, dur: 110, size: "2013", detail: "Building for the web since 2013, after an Epitech master's." },
-  { file: "fr-en.woff2", kind: "font", start: 120, dur: 190, size: "FR, EN", detail: "French (native) and English (full professional)." },
-  { file: "react.js", kind: "script", start: 130, dur: 300, size: "daily", detail: "React in TypeScript every day, with a focus on performance. Node.js and React Native before that." },
-  { file: "leboncoin.chunk.js", kind: "script", start: 220, dur: 380, size: "8 years", detail: "From frontend developer to leading a web division of 60+ developers, for 30M monthly visitors." },
-  { file: `${profile.current.company.toLowerCase()}.chunk.js`, kind: "script", start: 300, dur: 300, size: "current", detail: `${profile.role} at ${profile.current.company}, on credit and banking products.` },
-  { file: "next.js.patch", kind: "fetch", start: 420, dur: 320, size: `${nextjsPrCount} PRs`, detail: `${nextjsPrCount} pull requests merged into Next.js, mostly ESLint rules.` },
-  { file: "perf-budget.css", kind: "style", start: 500, dur: 140, size: "every PR", detail: "Performance and bundle budgets checked in CI on every pull request." },
-  { file: "frida-agent.wasm", kind: "wasm", start: 560, dur: 520, size: "IL2CPP", detail: "Side quest: inspecting Unity games at runtime with Frida." },
-  { file: "streamdeck.plugin", kind: "fetch", start: 700, dur: 260, size: "66 ★", detail: "A Stream Deck plugin that runs my smart home, used by others too." },
-  { file: "portrait.jpg", kind: "image", start: 760, dur: 560, size: "640×640", detail: "Hi, that's me." },
-  { file: "ai-assistants.json", kind: "fetch", start: 900, dur: 400, size: "daily", detail: "Claude, OpenAI and other AI assistants in my daily workflow: pairing, reviews and quick prototypes." },
+  { file: "thibaut.html", kind: "document", start: 0, dur: 110, detail: "Building for the web since 2013, after an Epitech master's." },
+  { file: "fr-en.woff2", kind: "font", start: 120, dur: 190, detail: "French (native) and English (full professional, TOEFL certified)." },
+  { file: "react.js", kind: "script", start: 130, dur: 300, detail: "React in TypeScript every day, with a focus on performance. Node.js and React Native before that." },
+  { file: "leboncoin.chunk.js", kind: "script", start: 220, dur: 380, detail: "From frontend developer to leading a web division of 60+ developers, for 30M monthly visitors." },
+  { file: `${profile.current.company.toLowerCase()}.chunk.js`, kind: "script", start: 300, dur: 300, detail: `${profile.role} at ${profile.current.company}, on credit and banking products.` },
+  { file: "next.js.patch", kind: "fetch", start: 420, dur: 320, detail: `${nextjsPrCount} pull requests merged into Next.js, mostly ESLint rules.` },
+  { file: "perf-budget.css", kind: "style", start: 500, dur: 140, detail: "Performance and bundle budgets checked in CI on every pull request." },
+  { file: "frida-agent.wasm", kind: "wasm", start: 560, dur: 520, detail: "Side quest: inspecting Unity games at runtime with Frida." },
+  { file: "streamdeck.plugin", kind: "fetch", start: 700, dur: 260, detail: "A Stream Deck plugin that runs my smart home, used by others too." },
+  { file: "portrait.jpg", kind: "image", start: 760, dur: 560, detail: "Hi, that's me." },
+  { file: "ai-assistants.json", kind: "fetch", start: 900, dur: 400, detail: "Claude, OpenAI and other AI assistants in my daily workflow: pairing, reviews and quick prototypes." },
 ];
 
 const ROW_H = 26;
@@ -117,7 +117,6 @@ export default function NetworkPanel() {
       <div className="dt-grid">
         <div className="dt-head">
           <span className="dt-col-name">Name</span>
-          <span className="dt-col-size">Size</span>
           <span className="dt-ruler" aria-hidden="true">
             {TICKS.map((ms) => (
               <span key={ms} style={{ left: pct(ms) }}>{ms} ms</span>
@@ -148,7 +147,6 @@ export default function NetworkPanel() {
                 <span className={`dt-icon k-${r.kind}`} aria-hidden="true" />
                 {r.file}
               </span>
-              <span className="dt-col-size">{r.size}</span>
               <span className="dt-track" aria-hidden="true">
                 <span className={`dt-bar k-${r.kind}`} style={{ left: pct(r.start), width: pct(r.dur) }} />
               </span>

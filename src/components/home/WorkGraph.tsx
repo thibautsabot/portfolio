@@ -46,7 +46,7 @@ const ROWS: Row[] = [
     main: "full",
     branch: "mergeIn",
     hash: "c714adc",
-    refs: [{ kind: "branch", label: "epitech" }, { kind: "tag", label: "msc" }],
+    refs: [{ kind: "branch", label: "epitech" }, { kind: "tag", label: "masters-degree" }],
     title: "Epitech",
     role: "Master's degree, software development",
     when: "2012 – 2017",

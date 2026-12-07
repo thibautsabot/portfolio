@@ -192,8 +192,7 @@ export default function ProjectsHex({ addons = {} }: { addons?: Record<string, A
                 onBlur={() => setActive(null)}
               >
                 <div className="px-card">
-                  <span className="px-addr">
-                    0x{off(rg.start)}–0x{off(rg.end - 1)}
+                  <span className="px-meta">
                     <span className="px-kind">{p.kind}</span>
                     {p.stars ? (
                       <span className="px-stars" title={`${p.stars} stars on GitHub`}>
@@ -228,9 +227,6 @@ export default function ProjectsHex({ addons = {} }: { addons?: Record<string, A
             onBlur={() => setActive(null)}
           >
             <div className="px-card">
-              <span className="px-addr">
-                0x{off(regions[projects.length].start)}–0x{off(N - 1)}
-              </span>
               <span className="px-name">
                 <a className="px-link" href={`${profile.links.github}?tab=repositories`}>
                   {MORE}

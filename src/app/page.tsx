@@ -2,6 +2,7 @@ import Hero from "@/components/Hero";
 import Vitals from "@/components/Vitals";
 import Console from "@/components/home/Console";
 import ContactLinks from "@/components/ContactLinks";
+import UpstreamLinks from "@/components/UpstreamLinks";
 import PostList from "@/components/PostList";
 import ProjectsHex from "@/components/home/ProjectsHex";
 import WorkGraph from "@/components/home/WorkGraph";
@@ -84,16 +85,7 @@ export default async function Home() {
           <div className="upstream">
             <h3>Merged upstream</h3>
             <p>Fixes I sent to the tools I use every day.</p>
-            <ul>
-              {upstream().map((u) => (
-                <li key={u.repo}>
-                  <a href={u.href}>
-                    {u.repo}
-                    {u.count > 1 && <span className="upstream-count">{u.count} PRs</span>}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <UpstreamLinks items={upstream()} />
           </div>
         </section>
 

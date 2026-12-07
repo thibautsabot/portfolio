@@ -40,9 +40,19 @@
   stroke: transparent;
   stroke-width: 2;
 }
-.pin:focus-visible .hit {
+/* Keyboard focus is shown on the pin's number, not on the pin itself. */
+.tag {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2;
+  pointer-events: none;
+}
+.pin:focus-visible .tag {
   stroke: var(--link);
-  rx: 4;
+}
+.pin:focus-visible .label {
+  fill: var(--ink);
+  font-weight: 700;
 }
 .spring {
   fill: none;
