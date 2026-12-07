@@ -44,19 +44,22 @@ const ACHIEVEMENTS = [
   { title: "Achievement locked", text: "Ask me what I'm playing right now.", locked: true, icon: "?" },
 ];
 
-/* ---------- Chess: mate in one ---------- */
+/* ---------- Chess: mate in two ---------- */
 
-// A back-rank mate: White to play, Ra1–a8 is checkmate.
+// White to play: 1.Qg8+! Rxg8 (forced, the queen is guarded by Bc4) 2.Nf7# (smothered mate).
+// Qxd8 and Nf7+ at once are the tempting wrong answers.
 const START: Record<string, string> = {
-  a1: "♖", g1: "♔", f2: "♙", g2: "♙", h2: "♙",
-  g8: "♚", f7: "♟", g7: "♟", h7: "♟", d5: "♞",
+  a1: "♖", g1: "♔", f2: "♙", g2: "♙", h2: "♙", d5: "♕", c4: "♗", g5: "♘",
+  d8: "♛", f8: "♜", h8: "♚", a7: "♟", b6: "♟", g7: "♟", h7: "♟",
 };
 const FILES = "abcdefgh";
+const INTRO = { level: "log" as Level, text: "White to play. Find the mate in two." };
 
 function ChessPuzzle() {
   const [board, setBoard] = useState(START);
   const [from, setFrom] = useState<string | null>(null);
-  const [status, setStatus] = useState<{ level: Level; text: string }>({ level: "log", text: "White to play. Find the mate in one." });
+  const [stage, setStage] = useState<1 | 2>(1);
+  const [status, setStatus] = useState<{ level: Level; text: string }>(INTRO);
   const solved = status.level === "info";
 
   const click = (sq: string) => {
@@ -69,14 +72,26 @@ function ChessPuzzle() {
     }
     if (sq === from) return setFrom(null);
     if (white) return setFrom(sq);
-    if (from === "a1" && sq === "a8") {
+    if (stage === 1 && from === "d5" && sq === "g8") {
+      // The only move, and Black's reply is forced.
       const next = { ...board };
-      delete next.a1;
-      next.a8 = "♖";
+      delete next.d5;
+      delete next.f8;
+      next.g8 = "♜";
       setBoard(next);
-      setStatus({ level: "info", text: "Ra8#. Checkmate: the king is stuck behind its own pawns." });
+      setStage(2);
+      setStatus({ level: "log", text: "1.Qg8+ Rxg8 is forced. White to play: mate in one." });
+    } else if (stage === 2 && from === "g5" && sq === "f7") {
+      const next = { ...board };
+      delete next.g5;
+      next.f7 = "♘";
+      setBoard(next);
+      setStatus({ level: "info", text: "2.Nf7#. Checkmate: the king is smothered by its own rook and pawns." });
     } else {
-      setStatus({ level: "warn", text: "Not mate. Hint: look at the black king's back rank." });
+      setStatus({
+        level: "warn",
+        text: stage === 1 ? "Not it. Hint: sometimes the queen has to be given up." : "Not mate. Hint: the knight has not moved yet.",
+      });
     }
     setFrom(null);
   };
@@ -84,7 +99,8 @@ function ChessPuzzle() {
   const reset = () => {
     setBoard(START);
     setFrom(null);
-    setStatus({ level: "log", text: "White to play. Find the mate in one." });
+    setStage(1);
+    setStatus(INTRO);
   };
 
   return (
@@ -101,7 +117,7 @@ function ChessPuzzle() {
                   type="button"
                   role="gridcell"
                   aria-label={`${sq}${board[sq] ? `, ${board[sq]}` : ""}`}
-                  className={`chess-sq ${dark ? "dark" : ""} ${from === sq ? "from" : ""} ${solved && sq === "a8" ? "mate" : ""}`}
+                  className={`chess-sq ${dark ? "dark" : ""} ${from === sq ? "from" : ""} ${solved && sq === "f7" ? "mate" : ""}`}
                   onClick={() => click(sq)}
                 >
                   {board[sq] ? `${board[sq]}\uFE0E` : ""}
@@ -120,7 +136,7 @@ function ChessPuzzle() {
           I learn with chess.com lessons, and once wrote{" "}
           <a href="https://github.com/thibautsabot/chess-scrapper">a scraper</a> to keep them offline.
         </p>
-        {status.level !== "log" && (
+        {(status.level !== "log" || stage === 2) && (
           <button type="button" className="c-btn" onClick={reset}>
             Reset board
           </button>

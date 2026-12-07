@@ -74,12 +74,12 @@ export default function Trace() {
     <section className="hero" data-started={started || undefined} aria-label="Introduction">
       <div className="viewport">
         <div className="viewport-text">
-          <p className={`paint kicker ${fcp ? "painted" : ""}`} data-mark={`FCP ${FCP} ms`} data-tag="p">
+          <p className="kicker">
             {profile.role} at{" "}
             <a href={profile.current.url}>{profile.current.company}</a>, {profile.location}
           </p>
           <div className="name-row">
-            <h1 className={`paint name lcp ${lcp ? "painted" : ""}`} data-mark={`LCP ${LCP} ms`} data-tag="h1">
+            <h1 className="name">
               <span>Thibaut</span>
               <span>Sabot</span>
             </h1>

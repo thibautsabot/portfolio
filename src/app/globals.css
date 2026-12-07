@@ -121,16 +121,26 @@ h3 {
   display: grid;
   gap: 40px;
 }
-@media (min-width: 1100px) {
+@media (min-width: 1280px) {
   .hero {
     grid-template-columns: minmax(0, 1fr) 580px;
     align-items: center;
-    gap: 56px;
+    gap: 80px;
     padding-top: clamp(48px, 9vh, 112px);
   }
   .hero .devtools {
     --name-w: 184px;
     --size-w: 96px;
+  }
+  /* Name and portrait must fit their column, otherwise they spill into the gap next to the panel. */
+  .hero .name {
+    font-size: clamp(3.4rem, 7vw, 6.25rem);
+  }
+  .hero .name-row {
+    gap: 28px;
+  }
+  .hero .face {
+    width: clamp(120px, 11vw, 168px);
   }
 }
 
@@ -140,49 +150,7 @@ h3 {
   align-content: center;
 }
 
-.paint {
-  position: relative;
-  --mark: var(--m-fcp);
-}
-.paint.lcp {
-  --mark: var(--m-lcp);
-}
-/* A DevTools-style annotation: outline plus a label naming the metric, then it fades away. */
-.paint.painted::after,
-.paint.painted::before {
-  position: absolute;
-  pointer-events: none;
-  opacity: 0;
-  animation: mark 1.6s ease-out;
-}
-.paint.painted::after {
-  content: "";
-  inset: -6px -8px;
-  border: 1.5px solid var(--mark);
-  border-radius: 4px;
-}
-.paint.painted::before {
-  content: attr(data-mark) "  " attr(data-tag);
-  left: -8px;
-  bottom: calc(100% + 6px);
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: var(--mark);
-  color: #fff;
-  font: 600 11px/1.4 var(--font-mono), ui-monospace, monospace;
-  letter-spacing: 0;
-  white-space: pre;
-}
-.paint.lcp.painted::before {
-  bottom: auto;
-  top: calc(100% + 6px);
-}
-@keyframes mark {
-  0%, 70% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-/* Content is always visible; only the trace itself builds up. The paint flash marks FCP and LCP. */
+/* Content is always visible; only the trace itself builds up. */
 .preplay .hero:not([data-started]) .dt-row,
 .preplay .hero:not([data-started]) .dt-markers {
   opacity: 0;
@@ -250,7 +218,7 @@ h3 {
 }
 .face {
   flex: none;
-  width: clamp(112px, 12vw, 176px);
+  width: clamp(120px, 14vw, 200px);
 }
 .face img {
   display: block;
@@ -516,15 +484,20 @@ h3 {
 .sections {
   max-width: var(--max);
   margin: 0 auto;
-  padding: clamp(56px, 9vw, 120px) var(--gutter) 0;
+  padding: clamp(16px, 3vw, 32px) var(--gutter) 0;
 }
 
 .block {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 12px 48px;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 12px 24px;
   padding: 40px 0;
   border-top: 1px solid var(--line);
+}
+/* Writing and Say hello start with plain text: line the label up with it. */
+#writing.block,
+#contact.block {
+  align-items: baseline;
 }
 .block > h2 {
   font-size: 1.05rem;
@@ -546,7 +519,7 @@ h3 {
 }
 
 .prose {
-  max-width: 40rem;
+  max-width: 54rem;
 }
 .prose p {
   margin: 0 0 1em;
@@ -592,14 +565,17 @@ h3 {
 /* Footer */
 .footer {
   max-width: var(--max);
-  margin: 40px auto 0;
-  padding: 32px var(--gutter) 48px;
+  margin: 0 auto;
+  padding: 24px var(--gutter) 48px;
   background: linear-gradient(var(--line), var(--line)) var(--gutter) 0 / calc(100% - 2 * var(--gutter)) 1px no-repeat;
   color: var(--muted);
   font-size: 0.95rem;
 }
-.vitals p {
-  margin: 0 0 12px;
+/* Line the vitals up with the section content column (label column 140px + gap 24px). */
+@media (min-width: 761px) {
+  .footer {
+    padding-left: calc(var(--gutter) + 164px);
+  }
 }
 .vitals dl {
   margin: 0;
@@ -708,10 +684,6 @@ h3 {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .paint.painted::after,
-  .paint.painted::before {
-    display: none;
   }
 }
 

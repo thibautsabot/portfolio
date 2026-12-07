@@ -8,9 +8,7 @@ const rate = (v: number | undefined, good: number, poor: number) =>
   v === undefined ? "" : v <= good ? "good" : v <= poor ? "ok" : "poor";
 
 /** Real Core Web Vitals for this visit, measured in the reader's browser. */
-export default function Vitals({
-  intro = "The trace at the top is for show. These numbers are real, measured in your browser on this visit:",
-}: { intro?: string }) {
+export default function Vitals() {
   const [v, setV] = useState<Vitals>({});
 
   useEffect(() => {
@@ -57,7 +55,6 @@ export default function Vitals({
 
   return (
     <div className="vitals">
-      <p>{intro}</p>
       <dl>
         {items.map((i) => (
           <div key={i.label} className={`vital ${i.r}`}>

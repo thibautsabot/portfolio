@@ -168,11 +168,11 @@ export const projects: Project[] = [
     stack: ["TypeScript", "Frida", "IL2CPP"],
   },
   {
-    name: "android-axml-parser",
-    url: "https://github.com/thibautsabot/android-axml-parser",
-    kind: "Library",
-    blurb: "Read Android's binary XML format (AndroidManifest.xml inside an APK) from Node.js, no Java toolchain needed.",
-    stack: ["TypeScript", "Node.js"],
+    name: "Unlocker for Google Maps",
+    url: "https://github.com/thibautsabot/google-maps-unlocker-extension",
+    kind: "Extension",
+    blurb: "Knocks down the \"sign in to see more\" wall on Google Maps: full opening hours, and review search and sorting. For Chrome and Firefox.",
+    stack: ["JavaScript", "Browser extension"],
   },
   {
     name: "Bypassing a license check",
@@ -181,12 +181,5 @@ export const projects: Project[] = [
     blurb: "How I found and patched the license verification of an After Effects plugin, step by step.",
     stack: ["Reverse engineering"],
     stars: 26,
-  },
-  {
-    name: "Random Chore Notification",
-    url: "https://github.com/thibautsabot/Random-Chore-Notification",
-    kind: "Android app",
-    blurb: "Nags you at random times to do one small chore. Works better than a todo list.",
-    stack: ["Kotlin", "Android"],
   },
 ];
