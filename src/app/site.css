@@ -1,0 +1,766 @@
+/* Home page sections: the Git, Hex and Console tool windows, styled like the Network panel. */
+
+:root {
+  --lane-0: var(--k-document);
+  --lane-1: var(--k-style);
+  --faint: color-mix(in srgb, var(--muted) 60%, var(--surface));
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.facts {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* ---------- Tool windows (shared look with the Network panel) ---------- */
+
+.tool {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+}
+.tool-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 10px 10px 0 0;
+  background: var(--surface-2);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.tool-title {
+  font-weight: 600;
+}
+.tool-file {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tool-stat {
+  margin-left: auto;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  .tool-stat {
+    display: none;
+  }
+}
+
+/* ---------- Work: git graph ---------- */
+
+.git-body {
+  padding: 12px 20px 8px 12px;
+}
+.wk-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.wk-commit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+}
+.lane-0 { --c: var(--lane-0); }
+.lane-1 { --c: var(--lane-1); }
+
+.wk-rail {
+  position: relative;
+  align-self: stretch;
+}
+.wk-edge {
+  position: absolute;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--c);
+  transform-origin: top;
+}
+.wk-curve {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+.wk-curve path {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2;
+}
+.wk-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 4px var(--surface);
+}
+.wk-dot.merge {
+  background: var(--surface);
+  border: 2px solid var(--c);
+}
+.wk-dot.head {
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--c);
+}
+
+.wk-main {
+  min-width: 0;
+  padding: 16px 0 22px;
+}
+.wk-commit + .wk-commit .wk-main {
+  border-top: 1px solid var(--line);
+}
+.wk-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0 0 6px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.wk-hash {
+  color: var(--faint);
+}
+.wk-ref {
+  font-weight: 600;
+  padding: 0 7px;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+  line-height: 1.6;
+}
+.wk-ref.ref-head {
+  color: var(--surface);
+  background: var(--lane-0);
+  border-color: var(--lane-0);
+}
+.wk-ref.ref-branch {
+  color: var(--lane-1);
+}
+.wk-ref.ref-tag {
+  color: var(--k-script);
+}
+.wk-when {
+  margin-left: auto;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.wk-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.wk-title a {
+  color: inherit;
+  text-decoration: none;
+}
+.wk-title a:hover {
+  text-decoration: underline;
+}
+.wk-role {
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.wk-summary {
+  margin: 8px 0 0;
+  max-width: 40rem;
+}
+.minor .wk-main {
+  padding: 10px 0 14px;
+}
+.minor .wk-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.minor .wk-summary {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.wk-more ul {
+  margin: 10px 0 0;
+  padding-left: 1.1em;
+  max-width: 40rem;
+  color: var(--muted);
+}
+.wk-more li {
+  margin-bottom: 4px;
+}
+.wk-more li::marker {
+  color: var(--faint);
+}
+.wk-tags {
+  margin: 10px 0 0;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.78rem;
+  color: var(--muted);
+  word-spacing: 0.5em;
+}
+.wk-toggle {
+  margin-top: 10px;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--link);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.wk-toggle:hover {
+  text-decoration: underline;
+}
+
+/* Draw the graph once, top to bottom, when it scrolls into view. */
+@media (prefers-reduced-motion: no-preference) {
+  .preplay .git-tool:not([data-inview]) :is(.wk-edge, .wk-curve, .wk-dot) {
+    opacity: 0;
+  }
+  .git-tool[data-inview] .wk-edge {
+    animation: draw 0.35s ease-out both;
+    animation-delay: calc(var(--i) * 70ms);
+  }
+  .git-tool[data-inview] :is(.wk-curve, .wk-dot) {
+    animation: appear 0.25s ease-out both;
+    animation-delay: calc(var(--i) * 70ms + 140ms);
+  }
+}
+@keyframes draw {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  .git-body {
+    padding: 8px 14px 4px 4px;
+  }
+  .wk-commit {
+    column-gap: 8px;
+  }
+}
+
+/* ---------- Projects: hex editor with a binary template ---------- */
+
+.px-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+.px-dump-wrap {
+  position: sticky;
+  top: 16px;
+  padding: 16px;
+  border-left: 1px solid var(--line);
+  background: var(--surface-2);
+  border-radius: 0 0 10px 0;
+}
+.px-dump {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+.px-row {
+  display: flex;
+  gap: 14px;
+}
+.px-off {
+  color: var(--faint);
+}
+.px-bytes {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 2ch);
+  column-gap: 0.6ch;
+}
+.cols-16 { --cols: 16; }
+.cols-8 { --cols: 8; }
+
+/* Bytes: faint until parsed, then tinted by their project. */
+.px-dump span[class] {
+  color: var(--faint);
+  border-radius: 2px;
+}
+.px-dump .done.rg {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--k) 14%, transparent);
+}
+.px-dump .done.nul {
+  color: var(--faint);
+}
+.px-dump .done.magic {
+  color: var(--m-lcp);
+  font-weight: 700;
+}
+.px-dump .head {
+  background: var(--ink);
+  color: var(--surface);
+}
+.px-dump .hl.rg {
+  background: color-mix(in srgb, var(--k) 45%, transparent);
+  color: var(--ink);
+}
+.px-legend {
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.px-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.px-entry + .px-entry {
+  border-top: 1px solid var(--line);
+}
+.px-entry a {
+  display: grid;
+  gap: 4px;
+  padding: 20px 24px 22px 21px;
+  border-left: 3px solid transparent;
+  color: var(--ink);
+  text-decoration: none;
+}
+.px-entry.hl a {
+  border-left-color: var(--k);
+  background: color-mix(in srgb, var(--k) 8%, transparent);
+}
+.px-entry a:focus-visible {
+  outline-offset: -3px;
+}
+.px-addr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.76rem;
+  color: var(--faint);
+}
+.px-kind {
+  color: var(--k);
+  font-weight: 600;
+}
+.px-stars {
+  color: var(--k-script);
+  font-weight: 600;
+}
+.px-name {
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+.px-blurb {
+  color: var(--ink);
+  max-width: 40rem;
+  margin-top: 2px;
+}
+.px-stack {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.px-entry.hl .px-name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+
+/* While parsing, the entry under the cursor is marked; content itself is always visible. */
+.px-entry.parsing a {
+  border-left-color: var(--k);
+  background: color-mix(in srgb, var(--k) 6%, transparent);
+}
+
+@media (max-width: 1000px) {
+  .px-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .px-dump-wrap {
+    position: static;
+    order: -1;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+  }
+  .px-dump.cols-8 {
+    max-height: calc(1.8em * 7);
+    overflow-y: auto;
+    mask-image: linear-gradient(to bottom, #000 75%, transparent);
+  }
+}
+@media (max-width: 640px) {
+  .px-dump {
+    font-size: 11.5px;
+  }
+  .px-dump-wrap {
+    padding: 12px;
+  }
+  .px-legend {
+    display: none;
+  }
+}
+
+/* ---------- Merged upstream ---------- */
+
+.upstream {
+  margin-top: 40px;
+}
+.upstream h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.upstream > p {
+  margin: 4px 0 12px;
+  color: var(--muted);
+}
+.upstream ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.upstream a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.82rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.upstream a::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--merged);
+  align-self: center;
+}
+.upstream a:hover {
+  border-color: var(--merged);
+}
+.upstream-count {
+  color: var(--muted);
+}
+
+/* ---------- About facts ---------- */
+
+ul.facts {
+  list-style: none;
+  margin: 1.5em 0 0;
+  padding: 0;
+  line-height: 1.7;
+}
+
+/* ---------- Projects: closing entry ---------- */
+
+.k-more {
+  --k: var(--m-lcp);
+}
+.px-more a {
+  background: color-mix(in srgb, var(--m-lcp) 6%, var(--surface));
+  border-radius: 0 0 0 10px;
+}
+.px-more .px-name {
+  color: var(--m-lcp);
+}
+.px-more .px-blurb {
+  color: var(--muted);
+}
+
+/* ---------- Say hello: a Console panel ---------- */
+
+.contact-body {
+  display: grid;
+  gap: 16px;
+  max-width: 54rem;
+}
+.contact-intro {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+.console {
+  overflow: hidden;
+}
+.console-tabs {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  scrollbar-width: none;
+}
+.console-tabs button {
+  flex: none;
+  padding: 10px 14px 9px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: 500 0.85rem/1.2 var(--font-display), system-ui, sans-serif;
+  cursor: pointer;
+}
+.console-tabs button:hover {
+  color: var(--ink);
+}
+.console-tabs button[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--link);
+}
+.console-tabs button:focus-visible {
+  outline-offset: -3px;
+}
+.console-panel {
+  height: 350px;
+  overflow-y: auto;
+  padding: 10px 0 14px;
+  overscroll-behavior: contain;
+}
+
+.c-line {
+  position: relative;
+  margin: 0;
+  padding: 7px 16px 7px 40px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.c-line::before {
+  position: absolute;
+  left: 16px;
+  top: 7px;
+  width: 14px;
+  font: 700 0.8rem/1.85 var(--font-mono), ui-monospace, monospace;
+  text-align: center;
+}
+.lv-info::before { content: "i"; color: var(--k-document); }
+.lv-warn { background: color-mix(in srgb, var(--k-script) 10%, transparent); }
+.lv-warn::before { content: "!"; color: var(--k-script); }
+.lv-error { background: color-mix(in srgb, var(--m-lcp) 8%, transparent); color: var(--m-lcp); }
+.lv-error::before { content: "×"; color: var(--m-lcp); }
+.lv-cmd {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.85rem;
+  padding-left: 16px;
+}
+.c-caret {
+  color: var(--link);
+  font-weight: 700;
+  margin-right: 10px;
+}
+.c-cmd {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.85rem;
+}
+.c-line code {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.88em;
+}
+.c-btn {
+  margin: 10px 16px 0 40px;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.c-btn:hover {
+  border-color: var(--link);
+}
+
+/* Video games */
+.achievements {
+  list-style: none;
+  margin: 0;
+  padding: 12px 16px;
+  display: grid;
+  gap: 10px;
+}
+.achievements li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.achievements strong {
+  display: block;
+}
+.achievements strong a {
+  color: inherit;
+}
+.achievements li > span:last-child > span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.ach-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--k-script) 22%, var(--surface));
+  color: var(--k-script);
+  font-size: 1.4rem;
+}
+.achievements .locked {
+  border-style: dashed;
+  background: transparent;
+}
+.achievements .locked .ach-icon {
+  background: var(--surface-2);
+  color: var(--faint);
+}
+
+/* Chess */
+.chess {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 12px 16px 0;
+  align-items: flex-start;
+}
+.chess-board {
+  display: grid;
+  grid-template-rows: repeat(8, 1fr);
+  width: 264px;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  flex: none;
+}
+.chess-rank {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+}
+.chess-sq {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: #eee6d6;
+  color: #1b1b1b;
+  font-family: system-ui, "Segoe UI Symbol", sans-serif;
+  font-size: 1.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.chess-sq.dark {
+  background: #b58b62;
+}
+.chess-sq.from {
+  box-shadow: inset 0 0 0 3px var(--link);
+}
+.chess-sq.mate {
+  background: color-mix(in srgb, var(--k-image) 55%, #eee6d6);
+}
+.chess-sq:focus-visible {
+  outline-offset: -3px;
+}
+.chess-side {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.chess-side .c-line {
+  padding-left: 28px;
+  padding-right: 0;
+}
+.chess-side .c-line::before {
+  left: 4px;
+}
+.chess-side .c-btn {
+  margin-left: 28px;
+}
+
+/* Smart home */
+.lights {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 12px 16px 0;
+}
+.lights > div {
+  flex: 1;
+  min-width: 0;
+}
+.lights .c-line {
+  padding-left: 28px;
+  padding-right: 0;
+}
+.lights .c-line::before {
+  left: 4px;
+}
+.bulb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--faint);
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+}
+.bulb svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bulb.on {
+  color: var(--k-script);
+  background: color-mix(in srgb, var(--k-script) 22%, var(--surface));
+  box-shadow: 0 0 40px color-mix(in srgb, var(--k-script) 45%, transparent);
+}
+.bulb.on svg {
+  fill: color-mix(in srgb, var(--k-script) 45%, transparent);
+}
