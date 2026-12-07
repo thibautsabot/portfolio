@@ -1,4 +1,4 @@
-import { career } from "@/content";
+import { career, profile, type Role } from "@/content";
 import { vars } from "@/lib/css";
 
 /**
@@ -25,10 +25,10 @@ type Commit = {
   minor?: boolean;
 };
 
-const [qonto, leboncoinLead, leboncoinDeveloper, matters, edenbeat, grandLyon] = career;
+const { qonto, leboncoinLead, leboncoinDeveloper, matters, edenbeat, grandLyon } = career;
 
 /** A job as the fields of a commit: the first point is the summary, the others are shown on demand. */
-const commitOfJob = (job: (typeof career)[number]) => ({
+const commitOfJob = (job: Role) => ({
   title: job.company,
   role: job.title,
   when: job.period,
@@ -68,8 +68,8 @@ const COMMITS: Commit[] = [
       { kind: "branch", label: "epitech" },
       { kind: "tag", label: "masters-degree" },
     ],
-    title: "Epitech",
-    role: "Master's degree, software development",
+    title: profile.education.school,
+    role: profile.education.degree,
     when: "2012 – 2017",
     summary: "Studied in parallel with my first jobs and co-founding EdenBeat, then merged it all back into main.",
   },
@@ -100,7 +100,7 @@ const COMMITS: Commit[] = [
     hash: "778f72d",
     title: "Initial commit",
     when: "2012",
-    summary: "Enrolled at Epitech and branched off to study.",
+    summary: `Enrolled at ${profile.education.school} and branched off to study.`,
     minor: true,
   },
 ];

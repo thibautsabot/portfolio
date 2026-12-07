@@ -63,7 +63,7 @@ export default async function Post({ params }: Params) {
   return (
     <main id="main" className="article">
       <Link href="/#writing" className="back">
-        Thibaut Sabot
+        {profile.name}
       </Link>
       <header>
         <h1>{post.meta.title}</h1>

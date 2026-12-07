@@ -22,6 +22,7 @@ test("posts are listed newest first", () => {
 
 test("getPost returns a post's metadata and its MDX", () => {
   const [newest] = getPosts();
+  assert.ok(newest);
   const post = getPost(newest.slug);
   assert.deepEqual(post?.meta, newest);
   assert.ok(post?.content.length);

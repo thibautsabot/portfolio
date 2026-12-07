@@ -23,17 +23,17 @@ const formatByte = (byte: number) => byte.toString(16).toUpperCase().padStart(2,
 const formatRowOffset = (offset: number) => offset.toString(16).toUpperCase().padStart(4, "0");
 
 type ByteRange = { start: number; end: number };
+/** A byte of the file, and the entry (project, or the closing one) it belongs to. */
+type FileByte = { value: number; entryIndex: number };
 
 /** The file's bytes, which entry (project, or the closing one) each byte belongs to, and each entry's byte range. */
 function buildProjectsFile() {
   const encoder = new TextEncoder();
-  const bytes: number[] = [];
-  const entryIndexByByte: number[] = [];
+  const bytes: FileByte[] = [];
 
   const appendEntry = (entryIndex: number, entryBytes: number[]): ByteRange => {
     const start = bytes.length;
-    bytes.push(...entryBytes);
-    entryBytes.forEach(() => entryIndexByByte.push(entryIndex));
+    bytes.push(...entryBytes.map((value) => ({ value, entryIndex })));
     return { start, end: bytes.length };
   };
 
@@ -42,7 +42,7 @@ function buildProjectsFile() {
   );
   entryRanges.push(appendEntry(MORE_ON_GITHUB_ENTRY_INDEX, [...encoder.encode(MORE_ON_GITHUB_LABEL), 0]));
 
-  return { bytes, entryIndexByByte, entryRanges };
+  return { bytes, entryRanges };
 }
 
 const colorClassOf = (entryIndex: number) =>
@@ -120,7 +120,7 @@ export default function ProjectsHex({
   addonStatsByProject?: Record<string, FirefoxAddonStats>;
   starCountByProject?: Record<string, number>;
 }) {
-  const { bytes, entryIndexByByte, entryRanges } = useMemo(() => buildProjectsFile(), []);
+  const { bytes, entryRanges } = useMemo(() => buildProjectsFile(), []);
   const byteCount = bytes.length;
   const [parseCursor, setParseCursor] = useState(byteCount);
   const [isParsingAnimated, setIsParsingAnimated] = useState(false);
@@ -136,7 +136,7 @@ export default function ProjectsHex({
 
     const visibilityObserver = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
+        if (!entry?.isIntersecting) return;
         visibilityObserver.disconnect();
         const startedAt = performance.now();
         const moveCursor = (now: number) => {
@@ -155,19 +155,19 @@ export default function ProjectsHex({
     };
   }, [byteCount]);
 
-  const classNameOfByte = (byteIndex: number) => {
-    const entryIndex = entryIndexByByte[byteIndex];
-    return [
+  const classNameOfByte = ({ value, entryIndex }: FileByte, byteIndex: number) =>
+    [
       `rg ${colorClassOf(entryIndex)}`,
-      bytes[byteIndex] === 0 ? "nul" : "",
+      value === 0 ? "nul" : "",
       byteIndex < parseCursor ? "done" : "",
       byteIndex === parseCursor ? "head" : "",
       highlightedEntryIndex !== null && entryIndex === highlightedEntryIndex ? "hl" : "",
     ].join(" ");
-  };
 
-  const isBeingParsed = (entryIndex: number) =>
-    isParsingAnimated && parseCursor >= entryRanges[entryIndex].start && parseCursor < entryRanges[entryIndex].end;
+  const isBeingParsed = (entryIndex: number) => {
+    const range = entryRanges[entryIndex];
+    return isParsingAnimated && range !== undefined && parseCursor >= range.start && parseCursor < range.end;
+  };
 
   const hexDump = (
     <div
@@ -177,24 +177,23 @@ export default function ProjectsHex({
     >
       {Array.from({ length: Math.ceil(byteCount / BYTES_PER_ROW) }, (_, rowIndex) => {
         const rowOffset = rowIndex * BYTES_PER_ROW;
-        const byteIndexes = Array.from({ length: BYTES_PER_ROW }, (_unused, column) => rowOffset + column);
+        const rowBytes = bytes.slice(rowOffset, rowOffset + BYTES_PER_ROW);
         return (
           <div className="px-row" key={rowOffset}>
             <span className="px-off">{formatRowOffset(rowOffset)}</span>
             <span className="px-bytes">
-              {byteIndexes.map((byteIndex) =>
-                byteIndex < byteCount ? (
-                  <span
-                    key={byteIndex}
-                    className={classNameOfByte(byteIndex)}
-                    onPointerEnter={() => setHighlightedEntryIndex(entryIndexByByte[byteIndex])}
-                  >
-                    {formatByte(bytes[byteIndex])}
-                  </span>
-                ) : (
-                  <span key={byteIndex} />
-                ),
-              )}
+              {rowBytes.map((byte, column) => (
+                <span
+                  key={rowOffset + column}
+                  className={classNameOfByte(byte, rowOffset + column)}
+                  onPointerEnter={() => setHighlightedEntryIndex(byte.entryIndex)}
+                >
+                  {formatByte(byte.value)}
+                </span>
+              ))}
+              {Array.from({ length: BYTES_PER_ROW - rowBytes.length }, (_unused, column) => (
+                <span key={rowOffset + rowBytes.length + column} />
+              ))}
             </span>
           </div>
         );

@@ -16,7 +16,7 @@ test("asks the GitHub API for the repository and returns its star count", async 
   const fetch = answerWith(Response.json({ stargazers_count: 66 }));
   assert.equal(await getGithubStarCount(REPOSITORY), 66);
   assert.equal(
-    fetch.mock.calls[0].arguments[0],
+    fetch.mock.calls[0]?.arguments[0],
     "https://api.github.com/repos/thibautsabot/streamdeck-plugin-smartthings",
   );
 });

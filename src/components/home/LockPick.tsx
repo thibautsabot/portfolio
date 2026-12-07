@@ -126,10 +126,10 @@ export function LockPick() {
         <rect className={styles.plug} x="6" y={SHEAR_LINE_Y} width="316" height="112" rx="6" />
         <rect className={styles.keyway} x="6" y={KEY_PIN_BOTTOM_Y} width="316" height="30" />
 
-        {Array.from({ length: PIN_COUNT }, (_, pinIndex) => {
+        {lock.liftNeededToSet.map((liftNeeded, pinIndex) => {
           const centerX = pinCenterX(pinIndex);
-          const lift = lock.liftByPin[pinIndex];
-          const restingGapY = SHEAR_LINE_Y + lock.liftNeededToSet[pinIndex]; // between the key pin and the driver pin, before any lift
+          const lift = lock.liftByPin[pinIndex] ?? 0;
+          const restingGapY = SHEAR_LINE_Y + liftNeeded; // between the key pin and the driver pin, before any lift
           const isSet = lock.isPinSet[pinIndex];
           const isOverset = lock.oversetPin === pinIndex;
           const liftPercent = Math.round((lift / MAX_LIFT) * 100);

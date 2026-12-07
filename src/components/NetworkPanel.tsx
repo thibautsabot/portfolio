@@ -20,14 +20,14 @@ const REQUESTS: NetworkRequest[] = [
     type: "document",
     startInMs: 0,
     durationInMs: 110,
-    description: "Building for the web since 2013, after an Epitech master's.",
+    description: `Building for the web since ${profile.buildingSince}, after an ${profile.education.school} master's.`,
   },
   {
     fileName: "fr-en.woff2",
     type: "font",
     startInMs: 120,
     durationInMs: 190,
-    description: "French (native) and English (full professional, TOEFL certified).",
+    description: `${profile.languages.join(" and ")}.`,
   },
   {
     fileName: "react.js",
@@ -254,7 +254,7 @@ export default function NetworkPanel() {
             className={`dt-tip ${tooltipRequestIndex >= FIRST_REQUEST_WITH_TOOLTIP_ABOVE ? "above" : ""}`}
             style={vars({ "--row": tooltipRequestIndex })}
           >
-            {REQUESTS[tooltipRequestIndex].description}
+            {REQUESTS[tooltipRequestIndex]?.description}
           </div>
         )}
 

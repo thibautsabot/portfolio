@@ -20,6 +20,12 @@ type Message = { level: MessageLevel; text: string };
 
 const FILE_LETTERS = "abcdefgh".split("");
 const RANKS_FROM_TOP = [8, 7, 6, 5, 4, 3, 2, 1];
+const ARROW_STEPS: Partial<Record<string, [file: number, rank: number]>> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, 1],
+  ArrowDown: [0, -1],
+};
 const PIECE_SPRITE_URL = "/chess-pieces.svg";
 const PIECE_DESCRIPTIONS: Record<PieceCode, string> = {
   wK: "white king",
@@ -129,11 +135,11 @@ export function ChessPuzzle() {
 
   /** Arrow keys move the focus from square to square (the board has a single tab stop). */
   const handleBoardKeyDown = (event: React.KeyboardEvent) => {
-    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[event.key];
+    const step = ARROW_STEPS[event.key];
     if (!step) return;
 
-    const fileIndex = FILE_LETTERS.indexOf(focusableSquare[0]) + step[0];
-    const rank = Number(focusableSquare[1]) + step[1];
+    const fileIndex = FILE_LETTERS.indexOf(focusableSquare.charAt(0)) + step[0];
+    const rank = Number(focusableSquare.charAt(1)) + step[1];
     const isOnBoard = fileIndex >= 0 && fileIndex < FILE_LETTERS.length && rank >= 1 && rank <= RANKS_FROM_TOP.length;
     if (!isOnBoard) return;
 
@@ -196,7 +202,7 @@ export function ChessPuzzle() {
         </p>
         <p className="c-line lv-log">
           I learn with chess.com lessons, and once wrote{" "}
-          <a href="https://github.com/thibautsabot/chess-scrapper">a scraper</a> to keep them offline. Challenge me on{" "}
+          <a href={`${profile.links.github}/chess-scrapper`}>a scraper</a> to keep them offline. Challenge me on{" "}
           <a href={profile.links.chessCom}>chess.com</a>: I am {profile.chessComUsername}.
         </p>
         {(hasMadeWrongMove || moveNumber === 2 || isSolved) && (

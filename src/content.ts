@@ -3,11 +3,96 @@
 const githubUsername = "thibautsabot";
 const chessComUsername = "ginjiban";
 
+export type Role = {
+  company: string;
+  url?: string;
+  title: string;
+  period: string;
+  points: [string, ...string[]];
+  tags?: string[];
+};
+
+export const career = {
+  qonto: {
+    company: "Qonto",
+    url: "https://qonto.com",
+    title: "Staff Front-End Engineer",
+    period: "Sep 2026 – now",
+    points: [
+      "Credit and banking products, helping my team deliver from design to production.",
+      "Contributing to architecture and engineering standards across teams.",
+      "Turning recurring friction into shared tooling, reusable patterns and better CI.",
+      "Supporting engineers through code reviews, pairing and technical discussions.",
+    ],
+  },
+  leboncoinLead: {
+    company: "leboncoin",
+    url: "https://www.leboncoin.fr",
+    title: "Lead Frontend Developer",
+    period: "Jul 2019 – Oct 2026",
+    points: [
+      "Led the frontend web division: more than 60 developers, 30 million monthly visitors.",
+      "Drove the migration of the legacy frontend to Next.js.",
+      "Kept the stack healthy with a focus on performance and user experience.",
+      "Improved the CI/CD workflow used by every feature team.",
+      "Ran chapter meetings and workshops, and advised on the company's technical strategy.",
+    ],
+    tags: ["React", "Next.js", "TypeScript", "Jest", "Storybook"],
+  },
+  leboncoinDeveloper: {
+    company: "leboncoin",
+    url: "https://www.leboncoin.fr",
+    title: "Frontend Developer",
+    period: "Sep 2018 – Jun 2019",
+    points: [
+      "Contact feature team, spread between Paris and Barcelona.",
+      "Built features for the messaging app between buyers and sellers.",
+    ],
+    tags: ["React", "Redux", "styled-components", "Ramda"],
+  },
+  matters: {
+    company: "Matters Startup Studio",
+    title: "Software Engineer",
+    period: "Sep 2016 – Jul 2018",
+    points: [
+      "Built products with entrepreneurs and startups from around the world.",
+      "Led the frontend of a chatbot experience used by thousands of people.",
+      "Set up CI/CD with GitLab CI and Docker, and unit, functional and end-to-end tests.",
+    ],
+    tags: ["React", "Redux", "Node.js", "Elasticsearch", "Cordova"],
+  },
+  edenbeat: {
+    company: "EdenBeat",
+    title: "Co-founder, developer",
+    period: "Sep 2015 – Aug 2017",
+    points: [
+      "Free music search and streaming on a huge catalog.",
+      "Built the API with Node.js, MongoDB and Redis.",
+      "Co-led the iOS app in React Native.",
+    ],
+    tags: ["Node.js", "MongoDB", "Redis", "React Native"],
+  },
+  grandLyon: {
+    company: "Grand Lyon",
+    title: "Software Manager",
+    period: "Jul – Dec 2013",
+    points: [
+      "Media management service for the archive department of the Lyon metropolitan authority.",
+      "Ran UNIX development and production servers, and wrote guides for non-technical staff.",
+    ],
+  },
+} satisfies Record<string, Role>;
+
+// Starting a new job: add it to career above, then point this at it.
+const currentJob = career.qonto;
+
 export const profile = {
   name: "Thibaut Sabot",
-  role: "Staff Front-End Engineer",
+  role: currentJob.title,
   location: "Paris",
-  current: { company: "Qonto", url: "https://qonto.com" },
+  current: { company: currentJob.company, url: currentJob.url },
+  /** The year I started building for the web. */
+  buildingSince: 2013,
   pitch:
     "I build large React and Next.js frontends, keep them fast, and help the teams that work on them ship with confidence.",
   email: "thibaut.sabot+portfolio@protonmail.com",
@@ -25,7 +110,7 @@ export const profile = {
 };
 
 export const about = [
-  "I'm a French software engineer based in Paris, currently working as a Staff Front-End Engineer at Qonto. I've been building for the web since 2013, with a particular interest in software architecture, web performance and developer tooling.",
+  `I'm a French software engineer based in ${profile.location}, currently working as a ${profile.role} at ${profile.current.company}. I've been building for the web since ${profile.buildingSince}, with a particular interest in software architecture, web performance and developer tooling.`,
   "I enjoy solving difficult problems and making things better for the people who use and build them. At leboncoin, that meant leading a web division of more than 60 developers and driving the migration of the legacy frontend to Next.js. These days, I work on credit and banking products.",
   "Outside work, I'm curious about anything with an interesting mechanism behind it: Android internals, home automation, mechanical clocks, chess and video games with intricate worlds or deep systems. I'm also learning to play the piano. I rarely leave things exactly as they came out of the box.",
 ];
@@ -76,97 +161,17 @@ export const gameAchievements: Achievement[] = [
   },
 ];
 
-export type Role = {
-  company: string;
-  url?: string;
-  title: string;
-  period: string;
-  points: string[];
-  tags?: string[];
-};
+/** How many of my pull requests each upstream repository merged, in the order they are shown. */
+export const mergedPullRequestsByRepo = {
+  "vercel/next.js": 9,
+  "jest-community/jest-extended": 1,
+  "strophe/strophejs": 1,
+  "istanbuljs/babel-plugin-istanbul": 1,
+  "excalidraw/excalidraw": 1,
+  "renke/import-sort": 1,
+} satisfies Record<string, number>;
 
-export const career: Role[] = [
-  {
-    company: "Qonto",
-    url: "https://qonto.com",
-    title: "Staff Front-End Engineer",
-    period: "Sep 2026 – now",
-    points: [
-      "Credit and banking products, helping my team deliver from design to production.",
-      "Contributing to architecture and engineering standards across teams.",
-      "Turning recurring friction into shared tooling, reusable patterns and better CI.",
-      "Supporting engineers through code reviews, pairing and technical discussions.",
-    ],
-  },
-  {
-    company: "leboncoin",
-    url: "https://www.leboncoin.fr",
-    title: "Lead Frontend Developer",
-    period: "Jul 2019 – Oct 2026",
-    points: [
-      "Led the frontend web division: more than 60 developers, 30 million monthly visitors.",
-      "Drove the migration of the legacy frontend to Next.js.",
-      "Kept the stack healthy with a focus on performance and user experience.",
-      "Improved the CI/CD workflow used by every feature team.",
-      "Ran chapter meetings and workshops, and advised on the company's technical strategy.",
-    ],
-    tags: ["React", "Next.js", "TypeScript", "Jest", "Storybook"],
-  },
-  {
-    company: "leboncoin",
-    url: "https://www.leboncoin.fr",
-    title: "Frontend Developer",
-    period: "Sep 2018 – Jun 2019",
-    points: [
-      "Contact feature team, spread between Paris and Barcelona.",
-      "Built features for the messaging app between buyers and sellers.",
-    ],
-    tags: ["React", "Redux", "styled-components", "Ramda"],
-  },
-  {
-    company: "Matters Startup Studio",
-    title: "Software Engineer",
-    period: "Sep 2016 – Jul 2018",
-    points: [
-      "Built products with entrepreneurs and startups from around the world.",
-      "Led the frontend of a chatbot experience used by thousands of people.",
-      "Set up CI/CD with GitLab CI and Docker, and unit, functional and end-to-end tests.",
-    ],
-    tags: ["React", "Redux", "Node.js", "Elasticsearch", "Cordova"],
-  },
-  {
-    company: "EdenBeat",
-    title: "Co-founder, developer",
-    period: "Sep 2015 – Aug 2017",
-    points: [
-      "Free music search and streaming on a huge catalog.",
-      "Built the API with Node.js, MongoDB and Redis.",
-      "Co-led the iOS app in React Native.",
-    ],
-    tags: ["Node.js", "MongoDB", "Redis", "React Native"],
-  },
-  {
-    company: "Grand Lyon",
-    title: "Software Manager",
-    period: "Jul – Dec 2013",
-    points: [
-      "Media management service for the archive department of the Lyon metropolitan authority.",
-      "Ran UNIX development and production servers, and wrote guides for non-technical staff.",
-    ],
-  },
-];
-
-/** Pull requests of mine merged into other people's projects. */
-export const upstreamContributions: { repo: string; mergedPullRequests: number }[] = [
-  { repo: "vercel/next.js", mergedPullRequests: 9 },
-  { repo: "jest-community/jest-extended", mergedPullRequests: 1 },
-  { repo: "strophe/strophejs", mergedPullRequests: 1 },
-  { repo: "istanbuljs/babel-plugin-istanbul", mergedPullRequests: 1 },
-  { repo: "excalidraw/excalidraw", mergedPullRequests: 1 },
-  { repo: "renke/import-sort", mergedPullRequests: 1 },
-];
-
-export const nextjsMergedPullRequests = upstreamContributions[0].mergedPullRequests;
+export const nextjsMergedPullRequests = mergedPullRequestsByRepo["vercel/next.js"];
 
 export type Project = {
   name: string;
@@ -185,7 +190,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     name: "Stream Deck × SmartThings",
-    url: "https://github.com/thibautsabot/streamdeck-plugin-smartthings",
+    url: `https://github.com/${githubUsername}/streamdeck-plugin-smartthings`,
     kind: "Plugin",
     blurb:
       "Control lights, scenes and devices from an Elgato Stream Deck. OAuth flow, live device state, used by people I've never met.",
@@ -194,7 +199,7 @@ export const projects: Project[] = [
   },
   {
     name: "AURA",
-    url: "https://github.com/thibautsabot/android-unified-reverse-analyzer",
+    url: `https://github.com/${githubUsername}/android-unified-reverse-analyzer`,
     kind: "Reverse engineering",
     blurb:
       "Explore and inspect Unity IL2CPP Android apps while they run, by injecting Frida and walking the managed runtime.",
@@ -202,7 +207,7 @@ export const projects: Project[] = [
   },
   {
     name: "Unlocker for Google Maps",
-    url: "https://github.com/thibautsabot/google-maps-unlocker-extension",
+    url: `https://github.com/${githubUsername}/google-maps-unlocker-extension`,
     kind: "Extension",
     blurb:
       'Knocks down the "sign in to see more" wall on Google Maps: full opening hours, and review search and sorting. For Chrome and Firefox.',
@@ -213,7 +218,7 @@ export const projects: Project[] = [
   },
   {
     name: "Bypassing a license check",
-    url: "https://github.com/thibautsabot/bypass-license-verification",
+    url: `https://github.com/${githubUsername}/bypass-license-verification`,
     kind: "Write-up",
     blurb: "How I found and patched the license verification of an After Effects plugin, step by step.",
     stack: ["Reverse engineering"],

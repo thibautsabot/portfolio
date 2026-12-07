@@ -39,33 +39,35 @@ const MAX_MELODY_NOTE_DURATION_IN_SECONDS = 0.9;
 type MelodyNote = { midiNumber: number; beats: number };
 
 /** Ode to Joy (Beethoven, public domain). */
+const ODE_TO_JOY: [midiNumber: number, beats: number][] = [
+  [64, 1],
+  [64, 1],
+  [65, 1],
+  [67, 1],
+  [67, 1],
+  [65, 1],
+  [64, 1],
+  [62, 1],
+  [60, 1],
+  [60, 1],
+  [62, 1],
+  [64, 1],
+  [64, 1.5],
+  [62, 0.5],
+  [62, 2],
+  [60, 1],
+  [60, 1],
+  [62, 1],
+  [64, 1],
+  [64, 1.5],
+  [62, 0.5],
+  [62, 2],
+];
+
 const MELODY = {
   title: "Ode to Joy",
   secondsPerBeat: 0.3,
-  notes: [
-    [64, 1],
-    [64, 1],
-    [65, 1],
-    [67, 1],
-    [67, 1],
-    [65, 1],
-    [64, 1],
-    [62, 1],
-    [60, 1],
-    [60, 1],
-    [62, 1],
-    [64, 1],
-    [64, 1.5],
-    [62, 0.5],
-    [62, 2],
-    [60, 1],
-    [60, 1],
-    [62, 1],
-    [64, 1],
-    [64, 1.5],
-    [62, 0.5],
-    [62, 2],
-  ].map(([midiNumber, beats]): MelodyNote => ({ midiNumber, beats })),
+  notes: ODE_TO_JOY.map(([midiNumber, beats]): MelodyNote => ({ midiNumber, beats })),
 };
 
 const frequencyOf = (midiNumber: number) => 440 * 2 ** ((midiNumber - 69) / 12); // A4 (midi 69) is 440 Hz

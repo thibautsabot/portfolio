@@ -13,13 +13,14 @@ export default function Hero() {
           </p>
           <div className="name-row">
             <h1 className="name">
-              <span>Thibaut</span>
-              <span>Sabot</span>
+              {profile.name.split(" ").map((part) => (
+                <span key={part}>{part}</span>
+              ))}
             </h1>
             <div className="face">
               <Image
                 src="/portrait.jpg"
-                alt="Portrait of Thibaut Sabot"
+                alt={`Portrait of ${profile.name}`}
                 width={320}
                 height={320}
                 sizes="180px"

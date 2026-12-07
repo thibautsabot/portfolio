@@ -101,12 +101,12 @@ export default function Console() {
       Home: 0,
       End: lastIndex,
     }[event.key];
-    if (targetIndex === undefined) return;
+    const targetTab = targetIndex === undefined ? undefined : CONSOLE_TABS[targetIndex];
+    if (!targetTab) return;
 
     event.preventDefault();
-    const targetTabId = CONSOLE_TABS[targetIndex].id;
-    setSelectedTabId(targetTabId);
-    tabButtons.current[targetTabId]?.focus();
+    setSelectedTabId(targetTab.id);
+    tabButtons.current[targetTab.id]?.focus();
   };
 
   return (

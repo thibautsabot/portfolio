@@ -42,11 +42,10 @@ const pluralize = (count: number, word: string) => `${count} ${word}${count === 
 
 /** A fresh lock: random heights, random binding order, tension already on. */
 export function createLock(random = Math.random): LockState {
-  const bindingOrder = Array.from({ length: PIN_COUNT }, (_, pinIndex) => pinIndex);
-  for (let position = bindingOrder.length - 1; position > 0; position--) {
-    const swapWith = Math.floor(random() * (position + 1));
-    [bindingOrder[position], bindingOrder[swapWith]] = [bindingOrder[swapWith], bindingOrder[position]];
-  }
+  // Shuffled by sorting the pins on a random key.
+  const bindingOrder = Array.from({ length: PIN_COUNT }, (_, pinIndex) => ({ pinIndex, key: random() }))
+    .sort((a, b) => a.key - b.key)
+    .map(({ pinIndex }) => pinIndex);
   return {
     liftNeededToSet: Array.from(
       { length: PIN_COUNT },
@@ -71,10 +70,13 @@ export const getBindingPin = (lock: LockState) =>
 
 /** Pushes a pin up (or down, with a negative amount). The binding pin follows only part of the push: that is what makes it feel stiff. */
 export function liftPin(lock: LockState, pinIndex: number, amount: number, now: number): LockState {
+  const currentLift = lock.liftByPin[pinIndex];
+  const liftNeeded = lock.liftNeededToSet[pinIndex];
+  if (currentLift === undefined || liftNeeded === undefined) return lock; // not a pin of this lock
   if (lock.isOpen || lock.isPinSet[pinIndex] || lock.oversetPin === pinIndex) return lock;
 
   const isBinding = getBindingPin(lock) === pinIndex;
-  const lift = clamp(lock.liftByPin[pinIndex] + amount * (isBinding ? BINDING_PIN_STIFFNESS : 1), 0, MAX_LIFT);
+  const lift = clamp(currentLift + amount * (isBinding ? BINDING_PIN_STIFFNESS : 1), 0, MAX_LIFT);
   const afterPush: LockState = {
     ...lock,
     firstMoveAt: lock.firstMoveAt ?? now,
@@ -82,7 +84,6 @@ export function liftPin(lock: LockState, pinIndex: number, amount: number, now: 
   };
   if (!isBinding) return afterPush;
 
-  const liftNeeded = lock.liftNeededToSet[pinIndex];
   const pinNumber = pinNumberOf(pinIndex);
 
   if (Math.abs(lift - liftNeeded) <= SET_TOLERANCE) {

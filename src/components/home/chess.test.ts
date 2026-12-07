@@ -22,7 +22,7 @@ test("the tempting moves are wrong and leave the board as it was", () => {
   for (const [from, to] of [
     ["d5", "d8"], // Qxd8 only trades queens after Rxd8
     ["g5", "f7"], // Nf7+ straight away is met by Rxf7
-  ]) {
+  ] as const) {
     const { outcome, position } = applyMove(STARTING_POSITION, 1, from, to);
     assert.equal(outcome, "wrong", `${from}-${to}`);
     assert.equal(position, STARTING_POSITION);

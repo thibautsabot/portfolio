@@ -5,6 +5,13 @@ import { PIN_COUNT, createLock, getBindingPin, liftPin, releasePin, toggleTensio
 // The same lock every time: Math.random is replaced by a constant.
 const newLock = () => createLock(() => 0.5);
 
+/** The pin that binds in this place (0 is the first). */
+function nthToBind(lock: LockState, place: number) {
+  const pin = lock.bindingOrder[place];
+  assert.ok(pin !== undefined, `no pin binds in place ${place}`);
+  return pin;
+}
+
 /** Small pushes until the pin sets, the way a careful picker would. */
 function raiseUntilSet(lock: LockState, pin: number, now = 0) {
   let state = lock;
@@ -34,27 +41,27 @@ describe("a new lock", () => {
     assert.equal(lock.isTensionApplied, true);
     assert.equal(lock.isOpen, false);
     assert.deepEqual(lock.isPinSet, Array(PIN_COUNT).fill(false));
-    assert.equal(getBindingPin(lock), lock.bindingOrder[0]);
+    assert.equal(getBindingPin(lock), nthToBind(lock, 0));
   });
 });
 
 describe("lifting pins", () => {
   test("a pin that is not binding follows the push and never sets", () => {
-    const freePin = newLock().bindingOrder[1];
+    const freePin = nthToBind(newLock(), 1);
     const lock = liftPin(newLock(), freePin, 10, 0);
     assert.equal(lock.liftByPin[freePin], 10);
     assert.equal(lock.isPinSet[freePin], false);
   });
 
   test("the binding pin follows only part of the push", () => {
-    const bindingPin = newLock().bindingOrder[0];
+    const bindingPin = nthToBind(newLock(), 0);
     const lift = liftPin(newLock(), bindingPin, 10, 0).liftByPin[bindingPin];
-    assert.ok(lift > 0 && lift < 10, `lift ${lift}`);
+    assert.ok(lift !== undefined && lift > 0 && lift < 10, `lift ${lift}`);
   });
 
   test("the binding pin sets at the shear line, and the next pin binds", () => {
     const lock = newLock();
-    const [first, second] = lock.bindingOrder;
+    const [first, second] = [nthToBind(lock, 0), nthToBind(lock, 1)];
     const afterSet = raiseUntilSet(lock, first);
     assert.equal(afterSet.isPinSet[first], true);
     assert.equal(afterSet.liftByPin[first], lock.liftNeededToSet[first]);
@@ -64,7 +71,7 @@ describe("lifting pins", () => {
 
   test("letting go drops a free pin but not a set one", () => {
     const lock = newLock();
-    const [first, second] = lock.bindingOrder;
+    const [first, second] = [nthToBind(lock, 0), nthToBind(lock, 1)];
     const afterSet = liftPin(raiseUntilSet(lock, first), second, 5, 0);
     const afterRelease = releasePin(releasePin(afterSet, first), second);
     assert.equal(afterRelease.isPinSet[first], true);
@@ -72,7 +79,7 @@ describe("lifting pins", () => {
   });
 
   test("pushing the binding pin too far oversets it, and it stays stuck", () => {
-    const pin = newLock().bindingOrder[0];
+    const pin = nthToBind(newLock(), 0);
     const overset = liftPin(newLock(), pin, 100, 0);
     assert.equal(overset.oversetPin, pin);
     assert.equal(overset.oversetCount, 1);
@@ -85,7 +92,7 @@ describe("lifting pins", () => {
 describe("tension", () => {
   test("releasing it drops every pin and clears an overset", () => {
     const lock = newLock();
-    const [first, second] = lock.bindingOrder;
+    const [first, second] = [nthToBind(lock, 0), nthToBind(lock, 1)];
     const withProgress = liftPin(raiseUntilSet(lock, first), second, 100, 0);
     const released = toggleTension(withProgress);
     assert.equal(released.isTensionApplied, false);
@@ -101,7 +108,7 @@ describe("tension", () => {
 
   test("without it nothing binds, so every pin moves freely", () => {
     const loose = toggleTension(newLock());
-    const pin = loose.bindingOrder[0];
+    const pin = nthToBind(loose, 0);
     assert.equal(getBindingPin(loose), undefined);
     assert.equal(liftPin(loose, pin, 10, 0).liftByPin[pin], 10);
   });
@@ -110,7 +117,7 @@ describe("tension", () => {
 describe("picking the lock", () => {
   test("setting every pin in binding order opens it and reports the time", () => {
     const lock = newLock();
-    let state = raiseUntilSet(lock, lock.bindingOrder[0], 0);
+    let state = raiseUntilSet(lock, nthToBind(lock, 0), 0);
     for (const pin of lock.bindingOrder.slice(1)) state = raiseUntilSet(state, pin, 5000);
     assert.equal(state.isOpen, true);
     assert.equal(state.message, "Open! Picked in 5 s. The plug turns.");
@@ -118,7 +125,7 @@ describe("picking the lock", () => {
 
   test("mentions the oversets it took", () => {
     const lock = newLock();
-    let state = toggleTension(toggleTension(liftPin(lock, lock.bindingOrder[0], 100, 0)));
+    let state = toggleTension(toggleTension(liftPin(lock, nthToBind(lock, 0), 100, 0)));
     for (const pin of lock.bindingOrder) state = raiseUntilSet(state, pin, 0);
     assert.match(state.message, /, with 1 overset\./);
   });
