@@ -18,9 +18,7 @@ export default function Blog() {
       </Link>
       <header>
         <h1>Writing</h1>
-        <p className="post-meta">
-          Articles on Next.js, web performance and large frontend migrations.
-        </p>
+        <p className="post-meta">Articles on Next.js, web performance and large frontend migrations.</p>
       </header>
       <PostList posts={getPosts()} />
     </main>

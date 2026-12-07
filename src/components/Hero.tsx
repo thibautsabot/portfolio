@@ -17,7 +17,14 @@ export default function Hero() {
               <span>Sabot</span>
             </h1>
             <div className="face">
-              <Image src="/portrait.jpg" alt="Portrait of Thibaut Sabot" width={320} height={320} sizes="180px" priority />
+              <Image
+                src="/portrait.jpg"
+                alt="Portrait of Thibaut Sabot"
+                width={320}
+                height={320}
+                sizes="180px"
+                priority
+              />
             </div>
           </div>
           <div className="pitch">

@@ -6,20 +6,86 @@ import { vars } from "@/lib/css";
 
 type RequestType = "document" | "font" | "script" | "fetch" | "style" | "wasm" | "image";
 
-type NetworkRequest = { fileName: string; type: RequestType; startInMs: number; durationInMs: number; description: string };
+type NetworkRequest = {
+  fileName: string;
+  type: RequestType;
+  startInMs: number;
+  durationInMs: number;
+  description: string;
+};
 
 const REQUESTS: NetworkRequest[] = [
-  { fileName: "thibaut.html", type: "document", startInMs: 0, durationInMs: 110, description: "Building for the web since 2013, after an Epitech master's." },
-  { fileName: "fr-en.woff2", type: "font", startInMs: 120, durationInMs: 190, description: "French (native) and English (full professional, TOEFL certified)." },
-  { fileName: "react.js", type: "script", startInMs: 130, durationInMs: 300, description: "React in TypeScript every day, with a focus on performance. Node.js and React Native before that." },
-  { fileName: "leboncoin.chunk.js", type: "script", startInMs: 220, durationInMs: 380, description: "From frontend developer to leading a web division of 60+ developers, for 30M monthly visitors." },
-  { fileName: `${profile.current.company.toLowerCase()}.chunk.js`, type: "script", startInMs: 300, durationInMs: 300, description: `${profile.role} at ${profile.current.company}, on credit and banking products.` },
-  { fileName: "next.js.patch", type: "fetch", startInMs: 420, durationInMs: 320, description: `${nextjsMergedPullRequests} pull requests merged into Next.js, mostly ESLint rules.` },
-  { fileName: "perf-budget.css", type: "style", startInMs: 500, durationInMs: 140, description: "Performance and bundle budgets checked in CI on every pull request." },
-  { fileName: "frida-agent.wasm", type: "wasm", startInMs: 560, durationInMs: 520, description: "Side quest: inspecting Unity games at runtime with Frida." },
-  { fileName: "streamdeck.plugin", type: "fetch", startInMs: 700, durationInMs: 260, description: "A Stream Deck plugin that runs my smart home, used by others too." },
+  {
+    fileName: "thibaut.html",
+    type: "document",
+    startInMs: 0,
+    durationInMs: 110,
+    description: "Building for the web since 2013, after an Epitech master's.",
+  },
+  {
+    fileName: "fr-en.woff2",
+    type: "font",
+    startInMs: 120,
+    durationInMs: 190,
+    description: "French (native) and English (full professional, TOEFL certified).",
+  },
+  {
+    fileName: "react.js",
+    type: "script",
+    startInMs: 130,
+    durationInMs: 300,
+    description: "React in TypeScript every day, with a focus on performance. Node.js and React Native before that.",
+  },
+  {
+    fileName: "leboncoin.chunk.js",
+    type: "script",
+    startInMs: 220,
+    durationInMs: 380,
+    description: "From frontend developer to leading a web division of 60+ developers, for 30M monthly visitors.",
+  },
+  {
+    fileName: `${profile.current.company.toLowerCase()}.chunk.js`,
+    type: "script",
+    startInMs: 300,
+    durationInMs: 300,
+    description: `${profile.role} at ${profile.current.company}, on credit and banking products.`,
+  },
+  {
+    fileName: "next.js.patch",
+    type: "fetch",
+    startInMs: 420,
+    durationInMs: 320,
+    description: `${nextjsMergedPullRequests} pull requests merged into Next.js, mostly ESLint rules.`,
+  },
+  {
+    fileName: "perf-budget.css",
+    type: "style",
+    startInMs: 500,
+    durationInMs: 140,
+    description: "Performance and bundle budgets checked in CI on every pull request.",
+  },
+  {
+    fileName: "frida-agent.wasm",
+    type: "wasm",
+    startInMs: 560,
+    durationInMs: 520,
+    description: "Side quest: inspecting Unity games at runtime with Frida.",
+  },
+  {
+    fileName: "streamdeck.plugin",
+    type: "fetch",
+    startInMs: 700,
+    durationInMs: 260,
+    description: "A Stream Deck plugin that runs my smart home, used by others too.",
+  },
   { fileName: "portrait.jpg", type: "image", startInMs: 760, durationInMs: 560, description: "Hi, that's me." },
-  { fileName: "ai-assistants.json", type: "fetch", startInMs: 900, durationInMs: 400, description: "Claude, OpenAI and other AI assistants in my daily workflow: pairing, reviews and quick prototypes." },
+  {
+    fileName: "ai-assistants.json",
+    type: "fetch",
+    startInMs: 900,
+    durationInMs: 400,
+    description: "Claude, OpenAI and other AI assistants in my daily workflow: pairing, reviews and quick prototypes.",
+  },
 ];
 
 // Milestones and the length of the trace, in ms.
@@ -105,19 +171,34 @@ export default function NetworkPanel() {
   }, [playTrace]);
 
   return (
-    <div className="devtools" ref={panelRef} role="group" aria-label="Page load trace" style={vars({ "--scale": RULER_LENGTH_IN_MS })}>
+    <div
+      className="devtools"
+      ref={panelRef}
+      role="group"
+      aria-label="Page load trace"
+      style={vars({ "--scale": RULER_LENGTH_IN_MS })}
+    >
       <div className="dt-toolbar">
         <span className="dt-rec" aria-hidden="true" />
         <span className="dt-title">Network</span>
         <button type="button" className="dt-reload" onClick={playTrace}>
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
           Reload
         </button>
         <span className="dt-stat">
-          <span className="dt-req" ref={requestCountRef}>{REQUESTS.length} requests</span> <span className="dt-sep" />{" "}
-          <span ref={elapsedTimeRef}>{TRACE_END_IN_MS} ms</span>
+          <span className="dt-req" ref={requestCountRef}>
+            {REQUESTS.length} requests
+          </span>{" "}
+          <span className="dt-sep" /> <span ref={elapsedTimeRef}>{TRACE_END_IN_MS} ms</span>
         </span>
       </div>
 
@@ -126,7 +207,9 @@ export default function NetworkPanel() {
           <span className="dt-col-name">Name</span>
           <span className="dt-ruler" aria-hidden="true">
             {RULER_TICKS_IN_MS.map((tickInMs) => (
-              <span key={tickInMs} style={vars({ "--tick": tickInMs })}>{tickInMs} ms</span>
+              <span key={tickInMs} style={vars({ "--tick": tickInMs })}>
+                {tickInMs} ms
+              </span>
             ))}
           </span>
         </div>
@@ -176,9 +259,15 @@ export default function NetworkPanel() {
         )}
 
         <div className="dt-markers" aria-hidden="true">
-          <span className="dt-marker m-fcp" style={timing(FIRST_CONTENTFUL_PAINT_IN_MS)}><b>FCP</b></span>
-          <span className="dt-marker m-lcp" style={timing(LARGEST_CONTENTFUL_PAINT_IN_MS)}><b>LCP</b></span>
-          <span className="dt-marker m-load" style={timing(LOAD_IN_MS)}><b>Load</b></span>
+          <span className="dt-marker m-fcp" style={timing(FIRST_CONTENTFUL_PAINT_IN_MS)}>
+            <b>FCP</b>
+          </span>
+          <span className="dt-marker m-lcp" style={timing(LARGEST_CONTENTFUL_PAINT_IN_MS)}>
+            <b>LCP</b>
+          </span>
+          <span className="dt-marker m-load" style={timing(LOAD_IN_MS)}>
+            <b>Load</b>
+          </span>
         </div>
       </div>
     </div>

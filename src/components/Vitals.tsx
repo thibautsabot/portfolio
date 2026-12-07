@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 
 type LayoutShiftEntry = PerformanceEntry & { value: number; hadRecentInput: boolean };
-const isLayoutShift = (entry: PerformanceEntry): entry is LayoutShiftEntry => "value" in entry && "hadRecentInput" in entry;
+const isLayoutShift = (entry: PerformanceEntry): entry is LayoutShiftEntry =>
+  "value" in entry && "hadRecentInput" in entry;
 
 type WebVitals = {
   timeToFirstByte?: number;
@@ -42,18 +43,22 @@ export default function Vitals() {
     };
 
     observe("navigation", (entries) => {
-      const navigation = entries.find((entry): entry is PerformanceNavigationTiming => entry instanceof PerformanceNavigationTiming);
+      const navigation = entries.find(
+        (entry): entry is PerformanceNavigationTiming => entry instanceof PerformanceNavigationTiming,
+      );
       if (navigation) setVitals((previous) => ({ ...previous, timeToFirstByte: navigation.responseStart }));
     });
 
     observe("paint", (entries) => {
       const firstContentfulPaint = entries.find((entry) => entry.name === "first-contentful-paint");
-      if (firstContentfulPaint) setVitals((previous) => ({ ...previous, firstContentfulPaint: firstContentfulPaint.startTime }));
+      if (firstContentfulPaint)
+        setVitals((previous) => ({ ...previous, firstContentfulPaint: firstContentfulPaint.startTime }));
     });
 
     observe("largest-contentful-paint", (entries) => {
       const latestCandidate = entries[entries.length - 1];
-      if (latestCandidate) setVitals((previous) => ({ ...previous, largestContentfulPaint: latestCandidate.startTime }));
+      if (latestCandidate)
+        setVitals((previous) => ({ ...previous, largestContentfulPaint: latestCandidate.startTime }));
     });
 
     let cumulativeLayoutShift = 0;
@@ -69,9 +74,24 @@ export default function Vitals() {
   }, []);
 
   const metrics = [
-    { label: "TTFB", value: vitals.timeToFirstByte, format: formatDuration, rating: rate(vitals.timeToFirstByte, 800, 1800) },
-    { label: "FCP", value: vitals.firstContentfulPaint, format: formatDuration, rating: rate(vitals.firstContentfulPaint, 1800, 3000) },
-    { label: "LCP", value: vitals.largestContentfulPaint, format: formatDuration, rating: rate(vitals.largestContentfulPaint, 2500, 4000) },
+    {
+      label: "TTFB",
+      value: vitals.timeToFirstByte,
+      format: formatDuration,
+      rating: rate(vitals.timeToFirstByte, 800, 1800),
+    },
+    {
+      label: "FCP",
+      value: vitals.firstContentfulPaint,
+      format: formatDuration,
+      rating: rate(vitals.firstContentfulPaint, 1800, 3000),
+    },
+    {
+      label: "LCP",
+      value: vitals.largestContentfulPaint,
+      format: formatDuration,
+      rating: rate(vitals.largestContentfulPaint, 2500, 4000),
+    },
     {
       label: "CLS",
       value: vitals.cumulativeLayoutShift,

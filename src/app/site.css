@@ -70,8 +70,14 @@
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: var(--space-4);
 }
-.lane-0 { --c: var(--lane-0); --lane: 0; }
-.lane-1 { --c: var(--lane-1); --lane: 1; }
+.lane-0 {
+  --c: var(--lane-0);
+  --lane: 0;
+}
+.lane-1 {
+  --c: var(--lane-1);
+  --lane: 1;
+}
 
 /* The rail's lines and dots are placed from the geometry the component hands over on .wk-log: --lane-w (one
    lane), --dot-y (where the dot sits), --curve (the height of the fork and merge curves) and --rail-pad. */
@@ -91,11 +97,26 @@
   background: var(--c);
   transform-origin: top;
 }
-.edge-full { top: 0; bottom: 0; }
-.edge-from-dot { top: var(--dot-y); bottom: 0; }
-.edge-to-dot { top: 0; height: var(--dot-y); }
-.edge-merge-in { top: calc(var(--dot-y) + var(--curve)); bottom: 0; }
-.edge-fork { top: 0; height: calc(var(--dot-y) - var(--curve)); }
+.edge-full {
+  top: 0;
+  bottom: 0;
+}
+.edge-from-dot {
+  top: var(--dot-y);
+  bottom: 0;
+}
+.edge-to-dot {
+  top: 0;
+  height: var(--dot-y);
+}
+.edge-merge-in {
+  top: calc(var(--dot-y) + var(--curve));
+  bottom: 0;
+}
+.edge-fork {
+  top: 0;
+  height: calc(var(--dot-y) - var(--curve));
+}
 .wk-curve {
   position: absolute;
   left: 0;
@@ -125,7 +146,9 @@
 }
 .wk-dot.head {
   --size: var(--size-dot-xl);
-  box-shadow: 0 0 0 var(--bar) var(--surface), 0 0 0 calc(var(--bar) + var(--stroke)) var(--c);
+  box-shadow:
+    0 0 0 var(--bar) var(--surface),
+    0 0 0 calc(var(--bar) + var(--stroke)) var(--c);
 }
 
 .wk-main {
@@ -264,10 +287,14 @@
 /* The graph draws itself as it scrolls into view. Scroll-driven, so it needs no JavaScript; browsers without
    support (and reduced motion) simply show the finished graph. */
 @keyframes draw {
-  from { transform: scaleY(0); }
+  from {
+    transform: scaleY(0);
+  }
 }
 @keyframes appear {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -325,8 +352,12 @@
   grid-template-columns: repeat(var(--cols), 2ch);
   column-gap: 0.6ch;
 }
-.cols-16 { --cols: 16; }
-.cols-8 { --cols: 8; }
+.cols-16 {
+  --cols: 16;
+}
+.cols-8 {
+  --cols: 8;
+}
 
 /* Bytes: faint until parsed, then tinted by their project. */
 .px-dump span[class] {
@@ -665,11 +696,25 @@ ul.facts {
   font: var(--weight-bold) var(--text-xs)/var(--leading-code) var(--font-mono);
   text-align: center;
 }
-.lv-info::before { content: "i"; color: var(--k-document); }
-.lv-warn { background: color-mix(in srgb, var(--k-script) var(--tint-2), transparent); }
-.lv-warn::before { content: "!"; color: var(--k-script); }
-.lv-error { background: color-mix(in srgb, var(--m-lcp) var(--tint-1), transparent); color: color-mix(in srgb, var(--m-lcp) var(--text-of), var(--ink)); }
-.lv-error::before { content: "×"; color: var(--m-lcp); }
+.lv-info::before {
+  content: "i";
+  color: var(--k-document);
+}
+.lv-warn {
+  background: color-mix(in srgb, var(--k-script) var(--tint-2), transparent);
+}
+.lv-warn::before {
+  content: "!";
+  color: var(--k-script);
+}
+.lv-error {
+  background: color-mix(in srgb, var(--m-lcp) var(--tint-1), transparent);
+  color: color-mix(in srgb, var(--m-lcp) var(--text-of), var(--ink));
+}
+.lv-error::before {
+  content: "×";
+  color: var(--m-lcp);
+}
 .c-cmd {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
@@ -841,7 +886,10 @@ ul.facts {
   background: var(--surface-2);
   color: var(--faint);
   cursor: pointer;
-  transition: background var(--duration-slow), color var(--duration-slow), box-shadow var(--duration-slow);
+  transition:
+    background var(--duration-slow),
+    color var(--duration-slow),
+    box-shadow var(--duration-slow);
 }
 .bulb svg {
   fill: none;

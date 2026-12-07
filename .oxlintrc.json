@@ -1,12 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "react",
-    "jsx-a11y",
-    "nextjs",
-    "oxc"
-  ],
+  "plugins": ["typescript", "react", "jsx-a11y", "nextjs", "oxc"],
   "categories": {
     "correctness": "error",
     "suspicious": "warn"
@@ -19,30 +13,20 @@
     "jsx-a11y/no-noninteractive-element-to-interactive-role": [
       "error",
       {
-        "ul": [
-          "listbox"
-        ],
-        "li": [
-          "option"
-        ]
+        "ul": ["listbox"],
+        "li": ["option"]
       }
     ]
   },
   "overrides": [
     {
-      "files": [
-        "src/components/home/ProjectsHex.tsx"
-      ],
+      "files": ["src/components/home/ProjectsHex.tsx"],
       "rules": {
         "jsx-a11y/no-noninteractive-element-interactions": "off"
       }
     }
   ],
-  "ignorePatterns": [
-    ".next",
-    "node_modules",
-    "next-env.d.ts"
-  ],
+  "ignorePatterns": [".next", "node_modules", "next-env.d.ts"],
   "options": {
     "typeAware": true
   }

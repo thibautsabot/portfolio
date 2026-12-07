@@ -13,7 +13,8 @@ function readPost(slug: string): { meta: PostMeta; content: string } {
   const wordCount = content.split(/\s+/).length;
   const minutes = Math.max(1, Math.round(wordCount / READING_SPEED_IN_WORDS_PER_MINUTE));
   // YAML turns an unquoted date into a Date object: keep the plain "2024-03-31" form.
-  const date = frontmatter.date instanceof Date ? frontmatter.date.toISOString().slice(0, 10) : String(frontmatter.date);
+  const date =
+    frontmatter.date instanceof Date ? frontmatter.date.toISOString().slice(0, 10) : String(frontmatter.date);
 
   return { meta: { slug, title: frontmatter.title, description: frontmatter.description, date, minutes }, content };
 }

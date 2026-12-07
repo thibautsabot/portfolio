@@ -29,7 +29,8 @@ export default async function Home() {
       if (addonStats) addonStatsByProject[project.name] = addonStats;
 
       // Only the projects with a fallback count show stars. If GitHub cannot be reached, that count is shown.
-      if (project.stars !== undefined) starCountByProject[project.name] = (await getGithubStarCount(project.url)) ?? project.stars;
+      if (project.stars !== undefined)
+        starCountByProject[project.name] = (await getGithubStarCount(project.url)) ?? project.stars;
     }),
   );
   return (

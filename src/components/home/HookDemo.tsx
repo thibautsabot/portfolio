@@ -14,15 +14,15 @@ const DAMAGE_PER_HIT = 25;
 const LOG_LENGTH = 4;
 
 const AGENT_SOURCE_LINES = [
-  'Il2Cpp.perform(() => {',
-  '  const Player = Il2Cpp.domain',
+  "Il2Cpp.perform(() => {",
+  "  const Player = Il2Cpp.domain",
   '    .assembly("Assembly-CSharp").image.class("Player");',
   '  const hit = Player.method("TakeDamage");',
-  '',
-  '  hit.implementation = function () {',
-  '    return hit.invoke(0); // damage becomes 0',
-  '  };',
-  '});',
+  "",
+  "  hit.implementation = function () {",
+  "    return hit.invoke(0); // damage becomes 0",
+  "  };",
+  "});",
 ];
 
 type LogEntry = { id: number; text: string; wasHooked: boolean };
@@ -34,7 +34,9 @@ export function HookDemo() {
 
   /** Newest first, and only the latest few. */
   const addLogEntry = (text: string, wasHooked: boolean) =>
-    setLogEntries((previous) => [{ id: (previous[0]?.id ?? 0) + 1, text, wasHooked }, ...previous].slice(0, LOG_LENGTH));
+    setLogEntries((previous) =>
+      [{ id: (previous[0]?.id ?? 0) + 1, text, wasHooked }, ...previous].slice(0, LOG_LENGTH),
+    );
 
   const takeHit = () => {
     if (isHookAttached) {
@@ -67,7 +69,12 @@ export function HookDemo() {
             <button type="button" className={styles.button} onClick={takeHit} disabled={health === 0}>
               Take a hit (−{DAMAGE_PER_HIT})
             </button>
-            <button type="button" className={styles.button} onClick={restartGame} disabled={health === MAX_HEALTH && logEntries.length === 0}>
+            <button
+              type="button"
+              className={styles.button}
+              onClick={restartGame}
+              disabled={health === MAX_HEALTH && logEntries.length === 0}
+            >
               Restart
             </button>
           </div>
@@ -79,7 +86,12 @@ export function HookDemo() {
             <code>{AGENT_SOURCE_LINES.join("\n")}</code>
           </pre>
           <div className={styles.row}>
-            <button type="button" className={styles.button} aria-pressed={isHookAttached} onClick={() => setIsHookAttached(!isHookAttached)}>
+            <button
+              type="button"
+              className={styles.button}
+              aria-pressed={isHookAttached}
+              onClick={() => setIsHookAttached(!isHookAttached)}
+            >
               {isHookAttached ? "Detach the hook" : "Attach the hook"}
             </button>
           </div>
@@ -87,7 +99,9 @@ export function HookDemo() {
       </div>
 
       <ul className={styles.log} aria-live="polite" aria-label="Game log">
-        {logEntries.length === 0 && <li className={styles.empty}>Take a hit, then attach the hook and take it again.</li>}
+        {logEntries.length === 0 && (
+          <li className={styles.empty}>Take a hit, then attach the hook and take it again.</li>
+        )}
         {logEntries.map((entry) => (
           <li key={entry.id} className={entry.wasHooked ? styles.hooked : undefined}>
             {entry.text}

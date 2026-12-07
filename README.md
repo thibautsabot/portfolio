@@ -16,13 +16,20 @@ Share images are generated (`opengraph-image.tsx`, one for the site and one per 
 
 Theme: follows the system, with a toggle (`ThemeToggle.tsx`) that saves the choice. There is also a print stylesheet at the end of `globals.css`.
 
+Every colour, space, size and duration is a token in `src/app/tokens.css`. The few colours needed outside CSS (the theme-color meta tag and the share images) are repeated in `src/lib/theme.ts`.
+
+Needs Node 24 (`.nvmrc`).
+
 ```sh
 npm install
 npm run dev
+npm run build
 npm run lint
 npm run typecheck
+npm run format
 ```
 
-Linting is [oxlint](https://oxc.rs). 
-Type errors are `tsc`'s job (TypeScript 7). 
-GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck and build on every push and pull request.
+- Linting: [oxlint](https://oxc.rs) (`.oxlintrc.json`).
+- Formatting: [oxfmt](https://oxc.rs/docs/guide/usage/formatter), 120 columns (`.oxfmtrc.json`). The version is pinned, because a new release can change the output.
+- Types: `tsc` (TypeScript 7).
+- CI: GitHub Actions (`.github/workflows/ci.yml`) runs the format check, lint, typecheck and build on every push and pull request.

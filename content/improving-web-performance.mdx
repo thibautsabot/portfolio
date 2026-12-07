@@ -4,7 +4,6 @@ description: How leboncoin keeps a large Next.js app fast with budgets, Lighthou
 date: 2021-10-28
 ---
 
-
 It’s no secret that Web performance plays an important role in a website’s success.
 
 You probably heard about the stories of Walmart that increased their conversion rate by 2% for every less second their page would take to load.
@@ -17,12 +16,7 @@ While we found a clear correlation between page performances and revenues over t
 
 According to [httparchive.org](https://httparchive.org/reports/page-weigh), in only 5 years, the average page weight grew by ~50% (almost 60% on mobile). I’m not even talking about the astonishing 350% increase in 10 years!
 
-<Image
-  alt="Page weight evolution over time"
-  src="/blog/weight_evolution.png"
-  width="700"
-  height="378"
-/>
+<Image alt="Page weight evolution over time" src="/blog/weight_evolution.png" width="700" height="378" />
 
 One could argue that the average user network bandwidth and processing power also increased significantly during the last decade but I don’t think it’s fair to say that they both improved by that much.
 
@@ -57,23 +51,13 @@ It is a great start to measure performances.
 
 To give you a better idea, at leboncoin we are closely monitoring : the [FCP](https://web.dev/first-contentful-paint/), [LCP](https://web.dev/lcp/), [Speed Index](https://web.dev/speed-index/), [TBT](https://web.dev/tbt/), [TTI](https://web.dev/interactive/), [TTFB](https://web.dev/time-to-first-byte/), [CLS](https://web.dev/cls/), JS bundle size, size of our images, global css weight, number of third party scripts, [DOM](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Introduction) size, etc…
 
-<Image
-  alt="Bundle size evolution over time"
-  src="/blog/bundle_size.png"
-  width="700"
-  height="208"
-/>
+<Image alt="Bundle size evolution over time" src="/blog/bundle_size.png" width="700" height="208" />
 
 Example of the bundle size evolution over time
 
 It is up to us to monitor these metrics (using the [performance API](https://developer.mozilla.org/en-US/docs/Web/API/Performance), [Lighthouse](https://developers.google.com/web/tools/lighthouse), or [NextJS Vitals](https://nextjs.org/docs/advanced-features/measuring-performance)), but Google also provides the Chrome UX Report ([CrUX](https://developers.google.com/web/tools/chrome-user-experience-report/)). The CrUX is powered by **real** Chrome user measurements across the public web.
 
-<Image
-  alt="Largest Contentful Paint"
-  src="/blog/lcp.png"
-  width="700"
-  height="428"
-/>
+<Image alt="Largest Contentful Paint" src="/blog/lcp.png" width="700" height="428" />
 
 LCP evolution graph thanks to CrUX
 
@@ -97,12 +81,7 @@ The first thing we did was to look at our JavaScript bundle. Since this is what 
 
 In mid-2020 parsing the bundle for the cars listing page ([https://www.leboncoin.fr/voitures/offres](https://www.leboncoin.fr/voitures/offres)) took almost 3s on a Galaxy S7 (against ~1.5s today) :
 
-<Image
-  alt="Performance profile"
-  src="/blog/perf_profile.png"
-  width="700"
-  height="140"
-/>
+<Image alt="Performance profile" src="/blog/perf_profile.png" width="700" height="140" />
 
 There are multiple ways to inspect a bundle. We used a [webpack plugin](https://github.com/webpack-contrib/webpack-bundle-analyzer) that generated an HTML version of our bundle content at build time.
 
@@ -114,12 +93,7 @@ We also had all of our icons bundled together inside our monorepo multi-packages
 
 While we have to include some libraries (such as React), it’s always a good idea to look at the ones you are using. By replacing [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken) with [jwt-decode](https://github.com/auth0/jwt-decode), [MomentJS](https://momentjs.com/) by [datefns](https://date-fns.org/) and so on… we managed to chop off some precious kilobytes.
 
-<Image
-  alt="Webpack bundle tree"
-  src="/blog/webpack_bundle.png"
-  width="700"
-  height="522"
-/>
+<Image alt="Webpack bundle tree" src="/blog/webpack_bundle.png" width="700" height="522" />
 
 Partial content of our old JS Bundle
 
@@ -137,12 +111,7 @@ We can go deeper, and make sure to only include what’s needed to render a page
 
 For example, we don’t need the “recent search” block to render the homepage. We can do a prerender of the important elements and then import the others components depending on the user.
 
-<Image
-  alt="Dynamically loaded component"
-  src="/blog/recent_search.png"
-  width="700"
-  height="443"
-/>
+<Image alt="Dynamically loaded component" src="/blog/recent_search.png" width="700" height="443" />
 
 Example of a dynamically loaded component
 
@@ -161,12 +130,7 @@ Unfortunately, you have to do it by yourself and the only solutions we found tod
 
 As seen in the [HTTP Archive](https://httparchive.org/reports/state-of-images) report, a typical mobile web page weighs over 2.6 MB, and more than two-thirds of that weight are images.
 
-<Image
-  alt="Repartition of the assets in a webpack"
-  src="/blog/assets_distribution.png"
-  width="700"
-  height="320"
-/>
+<Image alt="Repartition of the assets in a webpack" src="/blog/assets_distribution.png" width="700" height="320" />
 
 We started optimizing our assets by manually compressing images with [squoosh.app](https://squoosh.app/) or [TinyPNG](https://tinypng.com/) but quickly realized that it was impossible to enforce and that our custom assets were often not well optimized.
 
@@ -210,12 +174,7 @@ First of all, to avoid any regression, you need safeguards. Without safeguards, 
 
 The first thing we did was to display the common JS bundle size in each PR and compare it to our main branch (the one that is deployed to production).
 
-<Image
-  alt="Github comment"
-  src="/blog/pr_comment.png"
-  width="700"
-  height="256"
-/>
+<Image alt="Github comment" src="/blog/pr_comment.png" width="700" height="256" />
 
 If the difference is greater than 5%, the CI build will fail and the developers won’t be able to merge their PR.
 
@@ -225,12 +184,7 @@ When something goes wrong (a metric goes below or above a certain threshold), an
 
 On top of that, we recently started using [LighthouseCI](https://github.com/GoogleChrome/lighthouse-ci) in our workflow. Once again, we are comparing the current PR against the main branch to quickly pinpoint the differences.
 
-<Image
-  alt="Lighthouse CI example"
-  src="/blog/lhci.png"
-  width="700"
-  height="504"
-/>
+<Image alt="Lighthouse CI example" src="/blog/lhci.png" width="700" height="504" />
 
 For now, it’s only for informational purposes but we are planning to add blocking thresholds as well.
 
@@ -260,12 +214,7 @@ To give you an example of why this is important, the metric we are struggling th
 
 In comparison to our concurrents, our numbers look pretty bad :
 
-<Image
-  alt="Cumulative Layout Shift"
-  src="/blog/cls.png"
-  width="700"
-  height="471"
-/>
+<Image alt="Cumulative Layout Shift" src="/blog/cls.png" width="700" height="471" />
 
 Bad CLS score on Leboncoin homepage
 

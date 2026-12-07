@@ -25,11 +25,14 @@ export function SmartHomeLights() {
           <span className="c-cmd">&gt; lights.livingRoom.toggle()</span>
         </p>
         <p className={`c-line ${isLightOn ? "lv-info" : "lv-log"}`} aria-live="polite">
-          {isLightOn ? "Living room: on. (Not really. Mine are wired to a Stream Deck.)" : "Living room: off. Click the bulb."}
+          {isLightOn
+            ? "Living room: on. (Not really. Mine are wired to a Stream Deck.)"
+            : "Living room: off. Click the bulb."}
         </p>
         <p className="c-line lv-log">
-          My lights, scenes and devices are on <a href={getProjectUrl("Stream Deck × SmartThings")}>a Stream Deck plugin I wrote</a>.
-          Other people with the same setup use it too.
+          My lights, scenes and devices are on{" "}
+          <a href={getProjectUrl("Stream Deck × SmartThings")}>a Stream Deck plugin I wrote</a>. Other people with the
+          same setup use it too.
         </p>
       </div>
     </div>

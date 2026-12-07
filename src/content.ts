@@ -63,8 +63,17 @@ export type Achievement = { title: string; text: string; icon: string; locked?: 
 export const gameAchievements: Achievement[] = [
   { title: "The factory must grow", text: "There's always something left to optimize. — Satisfactory", icon: "⚙︎" },
   { title: "Into the unknown", text: "Discovering worlds worth getting lost in. — Horizon, Subnautica", icon: "⌖" },
-  { title: "Thinking outside the game", text: "When a game challenges the very idea of a game. — The Stanley Parable", icon: "◇" },
-  { title: "Just one more build…", text: "Character builds, progression and mastery. Waiting for the full release of Path of Exile 2.", icon: "?", locked: true },
+  {
+    title: "Thinking outside the game",
+    text: "When a game challenges the very idea of a game. — The Stanley Parable",
+    icon: "◇",
+  },
+  {
+    title: "Just one more build…",
+    text: "Character builds, progression and mastery. Waiting for the full release of Path of Exile 2.",
+    icon: "?",
+    locked: true,
+  },
 ];
 
 export type Role = {
@@ -178,7 +187,8 @@ export const projects: Project[] = [
     name: "Stream Deck × SmartThings",
     url: "https://github.com/thibautsabot/streamdeck-plugin-smartthings",
     kind: "Plugin",
-    blurb: "Control lights, scenes and devices from an Elgato Stream Deck. OAuth flow, live device state, used by people I've never met.",
+    blurb:
+      "Control lights, scenes and devices from an Elgato Stream Deck. OAuth flow, live device state, used by people I've never met.",
     stack: ["TypeScript", "Stream Deck SDK", "OAuth2"],
     stars: 66,
   },
@@ -186,17 +196,20 @@ export const projects: Project[] = [
     name: "AURA",
     url: "https://github.com/thibautsabot/android-unified-reverse-analyzer",
     kind: "Reverse engineering",
-    blurb: "Explore and inspect Unity IL2CPP Android apps while they run, by injecting Frida and walking the managed runtime.",
+    blurb:
+      "Explore and inspect Unity IL2CPP Android apps while they run, by injecting Frida and walking the managed runtime.",
     stack: ["TypeScript", "Frida", "IL2CPP"],
   },
   {
     name: "Unlocker for Google Maps",
     url: "https://github.com/thibautsabot/google-maps-unlocker-extension",
     kind: "Extension",
-    blurb: "Knocks down the \"sign in to see more\" wall on Google Maps: full opening hours, and review search and sorting. For Chrome and Firefox.",
+    blurb:
+      'Knocks down the "sign in to see more" wall on Google Maps: full opening hours, and review search and sorting. For Chrome and Firefox.',
     stack: ["JavaScript", "Browser extension"],
     firefoxAddon: "unlocker-for-google-maps",
-    chromeExtension: "https://chromewebstore.google.com/detail/unlocker-%E2%80%94-for-google-map/jekkpekmgniicmbhnpejageopllocbea",
+    chromeExtension:
+      "https://chromewebstore.google.com/detail/unlocker-%E2%80%94-for-google-map/jekkpekmgniicmbhnpejageopllocbea",
   },
   {
     name: "Bypassing a license check",

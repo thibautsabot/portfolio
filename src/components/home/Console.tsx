@@ -16,9 +16,18 @@ const importPiano = () => import("./Piano");
 
 // next/dynamic needs its options written inline, so each demo repeats them.
 const showLoadingLine = () => <p className="c-line lv-log">Loading…</p>;
-const LockPick = dynamic(() => importLockPick().then((module) => module.LockPick), { ssr: false, loading: showLoadingLine });
-const FridaHookDemo = dynamic(() => importFridaHook().then((module) => module.HookDemo), { ssr: false, loading: showLoadingLine });
-const SmartHomeLights = dynamic(() => importSmartHomeLights().then((module) => module.SmartHomeLights), { ssr: false, loading: showLoadingLine });
+const LockPick = dynamic(() => importLockPick().then((module) => module.LockPick), {
+  ssr: false,
+  loading: showLoadingLine,
+});
+const FridaHookDemo = dynamic(() => importFridaHook().then((module) => module.HookDemo), {
+  ssr: false,
+  loading: showLoadingLine,
+});
+const SmartHomeLights = dynamic(() => importSmartHomeLights().then((module) => module.SmartHomeLights), {
+  ssr: false,
+  loading: showLoadingLine,
+});
 const Piano = dynamic(() => importPiano().then((module) => module.Piano), { ssr: false, loading: showLoadingLine });
 
 const CONSOLE_TABS = [
@@ -124,7 +133,13 @@ export default function Console() {
           </button>
         ))}
       </div>
-      <div className="console-panel" id="console-panel" role="tabpanel" aria-labelledby={`console-tab-${selectedTabId}`} tabIndex={0}>
+      <div
+        className="console-panel"
+        id="console-panel"
+        role="tabpanel"
+        aria-labelledby={`console-tab-${selectedTabId}`}
+        tabIndex={0}
+      >
         {selectedTabId === "chess" && (
           <>
             <ConsoleLines lines={hobbies.chess} />

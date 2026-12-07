@@ -39,7 +39,17 @@ const mdxComponents = {
         {children}
       </a>
     ),
-  Image: ({ src, alt, width, height }: { src: string; alt: string; width: string | number; height: string | number }) => (
+  Image: ({
+    src,
+    alt,
+    width,
+    height,
+  }: {
+    src: string;
+    alt: string;
+    width: string | number;
+    height: string | number;
+  }) => (
     <Image src={src} alt={alt} width={Number(width)} height={Number(height)} sizes="(max-width: 760px) 100vw, 700px" />
   ),
 };

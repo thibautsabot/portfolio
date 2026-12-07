@@ -39,8 +39,24 @@ const commitOfJob = (job: (typeof career)[number]) => ({
 });
 
 const COMMITS: Commit[] = [
-  { id: "qonto", lane: 0, main: "fromDot", branch: "none", hash: "9f6ad3c", refs: [{ kind: "head", label: "HEAD → main" }], ...commitOfJob(qonto) },
-  { id: "lead", lane: 0, main: "full", branch: "none", hash: "c1e1853", refs: [{ kind: "tag", label: "lead" }], ...commitOfJob(leboncoinLead) },
+  {
+    id: "qonto",
+    lane: 0,
+    main: "fromDot",
+    branch: "none",
+    hash: "9f6ad3c",
+    refs: [{ kind: "head", label: "HEAD → main" }],
+    ...commitOfJob(qonto),
+  },
+  {
+    id: "lead",
+    lane: 0,
+    main: "full",
+    branch: "none",
+    hash: "c1e1853",
+    refs: [{ kind: "tag", label: "lead" }],
+    ...commitOfJob(leboncoinLead),
+  },
   { id: "dev", lane: 0, main: "full", branch: "none", hash: "fd5f8af", ...commitOfJob(leboncoinDeveloper) },
   {
     id: "epitech",
@@ -48,16 +64,45 @@ const COMMITS: Commit[] = [
     main: "full",
     branch: "mergeIn",
     hash: "c714adc",
-    refs: [{ kind: "branch", label: "epitech" }, { kind: "tag", label: "masters-degree" }],
+    refs: [
+      { kind: "branch", label: "epitech" },
+      { kind: "tag", label: "masters-degree" },
+    ],
     title: "Epitech",
     role: "Master's degree, software development",
     when: "2012 – 2017",
     summary: "Studied in parallel with my first jobs and co-founding EdenBeat, then merged it all back into main.",
   },
   { id: "matters", lane: 0, main: "full", branch: "full", hash: "5c293d4", ...commitOfJob(matters) },
-  { id: "edenbeat", lane: 0, main: "full", branch: "full", hash: "e7a99c6", ...commitOfJob(edenbeat), role: "Co-founder, developer" },
-  { id: "lyon", lane: 0, main: "full", branch: "full", hash: "8f39c93", refs: [{ kind: "tag", label: "first-job" }], ...commitOfJob(grandLyon) },
-  { id: "init", lane: 0, main: "toDot", branch: "forkFromDot", hash: "778f72d", title: "Initial commit", when: "2012", summary: "Enrolled at Epitech and branched off to study.", minor: true },
+  {
+    id: "edenbeat",
+    lane: 0,
+    main: "full",
+    branch: "full",
+    hash: "e7a99c6",
+    ...commitOfJob(edenbeat),
+    role: "Co-founder, developer",
+  },
+  {
+    id: "lyon",
+    lane: 0,
+    main: "full",
+    branch: "full",
+    hash: "8f39c93",
+    refs: [{ kind: "tag", label: "first-job" }],
+    ...commitOfJob(grandLyon),
+  },
+  {
+    id: "init",
+    lane: 0,
+    main: "toDot",
+    branch: "forkFromDot",
+    hash: "778f72d",
+    title: "Initial commit",
+    when: "2012",
+    summary: "Enrolled at Epitech and branched off to study.",
+    minor: true,
+  },
 ];
 
 // The graph's geometry, in px. The curve is an SVG path, so it needs the numbers; they are also handed to the
@@ -76,8 +121,17 @@ const GEOMETRY = vars({
   "--rail-pad": `${RAIL_PADDING}px`,
 });
 
-const MAIN_EDGE: Record<MainLineSegment, string> = { full: "edge-full", fromDot: "edge-from-dot", toDot: "edge-to-dot" };
-const BRANCH_EDGE: Record<BranchLineSegment, string | null> = { none: null, full: "edge-full", mergeIn: "edge-merge-in", forkFromDot: "edge-fork" };
+const MAIN_EDGE: Record<MainLineSegment, string> = {
+  full: "edge-full",
+  fromDot: "edge-from-dot",
+  toDot: "edge-to-dot",
+};
+const BRANCH_EDGE: Record<BranchLineSegment, string | null> = {
+  none: null,
+  full: "edge-full",
+  mergeIn: "edge-merge-in",
+  forkFromDot: "edge-fork",
+};
 
 function Rail({ commit }: { commit: Commit }) {
   const branch = BRANCH_EDGE[commit.branch];
@@ -135,7 +189,9 @@ export default function WorkGraph() {
               {hasMore && (
                 <details className="wk-details" open={commitIndex < COMMITS_OPEN_BY_DEFAULT}>
                   <summary className="wk-toggle">
-                    <span className="wk-closed">{commit.more?.length ? `Show ${commit.more.length} more` : "Show stack"}</span>
+                    <span className="wk-closed">
+                      {commit.more?.length ? `Show ${commit.more.length} more` : "Show stack"}
+                    </span>
                     <span className="wk-opened">Show less</span>
                   </summary>
                   <div className="wk-more">

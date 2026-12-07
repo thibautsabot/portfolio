@@ -48,7 +48,8 @@ type LockState = {
   messageTone: MessageTone;
 };
 
-const HINT = "Tension is on. Lift the pins: one of them moves stiffly, and that is the binding pin. Raise it until it clicks.";
+const HINT =
+  "Tension is on. Lift the pins: one of them moves stiffly, and that is the binding pin. Raise it until it clicks.";
 
 /** Pins are counted from 0 in the code and from 1 on screen. */
 const pinNumberOf = (pinIndex: number) => pinIndex + 1;
@@ -91,7 +92,11 @@ function liftPin(lock: LockState, pinIndex: number, amount: number, now: number)
 
   const isBinding = getBindingPin(lock) === pinIndex;
   const lift = clamp(lock.liftByPin[pinIndex] + amount * (isBinding ? BINDING_PIN_STIFFNESS : 1), 0, MAX_LIFT);
-  const afterPush: LockState = { ...lock, firstMoveAt: lock.firstMoveAt ?? now, liftByPin: lock.liftByPin.with(pinIndex, lift) };
+  const afterPush: LockState = {
+    ...lock,
+    firstMoveAt: lock.firstMoveAt ?? now,
+    liftByPin: lock.liftByPin.with(pinIndex, lift),
+  };
   if (!isBinding) return afterPush;
 
   const liftNeeded = lock.liftNeededToSet[pinIndex];
@@ -122,12 +127,19 @@ function liftPin(lock: LockState, pinIndex: number, amount: number, now: number)
 
 /** Lets go of a pin: it springs back down, unless it is already set. */
 const releasePin = (lock: LockState, pinIndex: number): LockState =>
-  lock.isPinSet[pinIndex] || lock.oversetPin === pinIndex ? lock : { ...lock, liftByPin: lock.liftByPin.with(pinIndex, 0) };
+  lock.isPinSet[pinIndex] || lock.oversetPin === pinIndex
+    ? lock
+    : { ...lock, liftByPin: lock.liftByPin.with(pinIndex, 0) };
 
 function toggleTension(lock: LockState): LockState {
   if (lock.isOpen) return lock;
   if (!lock.isTensionApplied) {
-    return { ...lock, isTensionApplied: true, message: "Tension on. Push each pin and feel for the stiff one.", messageTone: "info" };
+    return {
+      ...lock,
+      isTensionApplied: true,
+      message: "Tension on. Push each pin and feel for the stiff one.",
+      messageTone: "info",
+    };
   }
 
   const hadProgress = lock.oversetPin !== null || lock.isPinSet.some(Boolean);
@@ -137,7 +149,9 @@ function toggleTension(lock: LockState): LockState {
     liftByPin: Array<number>(PIN_COUNT).fill(0),
     isPinSet: Array<boolean>(PIN_COUNT).fill(false),
     oversetPin: null,
-    message: hadProgress ? "Tension released: every pin dropped. You know the lock a little better now. Go again." : "Tension released.",
+    message: hadProgress
+      ? "Tension released: every pin dropped. You know the lock a little better now. Go again."
+      : "Tension released.",
     messageTone: "info",
   };
 }
@@ -167,7 +181,11 @@ export function LockPick() {
 
   const handlePointerDown = (pinIndex: number) => (event: React.PointerEvent<SVGGElement>) => {
     const drawingWidthOnScreen = svgRef.current?.getBoundingClientRect().width ?? VIEWBOX_WIDTH;
-    dragRef.current = { pinIndex, lastPointerY: event.clientY, screenPixelsPerUnit: drawingWidthOnScreen / VIEWBOX_WIDTH };
+    dragRef.current = {
+      pinIndex,
+      lastPointerY: event.clientY,
+      screenPixelsPerUnit: drawingWidthOnScreen / VIEWBOX_WIDTH,
+    };
     event.currentTarget.focus();
     event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -220,7 +238,13 @@ export function LockPick() {
 
   return (
     <div className={styles.demo}>
-      <svg ref={svgRef} className={styles.lock} viewBox={`0 0 ${VIEWBOX_WIDTH} ${VIEWBOX_HEIGHT}`} role="group" aria-label="Pin tumbler lock with five pins">
+      <svg
+        ref={svgRef}
+        className={styles.lock}
+        viewBox={`0 0 ${VIEWBOX_WIDTH} ${VIEWBOX_HEIGHT}`}
+        role="group"
+        aria-label="Pin tumbler lock with five pins"
+      >
         <rect className={styles.housing} x="6" y="4" width="316" height={SHEAR_LINE_Y - 4} rx="6" />
         <rect className={styles.plug} x="6" y={SHEAR_LINE_Y} width="316" height="112" rx="6" />
         <rect className={styles.keyway} x="6" y={KEY_PIN_BOTTOM_Y} width="316" height="30" />
@@ -253,10 +277,27 @@ export function LockPick() {
               onPointerCancel={handlePointerUp(pinIndex)}
               onKeyDown={handleKeyDown(pinIndex)}
             >
-              <rect className={styles.chamber} x={centerX - 11} y={CHAMBER_TOP_Y} width="22" height={KEY_PIN_BOTTOM_Y - CHAMBER_TOP_Y} rx="3" />
-              <path className={styles.spring} d={springPath(centerX, CHAMBER_TOP_Y + 2, restingGapY - DRIVER_PIN_LENGTH - lift)} />
+              <rect
+                className={styles.chamber}
+                x={centerX - 11}
+                y={CHAMBER_TOP_Y}
+                width="22"
+                height={KEY_PIN_BOTTOM_Y - CHAMBER_TOP_Y}
+                rx="3"
+              />
+              <path
+                className={styles.spring}
+                d={springPath(centerX, CHAMBER_TOP_Y + 2, restingGapY - DRIVER_PIN_LENGTH - lift)}
+              />
               <g className={styles.stack} style={vars({ "--lift": lift })}>
-                <rect className={styles.driver} x={centerX - 8} y={restingGapY - DRIVER_PIN_LENGTH} width="16" height={DRIVER_PIN_LENGTH} rx="2" />
+                <rect
+                  className={styles.driver}
+                  x={centerX - 8}
+                  y={restingGapY - DRIVER_PIN_LENGTH}
+                  width="16"
+                  height={DRIVER_PIN_LENGTH}
+                  rx="2"
+                />
                 <path
                   className={styles.keyPin}
                   d={`M${centerX - 8} ${restingGapY}H${centerX + 8}V${KEY_PIN_BOTTOM_Y - 7}L${centerX} ${KEY_PIN_BOTTOM_Y}L${centerX - 8} ${KEY_PIN_BOTTOM_Y - 7}Z`}
@@ -276,16 +317,31 @@ export function LockPick() {
         <g aria-hidden="true">
           <circle className={styles.frontHousing} cx={PLUG_FRONT_CENTER.x} cy={PLUG_FRONT_CENTER.y} r="32" />
           <circle className={styles.frontPlug} cx={PLUG_FRONT_CENTER.x} cy={PLUG_FRONT_CENTER.y} r="25" />
-          <g className={styles.turn} style={vars({ "--angle": plugTurnInDegrees, "--cx": PLUG_FRONT_CENTER.x, "--cy": PLUG_FRONT_CENTER.y })}>
+          <g
+            className={styles.turn}
+            style={vars({ "--angle": plugTurnInDegrees, "--cx": PLUG_FRONT_CENTER.x, "--cy": PLUG_FRONT_CENTER.y })}
+          >
             <circle className={styles.hole} cx={PLUG_FRONT_CENTER.x} cy={PLUG_FRONT_CENTER.y - 9} r="5" />
-            <rect className={styles.hole} x={PLUG_FRONT_CENTER.x - 3} y={PLUG_FRONT_CENTER.y - 9} width="6" height="20" />
+            <rect
+              className={styles.hole}
+              x={PLUG_FRONT_CENTER.x - 3}
+              y={PLUG_FRONT_CENTER.y - 9}
+              width="6"
+              height="20"
+            />
             <path className={styles.marker} d={`M${PLUG_FRONT_CENTER.x} ${PLUG_FRONT_CENTER.y - 25}v5`} />
           </g>
         </g>
       </svg>
 
       <div className={styles.controls}>
-        <button type="button" className={styles.button} aria-pressed={lock.isTensionApplied} onClick={() => setLock(toggleTension)} disabled={lock.isOpen}>
+        <button
+          type="button"
+          className={styles.button}
+          aria-pressed={lock.isTensionApplied}
+          onClick={() => setLock(toggleTension)}
+          disabled={lock.isOpen}
+        >
           {lock.isTensionApplied ? "Release tension" : "Apply tension"}
         </button>
         <button type="button" className={styles.button} onClick={() => setLock(createLock())}>
@@ -299,7 +355,10 @@ export function LockPick() {
       <p className={`${styles.status} ${styles[lock.messageTone]}`} aria-live="polite">
         {lock.message}
       </p>
-      <p className={styles.note}>Drag a pin up, or focus one and use ↑ ↓. ← → move between pins and T toggles tension. The dashed line is the shear line.</p>
+      <p className={styles.note}>
+        Drag a pin up, or focus one and use ↑ ↓. ← → move between pins and T toggles tension. The dashed line is the
+        shear line.
+      </p>
     </div>
   );
 }

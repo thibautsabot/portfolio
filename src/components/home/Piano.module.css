@@ -20,7 +20,8 @@
   background: var(--piano-frame);
   box-shadow: var(--shadow-sm);
 }
-.whiteKey, .blackKey {
+.whiteKey,
+.blackKey {
   position: absolute;
   top: 0;
   display: flex;
@@ -50,11 +51,13 @@
   background: var(--piano-black);
   box-shadow: var(--shadow-md);
 }
-.whiteKey:active, .blackKey:active {
+.whiteKey:active,
+.blackKey:active {
   background: var(--piano-down);
   color: var(--piano-down-ink);
 }
-.whiteKey:focus-visible, .blackKey:focus-visible {
+.whiteKey:focus-visible,
+.blackKey:focus-visible {
   z-index: var(--z-tip);
   outline: var(--focus-ring);
   outline-offset: var(--focus-inset);

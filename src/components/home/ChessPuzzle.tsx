@@ -15,8 +15,21 @@ type MoveNumber = 1 | 2;
 // White to play: 1.Qg8+! Rxg8 (forced, the queen is guarded by Bc4) 2.Nf7# (smothered mate).
 // Qxd8 and Nf7+ at once are the tempting wrong answers.
 const STARTING_POSITION: Position = {
-  a1: "wR", g1: "wK", f2: "wP", g2: "wP", h2: "wP", d5: "wQ", c4: "wB", g5: "wN",
-  d8: "bQ", f8: "bR", h8: "bK", a7: "bP", b6: "bP", g7: "bP", h7: "bP",
+  a1: "wR",
+  g1: "wK",
+  f2: "wP",
+  g2: "wP",
+  h2: "wP",
+  d5: "wQ",
+  c4: "wB",
+  g5: "wN",
+  d8: "bQ",
+  f8: "bR",
+  h8: "bK",
+  a7: "bP",
+  b6: "bP",
+  g7: "bP",
+  h7: "bP",
 };
 const QUEEN_SACRIFICE = { from: "d5", to: "g8" };
 const BLACK_ROOK_RECAPTURES_FROM = "f8";
@@ -26,8 +39,18 @@ const FILE_LETTERS = "abcdefgh".split("");
 const RANKS_FROM_TOP = [8, 7, 6, 5, 4, 3, 2, 1];
 const PIECE_SPRITE_URL = "/chess-pieces.svg";
 const PIECE_DESCRIPTIONS: Record<PieceCode, string> = {
-  wK: "white king", wQ: "white queen", wR: "white rook", wB: "white bishop", wN: "white knight", wP: "white pawn",
-  bK: "black king", bQ: "black queen", bR: "black rook", bB: "black bishop", bN: "black knight", bP: "black pawn",
+  wK: "white king",
+  wQ: "white queen",
+  wR: "white rook",
+  wB: "white bishop",
+  wN: "white knight",
+  wP: "white pawn",
+  bK: "black king",
+  bQ: "black queen",
+  bR: "black rook",
+  bB: "black bishop",
+  bN: "black knight",
+  bP: "black pawn",
 };
 
 const INTRO_MESSAGE: Message = { level: "log", text: "White to play. Find the mate in two." };
@@ -46,7 +69,10 @@ const isWhitePiece = (piece: PieceCode | undefined) => piece?.startsWith("w") ??
 /** The message for a move that is not the solution. */
 const wrongMoveMessage = (moveNumber: MoveNumber): Message => ({
   level: "warn",
-  text: moveNumber === 1 ? "Not it. Hint: sometimes the queen has to be given up." : "Not mate. Hint: the knight has not moved yet.",
+  text:
+    moveNumber === 1
+      ? "Not it. Hint: sometimes the queen has to be given up."
+      : "Not mate. Hint: the knight has not moved yet.",
 });
 
 function PieceImage({ piece }: { piece: PieceCode }) {
@@ -107,7 +133,9 @@ export function ChessPuzzle() {
       } else {
         setMessage({
           level: "warn",
-          text: piece ? "That piece is Black's. Pick one of your white pieces first." : "Nothing to move there. Pick one of your white pieces first.",
+          text: piece
+            ? "That piece is Black's. Pick one of your white pieces first."
+            : "Nothing to move there. Pick one of your white pieces first.",
         });
       }
       return;

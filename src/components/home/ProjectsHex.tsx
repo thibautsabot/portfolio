@@ -46,7 +46,9 @@ function buildProjectsFile() {
 }
 
 const colorClassOf = (entryIndex: number) =>
-  entryIndex === MORE_ON_GITHUB_ENTRY_INDEX ? "k-more" : `k-${ENTRY_COLOR_KINDS[entryIndex % ENTRY_COLOR_KINDS.length]}`;
+  entryIndex === MORE_ON_GITHUB_ENTRY_INDEX
+    ? "k-more"
+    : `k-${ENTRY_COLOR_KINDS[entryIndex % ENTRY_COLOR_KINDS.length]}`;
 
 /** A filled star (the Octicons "star-fill" glyph, as on GitHub). */
 function StarIcon() {
@@ -72,7 +74,9 @@ function ExtensionLinks({
     : null;
   const hasRating = firefoxStats !== undefined && firefoxStats.rating !== null;
   const ratingLabel = firefoxStats?.rating?.toFixed(1);
-  const reviewsLabel = firefoxStats ? `${firefoxStats.reviewCount} ${firefoxStats.reviewCount === 1 ? "review" : "reviews"}` : "";
+  const reviewsLabel = firefoxStats
+    ? `${firefoxStats.reviewCount} ${firefoxStats.reviewCount === 1 ? "review" : "reviews"}`
+    : "";
   const summary = usersLabel ? `${usersLabel}${hasRating ? `, rated ${ratingLabel} from ${reviewsLabel}` : ""}` : null;
 
   return (
@@ -166,7 +170,11 @@ export default function ProjectsHex({
     isParsingAnimated && parseCursor >= entryRanges[entryIndex].start && parseCursor < entryRanges[entryIndex].end;
 
   const hexDump = (
-    <div className={`px-dump cols-${BYTES_PER_ROW}`} aria-hidden="true" onPointerLeave={() => setHighlightedEntryIndex(null)}>
+    <div
+      className={`px-dump cols-${BYTES_PER_ROW}`}
+      aria-hidden="true"
+      onPointerLeave={() => setHighlightedEntryIndex(null)}
+    >
       {Array.from({ length: Math.ceil(byteCount / BYTES_PER_ROW) }, (_, rowIndex) => {
         const rowOffset = rowIndex * BYTES_PER_ROW;
         const byteIndexes = Array.from({ length: BYTES_PER_ROW }, (_unused, column) => rowOffset + column);
@@ -239,7 +247,9 @@ export default function ProjectsHex({
                 <span className="px-stack">{project.stack.join(", ")}</span>
                 {(project.firefoxAddon || project.chromeExtension) && (
                   <ExtensionLinks
-                    firefoxUrl={project.firefoxAddon && `https://addons.mozilla.org/en-US/firefox/addon/${project.firefoxAddon}/`}
+                    firefoxUrl={
+                      project.firefoxAddon && `https://addons.mozilla.org/en-US/firefox/addon/${project.firefoxAddon}/`
+                    }
                     chromeUrl={project.chromeExtension}
                     firefoxStats={addonStatsByProject[project.name]}
                   />

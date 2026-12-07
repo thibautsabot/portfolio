@@ -73,7 +73,7 @@ h3 {
   }
   .hero .devtools {
     --name-w: var(--name-w-hero);
-    }
+  }
   /* Name and portrait must fit their column, otherwise they spill into the gap next to the panel. */
   .hero .name {
     font-size: var(--text-name-hero);
@@ -106,10 +106,14 @@ h3 {
   animation: dt-grow calc(var(--dur) * 1ms) linear calc(var(--start) * 1ms) backwards;
 }
 @keyframes dt-in {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }
 @keyframes dt-grow {
-  from { transform: scaleX(0); }
+  from {
+    transform: scaleX(0);
+  }
 }
 
 .kicker {
@@ -354,16 +358,34 @@ h3 {
   height: var(--size-dot);
   min-width: var(--stroke);
   border-radius: var(--radius-xs);
-  background: linear-gradient(to right, color-mix(in srgb, var(--k) var(--tint-4), transparent) 0 var(--bar-wait), var(--k) var(--bar-wait));
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--k) var(--tint-4), transparent) 0 var(--bar-wait),
+    var(--k) var(--bar-wait)
+  );
 }
 
-.k-document { --k: var(--k-document); }
-.k-font { --k: var(--k-font); }
-.k-script { --k: var(--k-script); }
-.k-fetch { --k: var(--k-fetch); }
-.k-style { --k: var(--k-style); }
-.k-wasm { --k: var(--k-wasm); }
-.k-image { --k: var(--k-image); }
+.k-document {
+  --k: var(--k-document);
+}
+.k-font {
+  --k: var(--k-font);
+}
+.k-script {
+  --k: var(--k-script);
+}
+.k-fetch {
+  --k: var(--k-fetch);
+}
+.k-style {
+  --k: var(--k-style);
+}
+.k-wasm {
+  --k: var(--k-wasm);
+}
+.k-image {
+  --k: var(--k-image);
+}
 
 .dt-markers {
   position: absolute;
@@ -390,9 +412,15 @@ h3 {
   background: var(--surface);
   padding: 0 var(--space-1);
 }
-.m-fcp { --c: var(--m-fcp); }
-.m-lcp { --c: var(--m-lcp); }
-.m-load { --c: var(--m-load); }
+.m-fcp {
+  --c: var(--m-fcp);
+}
+.m-lcp {
+  --c: var(--m-lcp);
+}
+.m-load {
+  --c: var(--m-load);
+}
 
 @media (max-width: 760px) {
   :root {
@@ -502,7 +530,8 @@ h3 {
   max-width: var(--max);
   margin: 0 auto;
   padding: var(--space-6) var(--gutter) var(--space-12);
-  background: linear-gradient(var(--line), var(--line)) var(--gutter) 0 / calc(100% - 2 * var(--gutter)) var(--hairline) no-repeat;
+  background: linear-gradient(var(--line), var(--line)) var(--gutter) 0 / calc(100% - 2 * var(--gutter)) var(--hairline)
+    no-repeat;
   color: var(--muted);
   font-size: var(--text-md);
 }
@@ -532,9 +561,15 @@ h3 {
   border-radius: var(--radius-round);
   background: var(--line);
 }
-.vital.good::before { background: var(--m-fcp); }
-.vital.ok::before { background: var(--k-script); }
-.vital.poor::before { background: var(--m-lcp); }
+.vital.good::before {
+  background: var(--m-fcp);
+}
+.vital.ok::before {
+  background: var(--k-script);
+}
+.vital.poor::before {
+  background: var(--m-lcp);
+}
 .vital dt {
   color: var(--muted);
 }
@@ -626,7 +661,6 @@ h3 {
   left: auto;
   right: var(--space-1);
 }
-
 
 @media (max-width: 640px) {
   .name-row {

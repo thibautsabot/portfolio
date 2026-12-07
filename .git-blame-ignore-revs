@@ -1,0 +1,5 @@
+# Commits that only reformat code. GitHub skips them in blame views; for local blame run:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Format the codebase with oxfmt
+eee5cf969399e7a15c2d95ce0687ec7e271f49bb
