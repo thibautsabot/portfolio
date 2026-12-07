@@ -4,10 +4,10 @@ Personal site built with Next.js 16 (App Router) and React 19, no UI library. De
 
 The page is a set of developer tools:
 
-- **Network** (`src/components/NetworkPanel.tsx`, next to the server-rendered `Hero.tsx`): a DevTools-style trace of how I got here. The waterfall is CSS animation; only the counters are written from JS.
+- **Network** (`src/components/NetworkPanel.tsx`, next to the server-rendered `Hero.tsx`): a DevTools-style trace of how I got here.
 - **Git** (`src/components/home/WorkGraph.tsx`): the career as a `git log --graph`.
 - **Hex** (`src/components/home/ProjectsHex.tsx`): side projects as a hex editor with a binary template.
-- **Console** (`src/components/home/Console.tsx`): tabs about things I like. The chess puzzle and the lights load on demand (`ConsoleExtras.tsx`).
+- **Console** (`src/components/home/Console.tsx`): tabs about things I like. The chess puzzle is the first tab and is part of the page; the lockpick, the Frida demo, the lights and the piano load on demand.
 - **Vitals** (`src/components/Vitals.tsx`): the visitor's real Core Web Vitals in the footer.
 
 Content lives in `src/content.ts`, blog posts in `content/*.mdx`.
@@ -23,4 +23,6 @@ npm run lint
 npm run typecheck
 ```
 
-Linting is [oxlint](https://oxc.rs) with type-aware rules (`.oxlintrc.json`, `oxlint-tsgolint`): the React, React hooks, jsx-a11y and Next.js rule sets plus rules like `no-floating-promises`, with no ESLint or `typescript-eslint`. Type errors are `tsc`'s job (TypeScript 7), and `next build` type-checks too. GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck and build on every push and pull request.
+Linting is [oxlint](https://oxc.rs). 
+Type errors are `tsc`'s job (TypeScript 7). 
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck and build on every push and pull request.

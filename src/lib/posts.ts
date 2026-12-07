@@ -2,29 +2,34 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 
-const DIR = path.join(process.cwd(), "content");
+const POSTS_DIRECTORY = path.join(process.cwd(), "content");
+const READING_SPEED_IN_WORDS_PER_MINUTE = 230;
 
 export type PostMeta = { slug: string; title: string; description: string; date: string; minutes: number };
 
-function read(slug: string): { meta: PostMeta; content: string } {
-  const raw = fs.readFileSync(path.join(DIR, `${slug}.mdx`), "utf8");
-  const { data, content } = matter(raw);
-  const minutes = Math.max(1, Math.round(content.split(/\s+/).length / 230));
-  const date = data.date instanceof Date ? data.date.toISOString().slice(0, 10) : String(data.date);
-  return { meta: { slug, title: data.title, description: data.description, date, minutes }, content };
+function readPost(slug: string): { meta: PostMeta; content: string } {
+  const fileContent = fs.readFileSync(path.join(POSTS_DIRECTORY, `${slug}.mdx`), "utf8");
+  const { data: frontmatter, content } = matter(fileContent);
+  const wordCount = content.split(/\s+/).length;
+  const minutes = Math.max(1, Math.round(wordCount / READING_SPEED_IN_WORDS_PER_MINUTE));
+  // YAML turns an unquoted date into a Date object: keep the plain "2024-03-31" form.
+  const date = frontmatter.date instanceof Date ? frontmatter.date.toISOString().slice(0, 10) : String(frontmatter.date);
+
+  return { meta: { slug, title: frontmatter.title, description: frontmatter.description, date, minutes }, content };
 }
 
+/** All posts, newest first. */
 export function getPosts(): PostMeta[] {
   return fs
-    .readdirSync(DIR)
-    .filter((f) => f.endsWith(".mdx"))
-    .map((f) => read(f.replace(/\.mdx$/, "")).meta)
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .readdirSync(POSTS_DIRECTORY)
+    .filter((fileName) => fileName.endsWith(".mdx"))
+    .map((fileName) => readPost(fileName.replace(/\.mdx$/, "")).meta)
+    .sort((newer, older) => older.date.localeCompare(newer.date));
 }
 
 export function getPost(slug: string) {
-  if (!getPosts().some((p) => p.slug === slug)) return null;
-  return read(slug);
+  if (!getPosts().some((post) => post.slug === slug)) return null;
+  return readPost(slug);
 }
 
 export function formatDate(date: string) {

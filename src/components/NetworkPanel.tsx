@@ -1,113 +1,123 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { profile, nextjsPrCount } from "@/content";
+import { nextjsMergedPullRequests, profile } from "@/content";
 import { vars } from "@/lib/css";
 
-type Kind = "document" | "font" | "script" | "fetch" | "style" | "wasm" | "image";
+type RequestType = "document" | "font" | "script" | "fetch" | "style" | "wasm" | "image";
 
-type Row = { file: string; kind: Kind; start: number; dur: number; detail: string };
+type NetworkRequest = { fileName: string; type: RequestType; startInMs: number; durationInMs: number; description: string };
 
-const ROWS: Row[] = [
-  { file: "thibaut.html", kind: "document", start: 0, dur: 110, detail: "Building for the web since 2013, after an Epitech master's." },
-  { file: "fr-en.woff2", kind: "font", start: 120, dur: 190, detail: "French (native) and English (full professional, TOEFL certified)." },
-  { file: "react.js", kind: "script", start: 130, dur: 300, detail: "React in TypeScript every day, with a focus on performance. Node.js and React Native before that." },
-  { file: "leboncoin.chunk.js", kind: "script", start: 220, dur: 380, detail: "From frontend developer to leading a web division of 60+ developers, for 30M monthly visitors." },
-  { file: `${profile.current.company.toLowerCase()}.chunk.js`, kind: "script", start: 300, dur: 300, detail: `${profile.role} at ${profile.current.company}, on credit and banking products.` },
-  { file: "next.js.patch", kind: "fetch", start: 420, dur: 320, detail: `${nextjsPrCount} pull requests merged into Next.js, mostly ESLint rules.` },
-  { file: "perf-budget.css", kind: "style", start: 500, dur: 140, detail: "Performance and bundle budgets checked in CI on every pull request." },
-  { file: "frida-agent.wasm", kind: "wasm", start: 560, dur: 520, detail: "Side quest: inspecting Unity games at runtime with Frida." },
-  { file: "streamdeck.plugin", kind: "fetch", start: 700, dur: 260, detail: "A Stream Deck plugin that runs my smart home, used by others too." },
-  { file: "portrait.jpg", kind: "image", start: 760, dur: 560, detail: "Hi, that's me." },
-  { file: "ai-assistants.json", kind: "fetch", start: 900, dur: 400, detail: "Claude, OpenAI and other AI assistants in my daily workflow: pairing, reviews and quick prototypes." },
+const REQUESTS: NetworkRequest[] = [
+  { fileName: "thibaut.html", type: "document", startInMs: 0, durationInMs: 110, description: "Building for the web since 2013, after an Epitech master's." },
+  { fileName: "fr-en.woff2", type: "font", startInMs: 120, durationInMs: 190, description: "French (native) and English (full professional, TOEFL certified)." },
+  { fileName: "react.js", type: "script", startInMs: 130, durationInMs: 300, description: "React in TypeScript every day, with a focus on performance. Node.js and React Native before that." },
+  { fileName: "leboncoin.chunk.js", type: "script", startInMs: 220, durationInMs: 380, description: "From frontend developer to leading a web division of 60+ developers, for 30M monthly visitors." },
+  { fileName: `${profile.current.company.toLowerCase()}.chunk.js`, type: "script", startInMs: 300, durationInMs: 300, description: `${profile.role} at ${profile.current.company}, on credit and banking products.` },
+  { fileName: "next.js.patch", type: "fetch", startInMs: 420, durationInMs: 320, description: `${nextjsMergedPullRequests} pull requests merged into Next.js, mostly ESLint rules.` },
+  { fileName: "perf-budget.css", type: "style", startInMs: 500, durationInMs: 140, description: "Performance and bundle budgets checked in CI on every pull request." },
+  { fileName: "frida-agent.wasm", type: "wasm", startInMs: 560, durationInMs: 520, description: "Side quest: inspecting Unity games at runtime with Frida." },
+  { fileName: "streamdeck.plugin", type: "fetch", startInMs: 700, durationInMs: 260, description: "A Stream Deck plugin that runs my smart home, used by others too." },
+  { fileName: "portrait.jpg", type: "image", startInMs: 760, durationInMs: 560, description: "Hi, that's me." },
+  { fileName: "ai-assistants.json", type: "fetch", startInMs: 900, durationInMs: 400, description: "Claude, OpenAI and other AI assistants in my daily workflow: pairing, reviews and quick prototypes." },
 ];
 
-const FCP = 330;
-const LCP = 900;
-const LOAD = 1400;
-const END = 1500;
-const SCALE = 1500; // ms shown on the ruler
-const TICKS = [0, 500, 1000];
+// Milestones and the length of the trace, in ms.
+const FIRST_CONTENTFUL_PAINT_IN_MS = 330;
+const LARGEST_CONTENTFUL_PAINT_IN_MS = 900;
+const LOAD_IN_MS = 1400;
+const TRACE_END_IN_MS = 1500;
+const RULER_LENGTH_IN_MS = 1500;
+const RULER_TICKS_IN_MS = [0, 500, 1000];
+const FIRST_REQUEST_WITH_TOOLTIP_ABOVE = 6; // the lower rows would push their tooltip out of the panel
 
-// Start and duration in ms: the stylesheet turns them into the animation and the position.
-const at = (ms: number, dur = 0) => vars({ "--start": ms, "--dur": dur });
+/** Where a row or a marker starts and how long it lasts, in ms: CSS turns these into its animation and its position. */
+const timing = (startInMs: number, durationInMs = 0) => vars({ "--start": startInMs, "--dur": durationInMs });
 
 /**
  * The Network panel. The waterfall itself is CSS animation (see .devtools[data-started] in globals.css), so React
- * does not re-render every frame: a rAF loop only writes the two counters straight into the DOM.
+ * does not re-render every frame: an animation-frame loop only writes the two counters straight into the DOM.
  */
 export default function NetworkPanel() {
-  const root = useRef<HTMLDivElement>(null);
-  const reqEl = useRef<HTMLSpanElement>(null);
-  const msEl = useRef<HTMLSpanElement>(null);
-  const raf = useRef(0);
-  const loaded = useRef(true);
-  const [tip, setTip] = useState<number | null>(null);
-  const [cur, setCur] = useState(0); // the one row in the tab order; arrow keys move between rows
+  const panelRef = useRef<HTMLDivElement>(null);
+  const requestCountRef = useRef<HTMLSpanElement>(null);
+  const elapsedTimeRef = useRef<HTMLSpanElement>(null);
+  const requestRowRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const animationFrameRef = useRef(0);
+  const isLoadedRef = useRef(true);
+  const [tooltipRequestIndex, setTooltipRequestIndex] = useState<number | null>(null);
+  const [focusableRequestIndex, setFocusableRequestIndex] = useState(0); // the one row in the tab order; arrow keys move between rows
 
-  const play = useCallback(() => {
-    const el = root.current;
-    if (!el || !reqEl.current || !msEl.current) return;
-    const req = reqEl.current;
-    const ms = msEl.current;
-    cancelAnimationFrame(raf.current);
-    setTip(null);
+  const playTrace = useCallback(() => {
+    const panel = panelRef.current;
+    const requestCountLabel = requestCountRef.current;
+    const elapsedTimeLabel = elapsedTimeRef.current;
+    if (!panel || !requestCountLabel || !elapsedTimeLabel) return;
+    cancelAnimationFrame(animationFrameRef.current);
+    setTooltipRequestIndex(null);
 
-    const paint = (t: number) => {
-      req.textContent = `${ROWS.filter((r) => t >= r.start).length} requests`;
-      ms.textContent = `${Math.round(t)} ms`;
-      loaded.current = t >= LOAD;
-      el.toggleAttribute("data-running", t < END);
+    const showTraceAt = (elapsedInMs: number) => {
+      requestCountLabel.textContent = `${REQUESTS.filter((request) => elapsedInMs >= request.startInMs).length} requests`;
+      elapsedTimeLabel.textContent = `${Math.round(elapsedInMs)} ms`;
+      isLoadedRef.current = elapsedInMs >= LOAD_IN_MS;
+      panel.toggleAttribute("data-running", elapsedInMs < TRACE_END_IN_MS);
     };
 
-    el.removeAttribute("data-started");
+    panel.removeAttribute("data-started");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      paint(END);
+      showTraceAt(TRACE_END_IN_MS);
       return;
     }
-    el.getBoundingClientRect(); // force a reflow so the CSS animations restart
-    el.setAttribute("data-started", "");
+    panel.getBoundingClientRect(); // force a reflow so the CSS animations restart
+    panel.setAttribute("data-started", "");
+
     // Start the clock on the first rendered frame, the same moment the CSS animations start.
-    let t0 = -1;
-    paint(0);
-    const tick = (now: number) => {
-      if (t0 < 0) t0 = now;
-      const t = Math.min(now - t0, END);
-      paint(t);
-      if (t < END) raf.current = requestAnimationFrame(tick);
+    let firstFrameTime: number | null = null;
+    showTraceAt(0);
+    const advance = (frameTime: number) => {
+      firstFrameTime ??= frameTime;
+      const elapsedInMs = Math.min(frameTime - firstFrameTime, TRACE_END_IN_MS);
+      showTraceAt(elapsedInMs);
+      if (elapsedInMs < TRACE_END_IN_MS) animationFrameRef.current = requestAnimationFrame(advance);
     };
-    raf.current = requestAnimationFrame(tick);
+    animationFrameRef.current = requestAnimationFrame(advance);
   }, []);
 
-  const onRowKey = (e: React.KeyboardEvent<HTMLElement>) => {
-    if (e.key === "Escape") return setTip(null);
-    const last = ROWS.length - 1;
-    const next =
-      e.key === "ArrowDown" ? Math.min(cur + 1, last) : e.key === "ArrowUp" ? Math.max(cur - 1, 0) : e.key === "Home" ? 0 : e.key === "End" ? last : null;
-    if (next === null) return;
-    e.preventDefault();
-    e.currentTarget.parentElement?.querySelectorAll<HTMLElement>(".dt-row")[next]?.focus();
+  /** Arrow keys, Home and End move between rows (a listbox has a single tab stop); Escape closes the tooltip. */
+  const handleRowKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key === "Escape") return setTooltipRequestIndex(null);
+    const lastIndex = REQUESTS.length - 1;
+    const targetIndex = {
+      ArrowDown: Math.min(focusableRequestIndex + 1, lastIndex),
+      ArrowUp: Math.max(focusableRequestIndex - 1, 0),
+      Home: 0,
+      End: lastIndex,
+    }[event.key];
+    if (targetIndex === undefined) return;
+
+    event.preventDefault();
+    requestRowRefs.current[targetIndex]?.focus();
   };
 
   useEffect(() => {
-    play();
-    return () => cancelAnimationFrame(raf.current);
-  }, [play]);
+    playTrace();
+    return () => cancelAnimationFrame(animationFrameRef.current);
+  }, [playTrace]);
 
   return (
-    <div className="devtools" ref={root} role="group" aria-label="Page load trace" style={vars({ "--scale": SCALE })}>
+    <div className="devtools" ref={panelRef} role="group" aria-label="Page load trace" style={vars({ "--scale": RULER_LENGTH_IN_MS })}>
       <div className="dt-toolbar">
         <span className="dt-rec" aria-hidden="true" />
         <span className="dt-title">Network</span>
-        <button type="button" className="dt-reload" onClick={play}>
+        <button type="button" className="dt-reload" onClick={playTrace}>
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
             <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           Reload
         </button>
         <span className="dt-stat">
-          <span className="dt-req" ref={reqEl}>{ROWS.length} requests</span> <span className="dt-sep" />{" "}
-          <span ref={msEl}>{END} ms</span>
+          <span className="dt-req" ref={requestCountRef}>{REQUESTS.length} requests</span> <span className="dt-sep" />{" "}
+          <span ref={elapsedTimeRef}>{TRACE_END_IN_MS} ms</span>
         </span>
       </div>
 
@@ -115,57 +125,60 @@ export default function NetworkPanel() {
         <div className="dt-head">
           <span className="dt-col-name">Name</span>
           <span className="dt-ruler" aria-hidden="true">
-            {TICKS.map((ms) => (
-              <span key={ms} style={vars({ "--tick": ms })}>{ms} ms</span>
+            {RULER_TICKS_IN_MS.map((tickInMs) => (
+              <span key={tickInMs} style={vars({ "--tick": tickInMs })}>{tickInMs} ms</span>
             ))}
           </span>
         </div>
 
         <ul className="dt-rows" role="listbox" aria-label="Requests">
-          {ROWS.map((r, i) => (
+          {REQUESTS.map((request, requestIndex) => (
             <li
-              key={r.file}
+              key={request.fileName}
+              ref={(row) => {
+                requestRowRefs.current[requestIndex] = row;
+              }}
               className="dt-row"
               role="option"
-              aria-selected={tip === i}
-              onKeyDown={onRowKey}
-              style={at(r.start, r.dur)}
-              tabIndex={i === cur ? 0 : -1}
-              aria-describedby={tip === i ? "dt-tip" : undefined}
-              onMouseEnter={() => loaded.current && setTip(i)}
-              onMouseLeave={() => setTip(null)}
+              aria-selected={tooltipRequestIndex === requestIndex}
+              onKeyDown={handleRowKeyDown}
+              style={timing(request.startInMs, request.durationInMs)}
+              tabIndex={requestIndex === focusableRequestIndex ? 0 : -1}
+              aria-describedby={tooltipRequestIndex === requestIndex ? "dt-tip" : undefined}
+              onMouseEnter={() => isLoadedRef.current && setTooltipRequestIndex(requestIndex)}
+              onMouseLeave={() => setTooltipRequestIndex(null)}
               onFocus={() => {
-                setCur(i);
-                setTip(i);
+                setFocusableRequestIndex(requestIndex);
+                setTooltipRequestIndex(requestIndex);
               }}
-              onBlur={() => setTip(null)}
+              onBlur={() => setTooltipRequestIndex(null)}
             >
               <span className="dt-col-name">
-                <span className={`dt-icon k-${r.kind}`} aria-hidden="true" />
-                {r.file}
+                <span className={`dt-icon k-${request.type}`} aria-hidden="true" />
+                {request.fileName}
               </span>
               <span className="dt-track" aria-hidden="true">
-                <span className={`dt-bar k-${r.kind}`} />
+                <span className={`dt-bar k-${request.type}`} />
               </span>
             </li>
           ))}
         </ul>
 
-        {tip !== null && (
+        {tooltipRequestIndex !== null && (
           <div
             id="dt-tip"
             role="tooltip"
-            className={`dt-tip ${tip > 5 ? "above" : ""}`}
-            style={vars({ "--row": tip })}
+            className={`dt-tip ${tooltipRequestIndex >= FIRST_REQUEST_WITH_TOOLTIP_ABOVE ? "above" : ""}`}
+            style={vars({ "--row": tooltipRequestIndex })}
           >
-            {ROWS[tip].detail}
+            {REQUESTS[tooltipRequestIndex].description}
           </div>
         )}
 
         <div className="dt-markers" aria-hidden="true">
-          <span className="dt-marker m-fcp" style={at(FCP)}><b>FCP</b></span>
-          <span className="dt-marker m-lcp" style={at(LCP)}><b>LCP</b></span>
-          <span className="dt-marker m-load" style={at(LOAD)}><b>Load</b></span>
+          <span className="dt-marker m-fcp" style={timing(FIRST_CONTENTFUL_PAINT_IN_MS)}><b>FCP</b></span>
+          <span className="dt-marker m-lcp" style={timing(LARGEST_CONTENTFUL_PAINT_IN_MS)}><b>LCP</b></span>
+          <span className="dt-marker m-load" style={timing(LOAD_IN_MS)}><b>Load</b></span>
         </div>
       </div>
     </div>

@@ -2,43 +2,46 @@
 
 import { useEffect, useState } from "react";
 
-type Item = { repo: string; count: number; href: string };
+type UpstreamChip = { repo: string; mergedPullRequests: number; href: string };
 
 /**
- * One chip per upstream repo, linking to the merged pull requests on GitHub. GitHub's search pages can take a while
- * to answer, and until they do this page just sits there, so the chip you clicked shows that it is on its way.
+ * One chip per upstream repository, linking to the merged pull requests on GitHub. GitHub's search pages can take a
+ * while to answer, and until they do this page just sits there, so the chip you clicked shows that it is on its way.
  */
-export default function UpstreamLinks({ items }: { items: Item[] }) {
-  const [pending, setPending] = useState<string | null>(null);
+export default function UpstreamLinks({ chips }: { chips: UpstreamChip[] }) {
+  const [openingRepo, setOpeningRepo] = useState<string | null>(null);
 
   // Coming back through the browser's back button restores this page as it was: clear the pending state.
   useEffect(() => {
-    const reset = () => setPending(null);
-    window.addEventListener("pageshow", reset);
-    return () => window.removeEventListener("pageshow", reset);
+    const clearOpeningRepo = () => setOpeningRepo(null);
+    window.addEventListener("pageshow", clearOpeningRepo);
+    return () => window.removeEventListener("pageshow", clearOpeningRepo);
   }, []);
+
+  const isPlainLeftClick = (event: React.MouseEvent) =>
+    event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
   return (
     <>
       <ul>
-        {items.map((u) => {
-          const busy = pending === u.repo;
+        {chips.map(({ repo, mergedPullRequests, href }) => {
+          const isOpening = openingRepo === repo;
           return (
-            <li key={u.repo}>
+            <li key={repo}>
               <a
-                href={u.href}
-                className={busy ? "is-pending" : undefined}
-                aria-busy={busy || undefined}
-                onClick={(e) => {
-                  // Leave modified clicks alone: they open a new tab, and this page stays put.
-                  if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) setPending(u.repo);
+                href={href}
+                className={isOpening ? "is-pending" : undefined}
+                aria-busy={isOpening || undefined}
+                // Modified clicks open a new tab and leave this page as it is.
+                onClick={(event) => {
+                  if (isPlainLeftClick(event)) setOpeningRepo(repo);
                 }}
               >
-                {u.repo}
-                {busy ? (
+                {repo}
+                {isOpening ? (
                   <span className="upstream-count">opening GitHub…</span>
                 ) : (
-                  u.count > 1 && <span className="upstream-count">{u.count} PRs</span>
+                  mergedPullRequests > 1 && <span className="upstream-count">{mergedPullRequests} PRs</span>
                 )}
               </a>
             </li>
@@ -46,7 +49,7 @@ export default function UpstreamLinks({ items }: { items: Item[] }) {
         })}
       </ul>
       <span className="sr-only" role="status">
-        {pending ? `Opening the merged pull requests for ${pending} on GitHub…` : ""}
+        {openingRepo ? `Opening the merged pull requests for ${openingRepo} on GitHub…` : ""}
       </span>
     </>
   );

@@ -5,12 +5,12 @@ import type { PostMeta } from "@/lib/posts";
 export default function PostList({ posts }: { posts: PostMeta[] }) {
   return (
     <ul className="posts">
-      {posts.map((p) => (
-        <li key={p.slug}>
-          <Link href={`/blog/${p.slug}`}>
-            <h3>{p.title}</h3>
-            <p>{p.description}</p>
-            <span className="post-meta">{p.minutes} min read</span>
+      {posts.map((post) => (
+        <li key={post.slug}>
+          <Link href={`/blog/${post.slug}`}>
+            <h3>{post.title}</h3>
+            <p>{post.description}</p>
+            <span className="post-meta">{post.minutes} min read</span>
           </Link>
         </li>
       ))}

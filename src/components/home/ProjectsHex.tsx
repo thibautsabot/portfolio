@@ -11,46 +11,45 @@ import { ChromeIcon, FirefoxIcon } from "@/components/BrowserIcons";
  * When it scrolls into view, a parse cursor sweeps the file and each entry decodes as it is reached.
  */
 
-const HUES = ["document", "style", "image", "script", "font"];
-const MORE = "And plenty more on GitHub";
-const DURATION = 4500; // ms for the parse cursor to sweep the whole file
+// Projects take these colours in turn (the class names are the request kinds of the Network panel).
+const ENTRY_COLOR_KINDS = ["document", "style", "image", "script", "font"];
+const MORE_ON_GITHUB_LABEL = "And plenty more on GitHub";
+const MORE_ON_GITHUB_ENTRY_INDEX = projects.length; // the closing entry comes after the last project
+const PARSE_SWEEP_DURATION_IN_MS = 4500; // for the parse cursor to sweep the whole file
+const BYTES_PER_ROW = 8;
+const VISIBLE_RATIO_TO_START_PARSING = 0.35;
 
-const hex2 = (n: number) => n.toString(16).toUpperCase().padStart(2, "0");
-const off = (n: number, w = 4) => n.toString(16).toUpperCase().padStart(w, "0");
+const formatByte = (byte: number) => byte.toString(16).toUpperCase().padStart(2, "0");
+const formatRowOffset = (offset: number) => offset.toString(16).toUpperCase().padStart(4, "0");
 
-type Region = { start: number; end: number; nameChars: { ch: string; end: number }[] };
+type ByteRange = { start: number; end: number };
 
-function build() {
-  const enc = new TextEncoder();
+/** The file's bytes, which entry (project, or the closing one) each byte belongs to, and each entry's byte range. */
+function buildProjectsFile() {
+  const encoder = new TextEncoder();
   const bytes: number[] = [];
-  const owner: number[] = []; // byte -> project index
-  const regions: Region[] = projects.map((p, pi) => {
+  const entryIndexByByte: number[] = [];
+
+  const appendEntry = (entryIndex: number, entryBytes: number[]): ByteRange => {
     const start = bytes.length;
-    const nameChars: Region["nameChars"] = [];
-    for (const ch of p.name) {
-      const e = enc.encode(ch);
-      bytes.push(...e);
-      e.forEach(() => owner.push(pi));
-      nameChars.push({ ch, end: bytes.length });
-    }
-    const tail = [0, ...enc.encode(p.kind), 0];
-    bytes.push(...tail);
-    tail.forEach(() => owner.push(pi));
-    return { start, end: bytes.length, nameChars };
-  });
-  // The closing "more on GitHub" entry gets its own bytes, tinted light red.
-  const moreStart = bytes.length;
-  const more = [...enc.encode(MORE), 0];
-  bytes.push(...more);
-  more.forEach(() => owner.push(projects.length));
-  regions.push({ start: moreStart, end: bytes.length, nameChars: [] });
-  return { bytes, owner, regions };
+    bytes.push(...entryBytes);
+    entryBytes.forEach(() => entryIndexByByte.push(entryIndex));
+    return { start, end: bytes.length };
+  };
+
+  const entryRanges = projects.map((project, projectIndex) =>
+    appendEntry(projectIndex, [...encoder.encode(project.name), 0, ...encoder.encode(project.kind), 0]),
+  );
+  entryRanges.push(appendEntry(MORE_ON_GITHUB_ENTRY_INDEX, [...encoder.encode(MORE_ON_GITHUB_LABEL), 0]));
+
+  return { bytes, entryIndexByByte, entryRanges };
 }
 
-const hue = (i: number) => (i === projects.length ? "k-more" : `k-${HUES[i % HUES.length]}`);
+const colorClassOf = (entryIndex: number) =>
+  entryIndex === MORE_ON_GITHUB_ENTRY_INDEX ? "k-more" : `k-${ENTRY_COLOR_KINDS[entryIndex % ENTRY_COLOR_KINDS.length]}`;
 
 /** A filled star (the Octicons "star-fill" glyph, as on GitHub). */
-function Star() {
+function StarIcon() {
   return (
     <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="currentColor">
       <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z" />
@@ -59,16 +58,28 @@ function Star() {
 }
 
 /** Where an extension is installed from: Firefox (with its live users and rating, when known) and Chrome. */
-function AddonLine({ firefox, chrome, stats }: { firefox?: string; chrome?: string; stats?: FirefoxAddonStats }) {
-  const users = stats ? `${stats.users.toLocaleString("en-US")} ${stats.users === 1 ? "user" : "users"}` : null;
-  const rated = stats !== undefined && stats.rating !== null;
-  const reviews = stats ? `${stats.reviewCount} ${stats.reviewCount === 1 ? "review" : "reviews"}` : "";
-  const summary = users ? `${users}${rated ? `, rated ${stats?.rating?.toFixed(1)} from ${reviews}` : ""}` : null;
+function ExtensionLinks({
+  firefoxUrl,
+  chromeUrl,
+  firefoxStats,
+}: {
+  firefoxUrl?: string;
+  chromeUrl?: string;
+  firefoxStats?: FirefoxAddonStats;
+}) {
+  const usersLabel = firefoxStats
+    ? `${firefoxStats.users.toLocaleString("en-US")} ${firefoxStats.users === 1 ? "user" : "users"}`
+    : null;
+  const hasRating = firefoxStats !== undefined && firefoxStats.rating !== null;
+  const ratingLabel = firefoxStats?.rating?.toFixed(1);
+  const reviewsLabel = firefoxStats ? `${firefoxStats.reviewCount} ${firefoxStats.reviewCount === 1 ? "review" : "reviews"}` : "";
+  const summary = usersLabel ? `${usersLabel}${hasRating ? `, rated ${ratingLabel} from ${reviewsLabel}` : ""}` : null;
+
   return (
     <span className="px-addon">
-      {firefox && (
+      {firefoxUrl && (
         <span className="px-addon-group">
-          <a className="px-addon-link" href={firefox}>
+          <a className="px-addon-link" href={firefoxUrl}>
             <FirefoxIcon />
             Firefox<span className="sr-only"> add-on</span>
           </a>
@@ -76,11 +87,11 @@ function AddonLine({ firefox, chrome, stats }: { firefox?: string; chrome?: stri
             <span title={`On Firefox Add-ons: ${summary}`}>
               <span className="sr-only">{summary}</span>
               <span aria-hidden="true" className="px-addon-stats">
-                {users}
-                {rated && (
+                {usersLabel}
+                {hasRating && (
                   <span className="px-addon-rating">
-                    <Star />
-                    {stats?.rating?.toFixed(1)} ({stats?.reviewCount})
+                    <StarIcon />
+                    {ratingLabel} ({firefoxStats?.reviewCount})
                   </span>
                 )}
               </span>
@@ -88,8 +99,8 @@ function AddonLine({ firefox, chrome, stats }: { firefox?: string; chrome?: stri
           )}
         </span>
       )}
-      {chrome && (
-        <a className="px-addon-link" href={chrome}>
+      {chromeUrl && (
+        <a className="px-addon-link" href={chromeUrl}>
           <ChromeIcon />
           Chrome<span className="sr-only"> extension</span>
         </a>
@@ -99,72 +110,81 @@ function AddonLine({ firefox, chrome, stats }: { firefox?: string; chrome?: stri
 }
 
 export default function ProjectsHex({
-  addons = {},
-  stars = {},
+  addonStatsByProject = {},
+  starCountByProject = {},
 }: {
-  addons?: Record<string, FirefoxAddonStats>;
-  stars?: Record<string, number>;
+  addonStatsByProject?: Record<string, FirefoxAddonStats>;
+  starCountByProject?: Record<string, number>;
 }) {
-  const { bytes, owner, regions } = useMemo(() => build(), []);
-  const N = bytes.length;
-  const [cursor, setCursor] = useState(N);
-  const [armed, setArmed] = useState(false);
-  const [active, setActive] = useState<number | null>(null);
-  const root = useRef<HTMLDivElement>(null);
-  const raf = useRef(0);
+  const { bytes, entryIndexByByte, entryRanges } = useMemo(() => buildProjectsFile(), []);
+  const byteCount = bytes.length;
+  const [parseCursor, setParseCursor] = useState(byteCount);
+  const [isParsingAnimated, setIsParsingAnimated] = useState(false);
+  const [highlightedEntryIndex, setHighlightedEntryIndex] = useState<number | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const animationFrameRef = useRef(0);
 
   useEffect(() => {
-    const el = root.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    setArmed(true);
-    setCursor(0);
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        io.disconnect();
-        const t0 = performance.now();
-        const tick = (now: number) => {
-          const p = Math.min(1, (now - t0) / DURATION);
-          setCursor(Math.round(p * N));
-          if (p < 1) raf.current = requestAnimationFrame(tick);
-        };
-        raf.current = requestAnimationFrame(tick);
-      },
-      { threshold: 0.35 },
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf.current);
-    };
-  }, [N]);
+    const root = rootRef.current;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    setIsParsingAnimated(true);
+    setParseCursor(0);
 
-  const byteClass = (i: number) => {
-    const p = owner[i];
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        visibilityObserver.disconnect();
+        const startedAt = performance.now();
+        const moveCursor = (now: number) => {
+          const progress = Math.min(1, (now - startedAt) / PARSE_SWEEP_DURATION_IN_MS);
+          setParseCursor(Math.round(progress * byteCount));
+          if (progress < 1) animationFrameRef.current = requestAnimationFrame(moveCursor);
+        };
+        animationFrameRef.current = requestAnimationFrame(moveCursor);
+      },
+      { threshold: VISIBLE_RATIO_TO_START_PARSING },
+    );
+    visibilityObserver.observe(root);
+    return () => {
+      visibilityObserver.disconnect();
+      cancelAnimationFrame(animationFrameRef.current);
+    };
+  }, [byteCount]);
+
+  const classNameOfByte = (byteIndex: number) => {
+    const entryIndex = entryIndexByByte[byteIndex];
     return [
-      `rg ${hue(p)}`,
-      bytes[i] === 0 ? "nul" : "",
-      i < cursor ? "done" : "",
-      i === cursor ? "head" : "",
-      active !== null && p === active ? "hl" : "",
+      `rg ${colorClassOf(entryIndex)}`,
+      bytes[byteIndex] === 0 ? "nul" : "",
+      byteIndex < parseCursor ? "done" : "",
+      byteIndex === parseCursor ? "head" : "",
+      highlightedEntryIndex !== null && entryIndex === highlightedEntryIndex ? "hl" : "",
     ].join(" ");
   };
 
-  const dump = (cols: number) => (
-    <div className={`px-dump cols-${cols}`} aria-hidden="true" onPointerLeave={() => setActive(null)}>
-      {Array.from({ length: Math.ceil(N / cols) }, (_, r) => {
-        const idx = Array.from({ length: cols }, (_c, k) => r * cols + k);
+  const isBeingParsed = (entryIndex: number) =>
+    isParsingAnimated && parseCursor >= entryRanges[entryIndex].start && parseCursor < entryRanges[entryIndex].end;
+
+  const hexDump = (
+    <div className={`px-dump cols-${BYTES_PER_ROW}`} aria-hidden="true" onPointerLeave={() => setHighlightedEntryIndex(null)}>
+      {Array.from({ length: Math.ceil(byteCount / BYTES_PER_ROW) }, (_, rowIndex) => {
+        const rowOffset = rowIndex * BYTES_PER_ROW;
+        const byteIndexes = Array.from({ length: BYTES_PER_ROW }, (_unused, column) => rowOffset + column);
         return (
-          <div className="px-row" key={r}>
-            <span className="px-off">{off(r * cols)}</span>
+          <div className="px-row" key={rowOffset}>
+            <span className="px-off">{formatRowOffset(rowOffset)}</span>
             <span className="px-bytes">
-              {idx.map((i) =>
-                i < N ? (
-                  <span key={i} className={byteClass(i)} onPointerEnter={() => setActive(owner[i])}>
-                    {hex2(bytes[i])}
+              {byteIndexes.map((byteIndex) =>
+                byteIndex < byteCount ? (
+                  <span
+                    key={byteIndex}
+                    className={classNameOfByte(byteIndex)}
+                    onPointerEnter={() => setHighlightedEntryIndex(entryIndexByByte[byteIndex])}
+                  >
+                    {formatByte(bytes[byteIndex])}
                   </span>
                 ) : (
-                  <span key={i} />
+                  <span key={byteIndex} />
                 ),
               )}
             </span>
@@ -174,68 +194,67 @@ export default function ProjectsHex({
     </div>
   );
 
+  /** What every entry's list item needs to react to hover and focus. */
+  const highlightHandlers = (entryIndex: number) => ({
+    onMouseEnter: () => setHighlightedEntryIndex(entryIndex),
+    onFocus: () => setHighlightedEntryIndex(entryIndex),
+    onBlur: () => setHighlightedEntryIndex(null),
+  });
+
   return (
-    <div className="tool px-tool" ref={root} data-armed={armed || undefined}>
+    <div className="tool px-tool" ref={rootRef} data-armed={isParsingAnimated || undefined}>
       <div className="tool-bar">
         <span className="tool-title">Hex</span>
         <span className="tool-file">projects.bin</span>
         <span className="tool-stat">
-          {projects.length} picks and the rest, {N} bytes
-          {armed && cursor < N ? ", parsing…" : ""}
+          {projects.length} picks and the rest, {byteCount} bytes
+          {isParsingAnimated && parseCursor < byteCount ? ", parsing…" : ""}
         </span>
       </div>
       <div className="px-body">
-        <ol className="px-list" onMouseLeave={() => setActive(null)}>
-          {projects.map((p, i) => {
-            const rg = regions[i];
-            const parsing = armed && cursor >= rg.start && cursor < rg.end;
-            return (
-              <li
-                key={p.name}
-                className={`px-entry ${hue(i)} ${parsing ? "parsing" : ""} ${active === i ? "hl" : ""}`}
-                onMouseEnter={() => setActive(i)}
-                onFocus={() => setActive(i)}
-                onBlur={() => setActive(null)}
-              >
-                <div className="px-card">
-                  <span className="px-meta">
-                    <span className="px-kind">{p.kind}</span>
-                    {stars[p.name] ? (
-                      <span className="px-stars" title={`${stars[p.name]} stars on GitHub`}>
-                        <Star />
-                        {stars[p.name]}
-                        <span className="sr-only"> stars on GitHub</span>
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className="px-name">
-                    <a className="px-link" href={p.url}>
-                      {p.name}
-                    </a>
-                  </span>
-                  <span className="px-blurb">{p.blurb}</span>
-                  <span className="px-stack">{p.stack.join(", ")}</span>
-                  {(p.firefoxAddon || p.chromeExtension) && (
-                    <AddonLine
-                      firefox={p.firefoxAddon && `https://addons.mozilla.org/en-US/firefox/addon/${p.firefoxAddon}/`}
-                      chrome={p.chromeExtension}
-                      stats={addons[p.name]}
-                    />
-                  )}
-                </div>
-              </li>
-            );
-          })}
+        <ol className="px-list" onMouseLeave={() => setHighlightedEntryIndex(null)}>
+          {projects.map((project, projectIndex) => (
+            <li
+              key={project.name}
+              className={`px-entry ${colorClassOf(projectIndex)} ${isBeingParsed(projectIndex) ? "parsing" : ""} ${highlightedEntryIndex === projectIndex ? "hl" : ""}`}
+              {...highlightHandlers(projectIndex)}
+            >
+              <div className="px-card">
+                <span className="px-meta">
+                  <span className="px-kind">{project.kind}</span>
+                  {starCountByProject[project.name] ? (
+                    <span className="px-stars" title={`${starCountByProject[project.name]} stars on GitHub`}>
+                      <StarIcon />
+                      {starCountByProject[project.name]}
+                      <span className="sr-only"> stars on GitHub</span>
+                    </span>
+                  ) : null}
+                </span>
+                <span className="px-name">
+                  <a className="px-link" href={project.url}>
+                    {project.name}
+                  </a>
+                </span>
+                <span className="px-blurb">{project.blurb}</span>
+                <span className="px-stack">{project.stack.join(", ")}</span>
+                {(project.firefoxAddon || project.chromeExtension) && (
+                  <ExtensionLinks
+                    firefoxUrl={project.firefoxAddon && `https://addons.mozilla.org/en-US/firefox/addon/${project.firefoxAddon}/`}
+                    chromeUrl={project.chromeExtension}
+                    firefoxStats={addonStatsByProject[project.name]}
+                  />
+                )}
+              </div>
+            </li>
+          ))}
           <li
-            className={`px-entry px-more k-more ${armed && cursor >= regions[projects.length].start && cursor < N ? "parsing" : ""} ${active === projects.length ? "hl" : ""}`}
-            onMouseEnter={() => setActive(projects.length)}
-            onFocus={() => setActive(projects.length)}
-            onBlur={() => setActive(null)}
+            className={`px-entry px-more k-more ${isBeingParsed(MORE_ON_GITHUB_ENTRY_INDEX) ? "parsing" : ""} ${highlightedEntryIndex === MORE_ON_GITHUB_ENTRY_INDEX ? "hl" : ""}`}
+            {...highlightHandlers(MORE_ON_GITHUB_ENTRY_INDEX)}
           >
             <div className="px-card">
               <span className="px-name">
                 <a className="px-link" href={`${profile.links.github}?tab=repositories`}>
-                  {MORE}
+                  {MORE_ON_GITHUB_LABEL}
                 </a>
               </span>
               <span className="px-blurb">Tools, experiments, Stream Deck plugins and reverse engineering notes.</span>
@@ -243,7 +262,7 @@ export default function ProjectsHex({
           </li>
         </ol>
         <div className="px-dump-wrap" aria-hidden="true">
-          {dump(8)}
+          {hexDump}
           <p className="px-legend">Hover a byte to find its project.</p>
         </div>
       </div>

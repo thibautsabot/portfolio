@@ -1,5 +1,6 @@
 // Everything personal on the site lives here. Edit this file to update the content.
 
+const githubUsername = "thibautsabot";
 const chessComUsername = "ginjiban";
 
 export const profile = {
@@ -10,9 +11,10 @@ export const profile = {
   pitch:
     "I build large React and Next.js frontends, keep them fast, and help the teams that work on them ship with confidence.",
   email: "thibaut.sabot+portfolio@protonmail.com",
+  githubUsername,
   chessComUsername,
   links: {
-    github: "https://github.com/thibautsabot",
+    github: `https://github.com/${githubUsername}`,
     chessCom: `https://www.chess.com/member/${chessComUsername}`,
     linkedin: "https://www.linkedin.com/in/thibaut-sabot-2a133788/",
     x: "https://x.com/thibautsabot",
@@ -145,29 +147,17 @@ export const career: Role[] = [
   },
 ];
 
-export type Contribution = { repo: string; title: string; url: string; year: number };
-
-export const contributions: Contribution[] = [
-  { repo: "vercel/next.js", title: "Add ESLint rule to prevent importing next/server outside of middleware", url: "https://github.com/vercel/next.js/pull/30973", year: 2021 },
-  { repo: "vercel/next.js", title: "Don't use yarn if a package-lock.json file is found", url: "https://github.com/vercel/next.js/pull/31926", year: 2022 },
-  { repo: "vercel/next.js", title: "Ignore .d.ts files inside the pages folder", url: "https://github.com/vercel/next.js/pull/30728", year: 2022 },
-  { repo: "vercel/next.js", title: "Fix no-server-import-in-page for subfolder middleware", url: "https://github.com/vercel/next.js/pull/32139", year: 2021 },
-  { repo: "jest-community/jest-extended", title: "Add the toHaveBeenCalledOnceWith matcher", url: "https://github.com/jest-community/jest-extended/pull/430", year: 2022 },
-  { repo: "strophe/strophejs", title: "Export node and default modules", url: "https://github.com/strophe/strophejs/pull/712", year: 2024 },
-  { repo: "istanbuljs/babel-plugin-istanbul", title: "Update dependencies", url: "https://github.com/istanbuljs/babel-plugin-istanbul/pull/292", year: 2024 },
-  { repo: "excalidraw/excalidraw", title: "Add French translation", url: "https://github.com/excalidraw/excalidraw/pull/522", year: 2020 },
-  { repo: "renke/import-sort", title: "Support an import-sort-ignore comment", url: "https://github.com/renke/import-sort/pull/77", year: 2019 },
+/** Pull requests of mine merged into other people's projects. */
+export const upstreamContributions: { repo: string; mergedPullRequests: number }[] = [
+  { repo: "vercel/next.js", mergedPullRequests: 9 },
+  { repo: "jest-community/jest-extended", mergedPullRequests: 1 },
+  { repo: "strophe/strophejs", mergedPullRequests: 1 },
+  { repo: "istanbuljs/babel-plugin-istanbul", mergedPullRequests: 1 },
+  { repo: "excalidraw/excalidraw", mergedPullRequests: 1 },
+  { repo: "renke/import-sort", mergedPullRequests: 1 },
 ];
 
-export const nextjsPrCount = 9;
-
-/** Merged PRs per upstream repo. Only some Next.js PRs are listed above, so it uses the real total. */
-export function mergedPrCounts(): { repo: string; count: number }[] {
-  const counts = new Map<string, number>();
-  for (const c of contributions) counts.set(c.repo, (counts.get(c.repo) ?? 0) + 1);
-  counts.set("vercel/next.js", nextjsPrCount);
-  return [...counts].map(([repo, count]) => ({ repo, count }));
-}
+export const nextjsMergedPullRequests = upstreamContributions[0].mergedPullRequests;
 
 export type Project = {
   name: string;
@@ -217,3 +207,7 @@ export const projects: Project[] = [
     stars: 26,
   },
 ];
+
+/** The repository URL of one of the projects above, or my GitHub profile when there is no such project. */
+export const getProjectUrl = (projectName: string) =>
+  projects.find((project) => project.name === projectName)?.url ?? profile.links.github;

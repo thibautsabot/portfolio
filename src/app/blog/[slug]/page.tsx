@@ -9,7 +9,7 @@ import { profile } from "@/content";
 type Params = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return getPosts().map((p) => ({ slug: p.slug }));
+  return getPosts().map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -25,15 +25,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-const components = {
-  h1: ({ children, ...p }: React.ComponentProps<"h2">) => <h2 {...p}>{children}</h2>,
-  a: ({ href = "", children, ...p }: React.ComponentProps<"a">) =>
+/** How the MDX of a post is rendered: its top-level heading becomes an h2 (the page already has an h1), and links are
+ *  internal (client-side navigation) or external (opened safely). */
+const mdxComponents = {
+  h1: ({ children, ...props }: React.ComponentProps<"h2">) => <h2 {...props}>{children}</h2>,
+  a: ({ href = "", children, ...props }: React.ComponentProps<"a">) =>
     href.startsWith("/") ? (
-      <Link href={href} {...p}>
+      <Link href={href} {...props}>
         {children}
       </Link>
     ) : (
-      <a href={href} rel="noopener noreferrer" {...p}>
+      <a href={href} rel="noopener noreferrer" {...props}>
         {children}
       </a>
     ),
@@ -60,7 +62,7 @@ export default async function Post({ params }: Params) {
         </p>
       </header>
       <div className="prose article-body">
-        <MDXRemote source={post.content} components={components} />
+        <MDXRemote source={post.content} components={mdxComponents} />
       </div>
     </main>
   );

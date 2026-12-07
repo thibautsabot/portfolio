@@ -10,9 +10,10 @@ import styles from "./HookDemo.module.css";
  */
 
 const MAX_HEALTH = 100;
-const DAMAGE = 25;
+const DAMAGE_PER_HIT = 25;
+const LOG_LENGTH = 4;
 
-const AGENT = [
+const AGENT_SOURCE_LINES = [
   'Il2Cpp.perform(() => {',
   '  const Player = Il2Cpp.domain',
   '    .assembly("Assembly-CSharp").image.class("Player");',
@@ -24,29 +25,31 @@ const AGENT = [
   '});',
 ];
 
-type Entry = { id: number; text: string; hooked: boolean };
+type LogEntry = { id: number; text: string; wasHooked: boolean };
 
 export function HookDemo() {
   const [health, setHealth] = useState(MAX_HEALTH);
-  const [hooked, setHooked] = useState(false);
-  const [log, setLog] = useState<Entry[]>([]);
+  const [isHookAttached, setIsHookAttached] = useState(false);
+  const [logEntries, setLogEntries] = useState<LogEntry[]>([]);
 
-  const say = (text: string, isHooked: boolean) =>
-    setLog((prev) => [{ id: (prev[0]?.id ?? 0) + 1, text, hooked: isHooked }, ...prev].slice(0, 4));
+  /** Newest first, and only the latest few. */
+  const addLogEntry = (text: string, wasHooked: boolean) =>
+    setLogEntries((previous) => [{ id: (previous[0]?.id ?? 0) + 1, text, wasHooked }, ...previous].slice(0, LOG_LENGTH));
 
-  const hit = () => {
-    if (hooked) {
-      say(`Player.TakeDamage(${DAMAGE}) → hook calls it with 0. Health stays at ${health}.`, true);
+  const takeHit = () => {
+    if (isHookAttached) {
+      addLogEntry(`Player.TakeDamage(${DAMAGE_PER_HIT}) → hook calls it with 0. Health stays at ${health}.`, true);
       return;
     }
-    const next = Math.max(0, health - DAMAGE);
-    setHealth(next);
-    say(next === 0 ? `Player.TakeDamage(${DAMAGE}) → health 0. Game over.` : `Player.TakeDamage(${DAMAGE}) → health ${next}.`, false);
+    const remainingHealth = Math.max(0, health - DAMAGE_PER_HIT);
+    setHealth(remainingHealth);
+    const outcome = remainingHealth === 0 ? "health 0. Game over." : `health ${remainingHealth}.`;
+    addLogEntry(`Player.TakeDamage(${DAMAGE_PER_HIT}) → ${outcome}`, false);
   };
 
-  const reset = () => {
+  const restartGame = () => {
     setHealth(MAX_HEALTH);
-    setLog([]);
+    setLogEntries([]);
   };
 
   return (
@@ -61,33 +64,33 @@ export function HookDemo() {
             health: <strong>{health}</strong>
           </p>
           <div className={styles.row}>
-            <button type="button" className={styles.button} onClick={hit} disabled={health === 0}>
-              Take a hit (−{DAMAGE})
+            <button type="button" className={styles.button} onClick={takeHit} disabled={health === 0}>
+              Take a hit (−{DAMAGE_PER_HIT})
             </button>
-            <button type="button" className={styles.button} onClick={reset} disabled={health === MAX_HEALTH && log.length === 0}>
+            <button type="button" className={styles.button} onClick={restartGame} disabled={health === MAX_HEALTH && logEntries.length === 0}>
               Restart
             </button>
           </div>
         </div>
 
-        <div className={`${styles.panel} ${hooked ? styles.attached : ""}`}>
+        <div className={`${styles.panel} ${isHookAttached ? styles.attached : ""}`}>
           <p className={styles.title}>agent.js (Frida)</p>
           <pre className={styles.code}>
-            <code>{AGENT.join("\n")}</code>
+            <code>{AGENT_SOURCE_LINES.join("\n")}</code>
           </pre>
           <div className={styles.row}>
-            <button type="button" className={styles.button} aria-pressed={hooked} onClick={() => setHooked(!hooked)}>
-              {hooked ? "Detach the hook" : "Attach the hook"}
+            <button type="button" className={styles.button} aria-pressed={isHookAttached} onClick={() => setIsHookAttached(!isHookAttached)}>
+              {isHookAttached ? "Detach the hook" : "Attach the hook"}
             </button>
           </div>
         </div>
       </div>
 
       <ul className={styles.log} aria-live="polite" aria-label="Game log">
-        {log.length === 0 && <li className={styles.empty}>Take a hit, then attach the hook and take it again.</li>}
-        {log.map((e) => (
-          <li key={e.id} className={e.hooked ? styles.hooked : undefined}>
-            {e.text}
+        {logEntries.length === 0 && <li className={styles.empty}>Take a hit, then attach the hook and take it again.</li>}
+        {logEntries.map((entry) => (
+          <li key={entry.id} className={entry.wasHooked ? styles.hooked : undefined}>
+            {entry.text}
           </li>
         ))}
       </ul>

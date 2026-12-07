@@ -6,7 +6,7 @@ export const size = ogSize;
 export const contentType = "image/png";
 
 export function generateStaticParams() {
-  return getPosts().map((p) => ({ slug: p.slug }));
+  return getPosts().map((post) => ({ slug: post.slug }));
 }
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {

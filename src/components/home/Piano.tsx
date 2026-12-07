@@ -4,156 +4,204 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { vars } from "@/lib/css";
 import styles from "./Piano.module.css";
 
-/* A tiny chromatic keyboard, synthesized locally using the Web Audio API. */
-const NOTES = [
-  { name: "C4", midi: 60, black: false, slot: 0 },
-  { name: "C♯4", midi: 61, black: true, slot: 1 },
-  { name: "D4", midi: 62, black: false, slot: 1 },
-  { name: "D♯4", midi: 63, black: true, slot: 2 },
-  { name: "E4", midi: 64, black: false, slot: 2 },
-  { name: "F4", midi: 65, black: false, slot: 3 },
-  { name: "F♯4", midi: 66, black: true, slot: 4 },
-  { name: "G4", midi: 67, black: false, slot: 4 },
-  { name: "G♯4", midi: 68, black: true, slot: 5 },
-  { name: "A4", midi: 69, black: false, slot: 5 },
-  { name: "A♯4", midi: 70, black: true, slot: 6 },
-  { name: "B4", midi: 71, black: false, slot: 6 },
-  { name: "C5", midi: 72, black: false, slot: 7 },
+/** A tiny chromatic keyboard, synthesized locally with the Web Audio API. */
+
+type PianoKey = {
+  label: string;
+  midiNumber: number;
+  isBlack: boolean;
+  /** Where the key sits, counted in white keys from the left. A black key sits on the line between two white keys. */
+  position: number;
+};
+
+const PIANO_KEYS: PianoKey[] = [
+  { label: "C4", midiNumber: 60, isBlack: false, position: 0 },
+  { label: "C♯4", midiNumber: 61, isBlack: true, position: 1 },
+  { label: "D4", midiNumber: 62, isBlack: false, position: 1 },
+  { label: "D♯4", midiNumber: 63, isBlack: true, position: 2 },
+  { label: "E4", midiNumber: 64, isBlack: false, position: 2 },
+  { label: "F4", midiNumber: 65, isBlack: false, position: 3 },
+  { label: "F♯4", midiNumber: 66, isBlack: true, position: 4 },
+  { label: "G4", midiNumber: 67, isBlack: false, position: 4 },
+  { label: "G♯4", midiNumber: 68, isBlack: true, position: 5 },
+  { label: "A4", midiNumber: 69, isBlack: false, position: 5 },
+  { label: "A♯4", midiNumber: 70, isBlack: true, position: 6 },
+  { label: "B4", midiNumber: 71, isBlack: false, position: 6 },
+  { label: "C5", midiNumber: 72, isBlack: false, position: 7 },
 ];
 
-/** Ode to Joy (Beethoven, public domain): [midi, beats]. */
+const KEY_PRESS_DURATION_IN_SECONDS = 0.75;
+const ATTACK_DURATION_IN_SECONDS = 0.012;
+const SILENT_GAIN = 0.0001; // an exponential ramp cannot start or end at exactly 0
+const LOUDEST_GAIN = 0.12;
+const MAX_MELODY_NOTE_DURATION_IN_SECONDS = 0.9;
+
+type MelodyNote = { midiNumber: number; beats: number };
+
+/** Ode to Joy (Beethoven, public domain). */
 const MELODY = {
   title: "Ode to Joy",
-  beat: 0.4, // seconds
+  secondsPerBeat: 0.3,
   notes: [
     [64, 1], [64, 1], [65, 1], [67, 1], [67, 1], [65, 1], [64, 1], [62, 1],
     [60, 1], [60, 1], [62, 1], [64, 1], [64, 1.5], [62, 0.5], [62, 2],
-  ],
-} as const;
+    [60, 1], [60, 1], [62, 1], [64, 1], [64, 1.5], [62, 0.5], [62, 2],
+  ].map(([midiNumber, beats]): MelodyNote => ({ midiNumber, beats })),
+};
+
+const frequencyOf = (midiNumber: number) => 440 * 2 ** ((midiNumber - 69) / 12); // A4 (midi 69) is 440 Hz
 
 export function Piano() {
-  const audio = useRef<AudioContext | null>(null);
-  const voices = useRef<OscillatorNode[]>([]);
-  const timers = useRef<number[]>([]);
-  const [lit, setLit] = useState<number | null>(null);
-  const [playing, setPlaying] = useState(false);
-  const [error, setError] = useState(false);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const playingOscillatorsRef = useRef<OscillatorNode[]>([]);
+  const melodyTimeoutsRef = useRef<number[]>([]);
+  const [litMidiNumber, setLitMidiNumber] = useState<number | null>(null);
+  const [isMelodyPlaying, setIsMelodyPlaying] = useState(false);
+  const [isAudioUnavailable, setIsAudioUnavailable] = useState(false);
 
-  const cancel = useCallback(() => {
-    timers.current.forEach(window.clearTimeout);
-    timers.current = [];
-    voices.current.forEach((v) => {
+  /** Silences everything that is sounding or scheduled. */
+  const cancelSound = useCallback(() => {
+    melodyTimeoutsRef.current.forEach(window.clearTimeout);
+    melodyTimeoutsRef.current = [];
+    playingOscillatorsRef.current.forEach((oscillator) => {
       try {
-        v.stop();
+        oscillator.stop();
       } catch {
         // already stopped
       }
     });
-    voices.current = [];
+    playingOscillatorsRef.current = [];
   }, []);
 
-  useEffect(() => () => {
-    cancel();
-    if (audio.current) {
-      void audio.current.close().catch(() => undefined);
-      audio.current = null;
-    }
-  }, [cancel]);
+  useEffect(
+    () => () => {
+      cancelSound();
+      if (audioContextRef.current) {
+        void audioContextRef.current.close().catch(() => undefined);
+        audioContextRef.current = null;
+      }
+    },
+    [cancelSound],
+  );
 
-  const context = async () => {
-    const c = audio.current ?? new AudioContext();
-    audio.current = c;
-    if (c.state === "suspended") await c.resume();
-    return c.state === "closed" ? null : c;
+  /** Browsers only let audio start after a user gesture, so the context is created on the first click. */
+  const getAudioContext = async () => {
+    const audioContext = audioContextRef.current ?? new AudioContext();
+    audioContextRef.current = audioContext;
+    if (audioContext.state === "suspended") await audioContext.resume();
+    return audioContext.state === "closed" ? null : audioContext;
   };
 
-  /** Schedule one note on the audio clock. */
-  const voice = (c: AudioContext, midi: number, when: number, length: number) => {
-    const gain = c.createGain();
-    const oscillator = c.createOscillator();
+  /** Schedules one note on the audio clock: a soft attack, then a fade out. */
+  const scheduleNote = (audioContext: AudioContext, midiNumber: number, startTime: number, durationInSeconds: number) => {
+    const gain = audioContext.createGain();
+    const oscillator = audioContext.createOscillator();
     oscillator.type = "triangle";
-    oscillator.frequency.value = 440 * 2 ** ((midi - 69) / 12);
-    gain.gain.setValueAtTime(0.0001, when);
-    gain.gain.exponentialRampToValueAtTime(0.12, when + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, when + length);
-    oscillator.connect(gain).connect(c.destination);
+    oscillator.frequency.value = frequencyOf(midiNumber);
+    gain.gain.setValueAtTime(SILENT_GAIN, startTime);
+    gain.gain.exponentialRampToValueAtTime(LOUDEST_GAIN, startTime + ATTACK_DURATION_IN_SECONDS);
+    gain.gain.exponentialRampToValueAtTime(SILENT_GAIN, startTime + durationInSeconds);
+    oscillator.connect(gain).connect(audioContext.destination);
     oscillator.onended = () => {
       oscillator.disconnect();
       gain.disconnect();
-      voices.current = voices.current.filter((v) => v !== oscillator);
+      playingOscillatorsRef.current = playingOscillatorsRef.current.filter((playing) => playing !== oscillator);
     };
-    oscillator.start(when);
-    oscillator.stop(when + length + 0.05);
-    voices.current.push(oscillator);
+    oscillator.start(startTime);
+    oscillator.stop(startTime + durationInSeconds + 0.05);
+    playingOscillatorsRef.current.push(oscillator);
   };
 
-  const play = async (note: (typeof NOTES)[number]) => {
+  const playKey = async (key: PianoKey) => {
     try {
-      const c = await context();
-      if (!c) return;
-      voice(c, note.midi, c.currentTime, 0.75);
-      setError(false);
+      const audioContext = await getAudioContext();
+      if (!audioContext) return;
+      scheduleNote(audioContext, key.midiNumber, audioContext.currentTime, KEY_PRESS_DURATION_IN_SECONDS);
+      setIsAudioUnavailable(false);
     } catch {
-      setError(true);
+      setIsAudioUnavailable(true);
     }
   };
 
-  const finish = () => {
-    setPlaying(false);
-    setLit(null);
-  };
-  const stop = () => {
-    cancel();
-    finish();
+  const markMelodyAsFinished = () => {
+    setIsMelodyPlaying(false);
+    setLitMidiNumber(null);
   };
 
+  const stopMelody = () => {
+    cancelSound();
+    markMelodyAsFinished();
+  };
+
+  /** Plays the melody on the audio clock, and lights each key with timers that follow the same schedule. */
   const playMelody = async () => {
-    if (playing) return stop();
+    if (isMelodyPlaying) return stopMelody();
     try {
-      const c = await context();
-      if (!c) return;
-      setError(false);
-      setPlaying(true);
-      let at = 0;
-      MELODY.notes.forEach(([midi, beats], k) => {
-        const length = beats * MELODY.beat;
-        voice(c, midi, c.currentTime + at, Math.min(length * 1.2, 0.9));
-        const last = k === MELODY.notes.length - 1;
-        timers.current.push(
-          window.setTimeout(() => setLit(midi), at * 1000),
-          window.setTimeout(() => (last ? finish() : setLit(null)), (at + length) * 1000 - 40),
+      const audioContext = await getAudioContext();
+      if (!audioContext) return;
+      setIsAudioUnavailable(false);
+      setIsMelodyPlaying(true);
+
+      let secondsFromStart = 0;
+      MELODY.notes.forEach(({ midiNumber, beats }, noteIndex) => {
+        const noteDuration = beats * MELODY.secondsPerBeat;
+        const isLastNote = noteIndex === MELODY.notes.length - 1;
+        scheduleNote(
+          audioContext,
+          midiNumber,
+          audioContext.currentTime + secondsFromStart,
+          Math.min(noteDuration * 1.2, MAX_MELODY_NOTE_DURATION_IN_SECONDS),
         );
-        at += length;
+        melodyTimeoutsRef.current.push(
+          window.setTimeout(() => setLitMidiNumber(midiNumber), secondsFromStart * 1000),
+          window.setTimeout(() => (isLastNote ? markMelodyAsFinished() : setLitMidiNumber(null)), (secondsFromStart + noteDuration) * 1000 - 40),
+        );
+        secondsFromStart += noteDuration;
       });
     } catch {
-      setError(true);
-      setPlaying(false);
+      setIsAudioUnavailable(true);
+      setIsMelodyPlaying(false);
     }
   };
+
+  const statusMessage = isAudioUnavailable
+    ? "Audio is unavailable in this browser."
+    : isMelodyPlaying
+      ? `Playing ${MELODY.title}…`
+      : "Play a note, or let me play a tune. Sound is generated in your browser.";
 
   return (
     <div className={styles.demo}>
       <div className={styles.keyboard} role="group" aria-label="Playable piano keyboard">
-        {NOTES.map((note) => (
+        {PIANO_KEYS.map((key) => (
           <button
-            key={note.midi}
+            key={key.midiNumber}
             type="button"
-            className={`${note.black ? styles.blackKey : styles.whiteKey} ${lit === note.midi ? styles.lit : ""}`}
-            style={vars({ "--position": note.slot })}
-            aria-label={`Play ${note.name}`}
-            onClick={() => { void play(note); }}
+            className={`${key.isBlack ? styles.blackKey : styles.whiteKey} ${litMidiNumber === key.midiNumber ? styles.lit : ""}`}
+            style={vars({ "--position": key.position })}
+            aria-label={`Play ${key.label}`}
+            onClick={() => {
+              void playKey(key);
+            }}
           >
-            <span>{note.name}</span>
+            <span>{key.label}</span>
           </button>
         ))}
       </div>
       <div className={styles.tune}>
-        <button type="button" className={styles.tuneButton} aria-pressed={playing} onClick={() => { void playMelody(); }}>
-          {playing ? "Stop" : `Play “${MELODY.title}”`}
+        <button
+          type="button"
+          className={styles.tuneButton}
+          aria-pressed={isMelodyPlaying}
+          onClick={() => {
+            void playMelody();
+          }}
+        >
+          {isMelodyPlaying ? "Stop" : `Play “${MELODY.title}”`}
         </button>
       </div>
       <p className={styles.note} aria-live="polite">
-        {error ? "Audio is unavailable in this browser." : playing ? `Playing ${MELODY.title}…` : "Play a note, or let me play a tune. Sound is generated in your browser."}
+        {statusMessage}
       </p>
     </div>
   );

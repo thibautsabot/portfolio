@@ -3,73 +3,93 @@
 import { useEffect, useState } from "react";
 
 type LayoutShiftEntry = PerformanceEntry & { value: number; hadRecentInput: boolean };
-const isLayoutShift = (e: PerformanceEntry): e is LayoutShiftEntry => "value" in e && "hadRecentInput" in e;
+const isLayoutShift = (entry: PerformanceEntry): entry is LayoutShiftEntry => "value" in entry && "hadRecentInput" in entry;
 
-type Vitals = { ttfb?: number; fcp?: number; lcp?: number; cls?: number };
+type WebVitals = {
+  timeToFirstByte?: number;
+  firstContentfulPaint?: number;
+  largestContentfulPaint?: number;
+  cumulativeLayoutShift?: number;
+};
 
-const rate = (v: number | undefined, good: number, poor: number) =>
-  v === undefined ? "" : v <= good ? "good" : v <= poor ? "ok" : "poor";
+type Rating = "good" | "ok" | "poor" | "";
+
+/** The thresholds of Google's Core Web Vitals: up to `good` is good, up to `poor` needs improvement, beyond is poor. */
+const rate = (value: number | undefined, good: number, poor: number): Rating => {
+  if (value === undefined) return "";
+  if (value <= good) return "good";
+  return value <= poor ? "ok" : "poor";
+};
+
+const formatDuration = (milliseconds: number) =>
+  milliseconds >= 1000 ? `${(milliseconds / 1000).toFixed(2)} s` : `${Math.round(milliseconds)} ms`;
 
 /** Real Core Web Vitals for this visit, measured in the reader's browser. */
 export default function Vitals() {
-  const [v, setV] = useState<Vitals>({ cls: 0 });
+  const [vitals, setVitals] = useState<WebVitals>({ cumulativeLayoutShift: 0 });
 
   useEffect(() => {
     const observers: PerformanceObserver[] = [];
-    const observe = (type: string, cb: (entries: PerformanceEntryList) => void) => {
+
+    const observe = (entryType: string, onEntries: (entries: PerformanceEntryList) => void) => {
       try {
-        const po = new PerformanceObserver((list) => cb(list.getEntries()));
-        po.observe({ type, buffered: true });
-        observers.push(po);
+        const observer = new PerformanceObserver((list) => onEntries(list.getEntries()));
+        observer.observe({ type: entryType, buffered: true });
+        observers.push(observer);
       } catch {
-        // Entry type not supported in this browser.
+        // This entry type is not supported in this browser.
       }
     };
 
-    observe("navigation", (es) => {
-      const nav = es.find((e): e is PerformanceNavigationTiming => e instanceof PerformanceNavigationTiming);
-      if (nav) setV((s) => ({ ...s, ttfb: nav.responseStart }));
-    });
-    observe("paint", (es) => {
-      const e = es.find((x) => x.name === "first-contentful-paint");
-      if (e) setV((s) => ({ ...s, fcp: e.startTime }));
-    });
-    observe("largest-contentful-paint", (es) => {
-      const last = es[es.length - 1];
-      if (last) setV((s) => ({ ...s, lcp: last.startTime }));
-    });
-    let cls = 0;
-    observe("layout-shift", (es) => {
-      for (const e of es) {
-        if (isLayoutShift(e) && !e.hadRecentInput) cls += e.value;
-      }
-      setV((s) => ({ ...s, cls }));
+    observe("navigation", (entries) => {
+      const navigation = entries.find((entry): entry is PerformanceNavigationTiming => entry instanceof PerformanceNavigationTiming);
+      if (navigation) setVitals((previous) => ({ ...previous, timeToFirstByte: navigation.responseStart }));
     });
 
-    return () => observers.forEach((o) => o.disconnect());
+    observe("paint", (entries) => {
+      const firstContentfulPaint = entries.find((entry) => entry.name === "first-contentful-paint");
+      if (firstContentfulPaint) setVitals((previous) => ({ ...previous, firstContentfulPaint: firstContentfulPaint.startTime }));
+    });
+
+    observe("largest-contentful-paint", (entries) => {
+      const latestCandidate = entries[entries.length - 1];
+      if (latestCandidate) setVitals((previous) => ({ ...previous, largestContentfulPaint: latestCandidate.startTime }));
+    });
+
+    let cumulativeLayoutShift = 0;
+    observe("layout-shift", (entries) => {
+      for (const entry of entries) {
+        // Shifts right after a click or a key press are expected, so they do not count.
+        if (isLayoutShift(entry) && !entry.hadRecentInput) cumulativeLayoutShift += entry.value;
+      }
+      setVitals((previous) => ({ ...previous, cumulativeLayoutShift }));
+    });
+
+    return () => observers.forEach((observer) => observer.disconnect());
   }, []);
 
-  const items = [
-    { label: "TTFB", value: v.ttfb, fmt: ms, r: rate(v.ttfb, 800, 1800) },
-    { label: "FCP", value: v.fcp, fmt: ms, r: rate(v.fcp, 1800, 3000) },
-    { label: "LCP", value: v.lcp, fmt: ms, r: rate(v.lcp, 2500, 4000) },
-    { label: "CLS", value: v.cls, fmt: (n: number) => n.toFixed(3), r: rate(v.cls, 0.1, 0.25) },
+  const metrics = [
+    { label: "TTFB", value: vitals.timeToFirstByte, format: formatDuration, rating: rate(vitals.timeToFirstByte, 800, 1800) },
+    { label: "FCP", value: vitals.firstContentfulPaint, format: formatDuration, rating: rate(vitals.firstContentfulPaint, 1800, 3000) },
+    { label: "LCP", value: vitals.largestContentfulPaint, format: formatDuration, rating: rate(vitals.largestContentfulPaint, 2500, 4000) },
+    {
+      label: "CLS",
+      value: vitals.cumulativeLayoutShift,
+      format: (score: number) => score.toFixed(3),
+      rating: rate(vitals.cumulativeLayoutShift, 0.1, 0.25),
+    },
   ];
 
   return (
     <div className="vitals">
       <dl>
-        {items.map((i) => (
-          <div key={i.label} className={`vital ${i.r}`}>
-            <dt>{i.label}</dt>
-            <dd>{i.value === undefined ? "…" : i.fmt(i.value)}</dd>
+        {metrics.map((metric) => (
+          <div key={metric.label} className={`vital ${metric.rating}`}>
+            <dt>{metric.label}</dt>
+            <dd>{metric.value === undefined ? "…" : metric.format(metric.value)}</dd>
           </div>
         ))}
       </dl>
     </div>
   );
-}
-
-function ms(n: number) {
-  return n >= 1000 ? `${(n / 1000).toFixed(2)} s` : `${Math.round(n)} ms`;
 }

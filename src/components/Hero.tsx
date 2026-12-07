@@ -3,7 +3,6 @@ import ContactLinks from "@/components/ContactLinks";
 import NetworkPanel from "@/components/NetworkPanel";
 import { profile } from "@/content";
 
-/** Server-rendered intro; only the Network panel next to it is a client component. */
 export default function Hero() {
   return (
     <section className="hero" aria-label="Introduction">

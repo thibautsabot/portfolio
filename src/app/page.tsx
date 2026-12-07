@@ -6,35 +6,32 @@ import UpstreamLinks from "@/components/UpstreamLinks";
 import PostList from "@/components/PostList";
 import ProjectsHex from "@/components/home/ProjectsHex";
 import WorkGraph from "@/components/home/WorkGraph";
-import { about, mergedPrCounts, profile, projects } from "@/content";
-import { getFirefoxAddonStats, type FirefoxAddonStats } from "@/lib/firefox-addon";
+import { about, profile, projects, upstreamContributions } from "@/content";
 import { getGithubStarCount } from "@/lib/github-stars";
+import { getFirefoxAddonStats, type FirefoxAddonStats } from "@/lib/firefox-addon";
 import { getPosts } from "@/lib/posts";
 
-// One chip per upstream repo, linking to the merged PRs there.
-function upstream() {
-  return mergedPrCounts().map(({ repo, count }) => ({
-    repo,
-    count,
-    href: `https://github.com/${repo}/pulls?q=is%3Apr+is%3Amerged+author%3Athibautsabot`,
-  }));
-}
+/** One chip per upstream repository, linking to my merged pull requests there. */
+const upstreamChips = upstreamContributions.map(({ repo, mergedPullRequests }) => ({
+  repo,
+  mergedPullRequests,
+  href: `https://github.com/${repo}/pulls?q=is%3Apr+is%3Amerged+author%3A${profile.githubUsername}`,
+}));
 
 export default async function Home() {
   const posts = getPosts();
   // Live numbers, keyed by project name. Each one is cached for a day.
-  const addons: Record<string, FirefoxAddonStats> = {};
-  const stars: Record<string, number> = {};
+  const addonStatsByProject: Record<string, FirefoxAddonStats> = {};
+  const starCountByProject: Record<string, number> = {};
   await Promise.all(
-    projects.map(async (p) => {
-      const stats = p.firefoxAddon ? await getFirefoxAddonStats(p.firefoxAddon) : null;
-      if (stats) addons[p.name] = stats;
+    projects.map(async (project) => {
+      const addonStats = project.firefoxAddon ? await getFirefoxAddonStats(project.firefoxAddon) : null;
+      if (addonStats) addonStatsByProject[project.name] = addonStats;
 
       // Only the projects with a fallback count show stars. If GitHub cannot be reached, that count is shown.
-      if (p.stars !== undefined) stars[p.name] = (await getGithubStarCount(p.url)) ?? p.stars;
+      if (project.stars !== undefined) starCountByProject[project.name] = (await getGithubStarCount(project.url)) ?? project.stars;
     }),
   );
-
   return (
     <>
       <Hero />
@@ -43,8 +40,8 @@ export default async function Home() {
         <section aria-labelledby="about-h" className="block">
           <h2 id="about-h">About</h2>
           <div className="prose">
-            {about.map((p) => (
-              <p key={p.slice(0, 20)}>{p}</p>
+            {about.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
             ))}
             <ul className="facts">
               <li>
@@ -72,11 +69,11 @@ export default async function Home() {
 
         <section aria-labelledby="projects-h" className="block" id="projects">
           <h2 id="projects-h">Projects</h2>
-          <ProjectsHex addons={addons} stars={stars} />
+          <ProjectsHex addonStatsByProject={addonStatsByProject} starCountByProject={starCountByProject} />
           <div className="upstream">
             <h3>Merged upstream</h3>
             <p>Fixes I sent to the tools I use every day.</p>
-            <UpstreamLinks items={upstream()} />
+            <UpstreamLinks chips={upstreamChips} />
           </div>
         </section>
 
