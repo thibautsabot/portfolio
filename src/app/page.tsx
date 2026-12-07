@@ -7,7 +7,8 @@ import PostList from "@/components/PostList";
 import ProjectsHex from "@/components/home/ProjectsHex";
 import WorkGraph from "@/components/home/WorkGraph";
 import { about, mergedPrCounts, profile, projects } from "@/content";
-import { getAddonStats, type AddonStats } from "@/lib/amo";
+import { getFirefoxAddonStats, type FirefoxAddonStats } from "@/lib/firefox-addon";
+import { getGithubStarCount } from "@/lib/github-stars";
 import { getPosts } from "@/lib/posts";
 
 // One chip per upstream repo, linking to the merged PRs there.
@@ -21,12 +22,16 @@ function upstream() {
 
 export default async function Home() {
   const posts = getPosts();
-  // Live add-on stats, keyed by project name.
-  const addons: Record<string, AddonStats> = {};
+  // Live numbers, keyed by project name. Each one is cached for a day.
+  const addons: Record<string, FirefoxAddonStats> = {};
+  const stars: Record<string, number> = {};
   await Promise.all(
     projects.map(async (p) => {
-      const stats = p.firefoxAddon ? await getAddonStats(p.firefoxAddon) : null;
+      const stats = p.firefoxAddon ? await getFirefoxAddonStats(p.firefoxAddon) : null;
       if (stats) addons[p.name] = stats;
+
+      // Only the projects with a fallback count show stars. If GitHub cannot be reached, that count is shown.
+      if (p.stars !== undefined) stars[p.name] = (await getGithubStarCount(p.url)) ?? p.stars;
     }),
   );
 
@@ -67,7 +72,7 @@ export default async function Home() {
 
         <section aria-labelledby="projects-h" className="block" id="projects">
           <h2 id="projects-h">Projects</h2>
-          <ProjectsHex addons={addons} />
+          <ProjectsHex addons={addons} stars={stars} />
           <div className="upstream">
             <h3>Merged upstream</h3>
             <p>Fixes I sent to the tools I use every day.</p>

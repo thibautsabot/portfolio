@@ -1,5 +1,7 @@
 "use client";
 
+import { THEME_STORAGE_KEY } from "@/lib/before-first-paint";
+
 /** Switches between light and dark. Until it is used, the theme follows the system (see globals.css). */
 export default function ThemeToggle() {
   const toggle = () => {
@@ -8,7 +10,7 @@ export default function ThemeToggle() {
     const next = dark ? "light" : "dark";
     root.dataset.theme = next;
     try {
-      localStorage.setItem("theme", next);
+      localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
       // Storage can be blocked; the choice then lasts until the page is closed.
     }

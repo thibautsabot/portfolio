@@ -1,17 +1,18 @@
 import { career } from "@/content";
+import { vars } from "@/lib/css";
 
 /**
  * Career as a readable `git log --graph`: main is the job history, EdenBeat is a branch that forks and merges back.
  * Each row shows company, role, dates and a summary up front; the rest is one click away.
  */
 
-type MainSeg = "full" | "fromDot" | "toDot";
-type BranchSeg = "none" | "full" | "mergeIn" | "forkFromDot";
-type Row = {
+type MainLineSegment = "full" | "fromDot" | "toDot";
+type BranchLineSegment = "none" | "full" | "mergeIn" | "forkFromDot";
+type Commit = {
   id: string;
   lane: 0 | 1;
-  main: MainSeg;
-  branch: BranchSeg;
+  main: MainLineSegment;
+  branch: BranchLineSegment;
   hash: string;
   refs?: { kind: "head" | "tag" | "branch"; label: string }[];
   title: string;
@@ -24,22 +25,23 @@ type Row = {
   minor?: boolean;
 };
 
-const [qonto, lbcLead, lbcDev, matters, edenbeat, grandLyon] = career;
+const [qonto, leboncoinLead, leboncoinDeveloper, matters, edenbeat, grandLyon] = career;
 
-const job = (r: (typeof career)[number]) => ({
-  title: r.company,
-  role: r.title,
-  when: r.period,
-  summary: r.points[0],
-  more: r.points.slice(1),
-  tags: r.tags,
-  url: r.url,
+/** A job as the fields of a commit: the first point is the summary, the others are shown on demand. */
+const commitOfJob = (job: (typeof career)[number]) => ({
+  title: job.company,
+  role: job.title,
+  when: job.period,
+  summary: job.points[0],
+  more: job.points.slice(1),
+  tags: job.tags,
+  url: job.url,
 });
 
-const ROWS: Row[] = [
-  { id: "qonto", lane: 0, main: "fromDot", branch: "none", hash: "9f6ad3c", refs: [{ kind: "head", label: "HEAD → main" }], ...job(qonto) },
-  { id: "lead", lane: 0, main: "full", branch: "none", hash: "c1e1853", refs: [{ kind: "tag", label: "lead" }], ...job(lbcLead) },
-  { id: "dev", lane: 0, main: "full", branch: "none", hash: "fd5f8af", ...job(lbcDev) },
+const COMMITS: Commit[] = [
+  { id: "qonto", lane: 0, main: "fromDot", branch: "none", hash: "9f6ad3c", refs: [{ kind: "head", label: "HEAD → main" }], ...commitOfJob(qonto) },
+  { id: "lead", lane: 0, main: "full", branch: "none", hash: "c1e1853", refs: [{ kind: "tag", label: "lead" }], ...commitOfJob(leboncoinLead) },
+  { id: "dev", lane: 0, main: "full", branch: "none", hash: "fd5f8af", ...commitOfJob(leboncoinDeveloper) },
   {
     id: "epitech",
     lane: 0,
@@ -52,100 +54,99 @@ const ROWS: Row[] = [
     when: "2012 – 2017",
     summary: "Studied in parallel with my first jobs and co-founding EdenBeat, then merged it all back into main.",
   },
-  { id: "matters", lane: 0, main: "full", branch: "full", hash: "5c293d4", ...job(matters) },
-  { id: "edenbeat", lane: 0, main: "full", branch: "full", hash: "e7a99c6", ...job(edenbeat), role: "Co-founder, developer" },
-  { id: "lyon", lane: 0, main: "full", branch: "full", hash: "8f39c93", refs: [{ kind: "tag", label: "first-job" }], ...job(grandLyon) },
+  { id: "matters", lane: 0, main: "full", branch: "full", hash: "5c293d4", ...commitOfJob(matters) },
+  { id: "edenbeat", lane: 0, main: "full", branch: "full", hash: "e7a99c6", ...commitOfJob(edenbeat), role: "Co-founder, developer" },
+  { id: "lyon", lane: 0, main: "full", branch: "full", hash: "8f39c93", refs: [{ kind: "tag", label: "first-job" }], ...commitOfJob(grandLyon) },
   { id: "init", lane: 0, main: "toDot", branch: "forkFromDot", hash: "778f72d", title: "Initial commit", when: "2012", summary: "Enrolled at Epitech and branched off to study.", minor: true },
 ];
 
-const LANE_W = 22;
-const DOT_Y = 30;
-const CURVE = 20;
-const RAIL_W = LANE_W * 2 + 4;
-const x = (lane: number) => lane * LANE_W + LANE_W / 2;
+// The graph's geometry, in px. The curve is an SVG path, so it needs the numbers; they are also handed to the
+// stylesheet (see GEOMETRY), which places the lines and dots from them.
+const LANE_WIDTH = 22;
+const DOT_Y = 30; // from the top of a commit
+const CURVE_HEIGHT = 20;
+const RAIL_PADDING = 4;
+const RAIL_WIDTH = LANE_WIDTH * 2 + RAIL_PADDING;
+const laneCenterX = (lane: number) => lane * LANE_WIDTH + LANE_WIDTH / 2;
 
-function Rail({ row }: { row: Row }) {
-  const lines: React.CSSProperties[] = [];
-  const mainStyle = { left: x(0) };
-  if (row.main === "full") lines.push({ ...mainStyle, top: 0, bottom: 0 });
-  if (row.main === "fromDot") lines.push({ ...mainStyle, top: DOT_Y, bottom: 0 });
-  if (row.main === "toDot") lines.push({ ...mainStyle, top: 0, height: DOT_Y });
+const GEOMETRY = vars({
+  "--lane-w": `${LANE_WIDTH}px`,
+  "--dot-y": `${DOT_Y}px`,
+  "--curve": `${CURVE_HEIGHT}px`,
+  "--rail-pad": `${RAIL_PADDING}px`,
+});
 
-  const branch: React.CSSProperties[] = [];
-  if (row.branch === "full") branch.push({ left: x(1), top: 0, bottom: 0 });
-  if (row.branch === "mergeIn") branch.push({ left: x(1), top: DOT_Y + CURVE, bottom: 0 });
-  if (row.branch === "forkFromDot") branch.push({ left: x(1), top: 0, height: DOT_Y - CURVE });
+const MAIN_EDGE: Record<MainLineSegment, string> = { full: "edge-full", fromDot: "edge-from-dot", toDot: "edge-to-dot" };
+const BRANCH_EDGE: Record<BranchLineSegment, string | null> = { none: null, full: "edge-full", mergeIn: "edge-merge-in", forkFromDot: "edge-fork" };
+
+function Rail({ commit }: { commit: Commit }) {
+  const branch = BRANCH_EDGE[commit.branch];
 
   // mergeIn: from the branch below up into the main dot. forkFromDot: from the main dot up into the branch.
   const curve =
-    row.branch === "mergeIn"
-      ? `M${x(1)} ${DOT_Y + CURVE} C${x(1)} ${DOT_Y + CURVE / 2} ${x(0)} ${DOT_Y + CURVE / 2} ${x(0)} ${DOT_Y}`
-      : row.branch === "forkFromDot"
-        ? `M${x(0)} ${DOT_Y} C${x(0)} ${DOT_Y - CURVE / 2} ${x(1)} ${DOT_Y - CURVE / 2} ${x(1)} ${DOT_Y - CURVE}`
+    commit.branch === "mergeIn"
+      ? `M${laneCenterX(1)} ${DOT_Y + CURVE_HEIGHT} C${laneCenterX(1)} ${DOT_Y + CURVE_HEIGHT / 2} ${laneCenterX(0)} ${DOT_Y + CURVE_HEIGHT / 2} ${laneCenterX(0)} ${DOT_Y}`
+      : commit.branch === "forkFromDot"
+        ? `M${laneCenterX(0)} ${DOT_Y} C${laneCenterX(0)} ${DOT_Y - CURVE_HEIGHT / 2} ${laneCenterX(1)} ${DOT_Y - CURVE_HEIGHT / 2} ${laneCenterX(1)} ${DOT_Y - CURVE_HEIGHT}`
         : null;
 
   return (
-    <span className="wk-rail" aria-hidden="true" style={{ width: RAIL_W }}>
-      {lines.map((s, i) => (
-        <span key={`m${i}`} className="wk-edge lane-0" style={s} />
-      ))}
-      {branch.map((s, i) => (
-        <span key={`b${i}`} className="wk-edge lane-1" style={s} />
-      ))}
+    <span className="wk-rail" aria-hidden="true">
+      <span className={`wk-edge lane-0 ${MAIN_EDGE[commit.main]}`} />
+      {branch && <span className={`wk-edge lane-1 ${branch}`} />}
       {curve && (
-        <svg className="wk-curve lane-1" width={RAIL_W} height={DOT_Y + CURVE + 2}>
+        <svg className="wk-curve lane-1" width={RAIL_WIDTH} height={DOT_Y + CURVE_HEIGHT + 2}>
           <path d={curve} />
         </svg>
       )}
       <span
-        className={`wk-dot lane-${row.lane} ${row.branch === "mergeIn" ? "merge" : ""} ${row.refs?.some((r) => r.kind === "head") ? "head" : ""}`}
-        style={{ left: x(row.lane), top: DOT_Y }}
+        className={`wk-dot lane-${commit.lane} ${commit.branch === "mergeIn" ? "merge" : ""} ${commit.refs?.some((ref) => ref.kind === "head") ? "head" : ""}`}
       />
     </span>
   );
 }
 
 /** The first jobs start expanded; the rest open with a click. Native <details>, so this needs no client JavaScript. */
-const OPEN_BY_DEFAULT = 2;
+const COMMITS_OPEN_BY_DEFAULT = 2;
 
 export default function WorkGraph() {
   return (
-    <ol className="wk-log">
-      {ROWS.map((r, i) => {
-        const hasMore = Boolean(r.more?.length || r.tags?.length);
+    <ol className="wk-log" style={GEOMETRY}>
+      {COMMITS.map((commit, commitIndex) => {
+        const hasMore = Boolean(commit.more?.length || commit.tags?.length);
         return (
-          <li key={r.id} className={`wk-commit ${r.minor ? "minor" : ""} lane-${r.lane}`}>
-            <Rail row={r} />
+          <li key={commit.id} className={`wk-commit ${commit.minor ? "minor" : ""} lane-${commit.lane}`}>
+            <Rail commit={commit} />
             <div className="wk-main">
               <p className="wk-meta">
-                <span className="wk-hash">{r.hash}</span>
-                {r.refs?.map((ref) => (
+                <span className="wk-hash">{commit.hash}</span>
+                {commit.refs?.map((ref) => (
                   <span key={ref.label} className={`wk-ref ref-${ref.kind}`}>
                     {ref.kind === "tag" ? `tag: ${ref.label}` : ref.label}
                   </span>
                 ))}
-                <span className="wk-when">{r.when}</span>
+                <span className="wk-when">{commit.when}</span>
               </p>
               <h3 className="wk-title">
-                {r.url ? <a href={r.url}>{r.title}</a> : r.title}
-                {r.role && <span className="wk-role">{r.role}</span>}
+                {commit.url ? <a href={commit.url}>{commit.title}</a> : commit.title}
+                {commit.role && <span className="wk-role">{commit.role}</span>}
               </h3>
-              <p className="wk-summary">{r.summary}</p>
+              <p className="wk-summary">{commit.summary}</p>
               {hasMore && (
-                <details className="wk-details" open={i < OPEN_BY_DEFAULT}>
+                <details className="wk-details" open={commitIndex < COMMITS_OPEN_BY_DEFAULT}>
                   <summary className="wk-toggle">
-                    <span className="wk-closed">{r.more?.length ? `Show ${r.more.length} more` : "Show stack"}</span>
+                    <span className="wk-closed">{commit.more?.length ? `Show ${commit.more.length} more` : "Show stack"}</span>
                     <span className="wk-opened">Show less</span>
                   </summary>
                   <div className="wk-more">
-                    {r.more && r.more.length > 0 && (
+                    {commit.more && commit.more.length > 0 && (
                       <ul>
-                        {r.more.map((p) => (
-                          <li key={p}>{p}</li>
+                        {commit.more.map((point) => (
+                          <li key={point}>{point}</li>
                         ))}
                       </ul>
                     )}
-                    {r.tags && <p className="wk-tags">{r.tags.join("  ")}</p>}
+                    {commit.tags && <p className="wk-tags">{commit.tags.join("  ")}</p>}
                   </div>
                 </details>
               )}

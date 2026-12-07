@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { profile, projects } from "@/content";
-import type { AddonStats } from "@/lib/amo";
+import type { FirefoxAddonStats } from "@/lib/firefox-addon";
 import { ChromeIcon, FirefoxIcon } from "@/components/BrowserIcons";
 
 /**
@@ -59,10 +59,10 @@ function Star() {
 }
 
 /** Where an extension is installed from: Firefox (with its live users and rating, when known) and Chrome. */
-function AddonLine({ firefox, chrome, stats }: { firefox?: string; chrome?: string; stats?: AddonStats }) {
+function AddonLine({ firefox, chrome, stats }: { firefox?: string; chrome?: string; stats?: FirefoxAddonStats }) {
   const users = stats ? `${stats.users.toLocaleString("en-US")} ${stats.users === 1 ? "user" : "users"}` : null;
   const rated = stats !== undefined && stats.rating !== null;
-  const reviews = stats ? `${stats.reviews} ${stats.reviews === 1 ? "review" : "reviews"}` : "";
+  const reviews = stats ? `${stats.reviewCount} ${stats.reviewCount === 1 ? "review" : "reviews"}` : "";
   const summary = users ? `${users}${rated ? `, rated ${stats?.rating?.toFixed(1)} from ${reviews}` : ""}` : null;
   return (
     <span className="px-addon">
@@ -80,7 +80,7 @@ function AddonLine({ firefox, chrome, stats }: { firefox?: string; chrome?: stri
                 {rated && (
                   <span className="px-addon-rating">
                     <Star />
-                    {stats?.rating?.toFixed(1)} ({stats?.reviews})
+                    {stats?.rating?.toFixed(1)} ({stats?.reviewCount})
                   </span>
                 )}
               </span>
@@ -98,7 +98,13 @@ function AddonLine({ firefox, chrome, stats }: { firefox?: string; chrome?: stri
   );
 }
 
-export default function ProjectsHex({ addons = {} }: { addons?: Record<string, AddonStats> }) {
+export default function ProjectsHex({
+  addons = {},
+  stars = {},
+}: {
+  addons?: Record<string, FirefoxAddonStats>;
+  stars?: Record<string, number>;
+}) {
   const { bytes, owner, regions } = useMemo(() => build(), []);
   const N = bytes.length;
   const [cursor, setCursor] = useState(N);
@@ -194,10 +200,10 @@ export default function ProjectsHex({ addons = {} }: { addons?: Record<string, A
                 <div className="px-card">
                   <span className="px-meta">
                     <span className="px-kind">{p.kind}</span>
-                    {p.stars ? (
-                      <span className="px-stars" title={`${p.stars} stars on GitHub`}>
+                    {stars[p.name] ? (
+                      <span className="px-stars" title={`${stars[p.name]} stars on GitHub`}>
                         <Star />
-                        {p.stars}
+                        {stars[p.name]}
                         <span className="sr-only"> stars on GitHub</span>
                       </span>
                     ) : null}

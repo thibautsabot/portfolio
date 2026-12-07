@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { vars } from "@/lib/css";
 import styles from "./LockPick.module.css";
 
 /**
@@ -221,7 +222,7 @@ export function LockPick() {
             >
               <rect className={styles.chamber} x={x - 11} y={TOP} width="22" height={KEY_BOTTOM - TOP} rx="3" />
               <path className={styles.spring} d={spring(x, TOP + 2, gap - DRIVER - lift)} />
-              <g className={styles.stack} style={{ transform: `translateY(${-lift}px)` }}>
+              <g className={styles.stack} style={vars({ "--lift": lift })}>
                 <rect className={styles.driver} x={x - 8} y={gap - DRIVER} width="16" height={DRIVER} rx="2" />
                 <path className={styles.keyPin} d={`M${x - 8} ${gap}H${x + 8}V${KEY_BOTTOM - 7}L${x} ${KEY_BOTTOM}L${x - 8} ${KEY_BOTTOM - 7}Z`} />
               </g>
@@ -239,7 +240,7 @@ export function LockPick() {
         <g aria-hidden="true">
           <circle className={styles.frontHousing} cx={FRONT.x} cy={FRONT.y} r="32" />
           <circle className={styles.frontPlug} cx={FRONT.x} cy={FRONT.y} r="25" />
-          <g className={styles.turn} style={{ transform: `rotate(${angle}deg)`, transformOrigin: `${FRONT.x}px ${FRONT.y}px` }}>
+          <g className={styles.turn} style={vars({ "--angle": angle, "--cx": FRONT.x, "--cy": FRONT.y })}>
             <circle className={styles.hole} cx={FRONT.x} cy={FRONT.y - 9} r="5" />
             <rect className={styles.hole} x={FRONT.x - 3} y={FRONT.y - 9} width="6" height="20" />
             <path className={styles.marker} d={`M${FRONT.x} ${FRONT.y - 25}v5`} />

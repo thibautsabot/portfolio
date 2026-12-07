@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { vars } from "@/lib/css";
 import styles from "./HookDemo.module.css";
 
 /**
@@ -54,7 +55,7 @@ export function HookDemo() {
         <div className={styles.panel}>
           <p className={styles.title}>game (running)</p>
           <div className={styles.health} role="img" aria-label={`Health ${health} out of ${MAX_HEALTH}`}>
-            <span className={styles.fill} style={{ width: `${(health / MAX_HEALTH) * 100}%` }} />
+            <span className={styles.fill} style={vars({ "--health": health / MAX_HEALTH })} />
           </div>
           <p className={styles.stat}>
             health: <strong>{health}</strong>

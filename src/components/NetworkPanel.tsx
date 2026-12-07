@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { profile, nextjsPrCount } from "@/content";
-import type { CSSVars } from "@/lib/css";
+import { vars } from "@/lib/css";
 
 type Kind = "document" | "font" | "script" | "fetch" | "style" | "wasm" | "image";
 
@@ -22,9 +22,6 @@ const ROWS: Row[] = [
   { file: "ai-assistants.json", kind: "fetch", start: 900, dur: 400, detail: "Claude, OpenAI and other AI assistants in my daily workflow: pairing, reviews and quick prototypes." },
 ];
 
-const ROW_H = 26;
-const HEAD_H = 28;
-
 const FCP = 330;
 const LCP = 900;
 const LOAD = 1400;
@@ -32,8 +29,8 @@ const END = 1500;
 const SCALE = 1500; // ms shown on the ruler
 const TICKS = [0, 500, 1000];
 
-const pct = (ms: number) => `${(ms / SCALE) * 100}%`;
-const at = (ms: number, dur = 0): CSSVars => ({ "--s": `${ms}ms`, "--d": `${dur}ms` });
+// Start and duration in ms: the stylesheet turns them into the animation and the position.
+const at = (ms: number, dur = 0) => vars({ "--start": ms, "--dur": dur });
 
 /**
  * The Network panel. The waterfall itself is CSS animation (see .devtools[data-started] in globals.css), so React
@@ -98,7 +95,7 @@ export default function NetworkPanel() {
   }, [play]);
 
   return (
-    <div className="devtools" ref={root} role="group" aria-label="Page load trace">
+    <div className="devtools" ref={root} role="group" aria-label="Page load trace" style={vars({ "--scale": SCALE })}>
       <div className="dt-toolbar">
         <span className="dt-rec" aria-hidden="true" />
         <span className="dt-title">Network</span>
@@ -119,7 +116,7 @@ export default function NetworkPanel() {
           <span className="dt-col-name">Name</span>
           <span className="dt-ruler" aria-hidden="true">
             {TICKS.map((ms) => (
-              <span key={ms} style={{ left: pct(ms) }}>{ms} ms</span>
+              <span key={ms} style={vars({ "--tick": ms })}>{ms} ms</span>
             ))}
           </span>
         </div>
@@ -148,7 +145,7 @@ export default function NetworkPanel() {
                 {r.file}
               </span>
               <span className="dt-track" aria-hidden="true">
-                <span className={`dt-bar k-${r.kind}`} style={{ left: pct(r.start), width: pct(r.dur) }} />
+                <span className={`dt-bar k-${r.kind}`} />
               </span>
             </li>
           ))}
@@ -159,16 +156,16 @@ export default function NetworkPanel() {
             id="dt-tip"
             role="tooltip"
             className={`dt-tip ${tip > 5 ? "above" : ""}`}
-            style={{ top: HEAD_H + (tip > 5 ? tip : tip + 1) * ROW_H }}
+            style={vars({ "--row": tip })}
           >
             {ROWS[tip].detail}
           </div>
         )}
 
         <div className="dt-markers" aria-hidden="true">
-          <span className="dt-marker m-fcp" style={{ left: pct(FCP), ...at(FCP) }}><b>FCP</b></span>
-          <span className="dt-marker m-lcp" style={{ left: pct(LCP), ...at(LCP) }}><b>LCP</b></span>
-          <span className="dt-marker m-load" style={{ left: pct(LOAD), ...at(LOAD) }}><b>Load</b></span>
+          <span className="dt-marker m-fcp" style={at(FCP)}><b>FCP</b></span>
+          <span className="dt-marker m-lcp" style={at(LCP)}><b>LCP</b></span>
+          <span className="dt-marker m-load" style={at(LOAD)}><b>Load</b></span>
         </div>
       </div>
     </div>

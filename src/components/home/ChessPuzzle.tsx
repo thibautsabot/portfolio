@@ -1,123 +1,185 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { profile } from "@/content";
 
-type Level = "info" | "warn" | "error" | "log";
+/** The Chess tab: a mate in two to solve on a board you can play with the mouse or the keyboard. */
 
-/* ---------- Chess: mate in two ---------- */
+type Square = string; // "a1" to "h8"
+type PieceCode = "wK" | "wQ" | "wR" | "wB" | "wN" | "wP" | "bK" | "bQ" | "bR" | "bB" | "bN" | "bP";
+type Position = Partial<Record<Square, PieceCode>>;
+type MessageLevel = "info" | "warn" | "log";
+type Message = { level: MessageLevel; text: string };
+type MoveNumber = 1 | 2;
 
 // White to play: 1.Qg8+! Rxg8 (forced, the queen is guarded by Bc4) 2.Nf7# (smothered mate).
 // Qxd8 and Nf7+ at once are the tempting wrong answers.
-const START: Record<string, string> = {
-  a1: "♖", g1: "♔", f2: "♙", g2: "♙", h2: "♙", d5: "♕", c4: "♗", g5: "♘",
-  d8: "♛", f8: "♜", h8: "♚", a7: "♟", b6: "♟", g7: "♟", h7: "♟",
+const STARTING_POSITION: Position = {
+  a1: "wR", g1: "wK", f2: "wP", g2: "wP", h2: "wP", d5: "wQ", c4: "wB", g5: "wN",
+  d8: "bQ", f8: "bR", h8: "bK", a7: "bP", b6: "bP", g7: "bP", h7: "bP",
 };
-const FILES = "abcdefgh";
-const INTRO = { level: "log" as Level, text: "White to play. Find the mate in two." };
-const AGAIN = { level: "log" as Level, text: "1.Qg8+ Rxg8 is forced. White to play: mate in one." };
-const NAMES: Record<string, string> = { "♔": "king", "♕": "queen", "♖": "rook", "♗": "bishop", "♘": "knight", "♙": "pawn" };
-const isWhite = (piece?: string) => !!piece && "♔♕♖♗♘♙".includes(piece);
+const QUEEN_SACRIFICE = { from: "d5", to: "g8" };
+const BLACK_ROOK_RECAPTURES_FROM = "f8";
+const SMOTHERED_MATE = { from: "g5", to: "f7" };
+
+const FILE_LETTERS = "abcdefgh".split("");
+const RANKS_FROM_TOP = [8, 7, 6, 5, 4, 3, 2, 1];
+const PIECE_SPRITE_URL = "/chess-pieces.svg";
+const PIECE_DESCRIPTIONS: Record<PieceCode, string> = {
+  wK: "white king", wQ: "white queen", wR: "white rook", wB: "white bishop", wN: "white knight", wP: "white pawn",
+  bK: "black king", bQ: "black queen", bR: "black rook", bB: "black bishop", bN: "black knight", bP: "black pawn",
+};
+
+const INTRO_MESSAGE: Message = { level: "log", text: "White to play. Find the mate in two." };
+const AFTER_QUEEN_SACRIFICE_MESSAGE: Message = {
+  level: "log",
+  text: "1.Qg8+ Rxg8 is forced. White to play: mate in one.",
+};
+const SOLVED_MESSAGE: Message = {
+  level: "info",
+  text: "2.Nf7#. Checkmate: the king is smothered by its own rook and pawns.",
+};
+
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const isWhitePiece = (piece: PieceCode | undefined) => piece?.startsWith("w") ?? false;
+
+/** The message for a move that is not the solution. */
+const wrongMoveMessage = (moveNumber: MoveNumber): Message => ({
+  level: "warn",
+  text: moveNumber === 1 ? "Not it. Hint: sometimes the queen has to be given up." : "Not mate. Hint: the knight has not moved yet.",
+});
+
+function PieceImage({ piece }: { piece: PieceCode }) {
+  return (
+    <svg className="chess-piece" viewBox="0 0 1 1" aria-hidden="true">
+      <use href={`${PIECE_SPRITE_URL}#${piece}`} width="1" height="1" />
+    </svg>
+  );
+}
 
 export function ChessPuzzle() {
-  const [board, setBoard] = useState(START);
-  const [from, setFrom] = useState<string | null>(null);
-  const [stage, setStage] = useState<1 | 2>(1);
-  const [roving, setRoving] = useState("d5"); // the one square in the tab order; arrow keys move between squares
-  const [status, setStatus] = useState<{ level: Level; text: string }>(INTRO);
-  const [tried, setTried] = useState(false);
-  const solved = status.level === "info";
-  const shown = from ? { level: "log" as Level, text: `White ${NAMES[board[from]]} on ${from} selected. Click the square it moves to, or click it again to put it back.` } : status;
+  const [position, setPosition] = useState(STARTING_POSITION);
+  const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
+  const [moveNumber, setMoveNumber] = useState<MoveNumber>(1);
+  const [focusableSquare, setFocusableSquare] = useState<Square>(QUEEN_SACRIFICE.from); // the one square in the tab order
+  const [message, setMessage] = useState<Message>(INTRO_MESSAGE);
+  const [hasMadeWrongMove, setHasMadeWrongMove] = useState(false);
+  const squareButtons = useRef<Record<Square, HTMLButtonElement | null>>({});
 
-  const prompt = (st: 1 | 2) => (st === 1 ? INTRO : AGAIN);
+  const isSolved = message === SOLVED_MESSAGE;
+  const selectedPiece = selectedSquare ? position[selectedSquare] : undefined;
+  const displayedMessage: Message =
+    selectedSquare && selectedPiece
+      ? {
+          level: "log",
+          text: `${capitalize(PIECE_DESCRIPTIONS[selectedPiece])} on ${selectedSquare} selected. Click the square it moves to, or click it again to put it back.`,
+        }
+      : message;
 
-  const click = (sq: string) => {
-    if (solved) return;
-    const piece = board[sq];
-    if (!from) {
-      if (isWhite(piece)) {
-        setFrom(sq);
+  const playMove = (from: Square, to: Square) => {
+    const afterMove = { ...position, [to]: position[from] };
+    delete afterMove[from];
+
+    if (moveNumber === 1 && from === QUEEN_SACRIFICE.from && to === QUEEN_SACRIFICE.to) {
+      // The only move, and Black's reply is forced.
+      delete afterMove[BLACK_ROOK_RECAPTURES_FROM];
+      afterMove[to] = "bR";
+      setPosition(afterMove);
+      setMoveNumber(2);
+      setMessage(AFTER_QUEEN_SACRIFICE_MESSAGE);
+    } else if (moveNumber === 2 && from === SMOTHERED_MATE.from && to === SMOTHERED_MATE.to) {
+      setPosition(afterMove);
+      setMessage(SOLVED_MESSAGE);
+    } else {
+      setHasMadeWrongMove(true);
+      setMessage(wrongMoveMessage(moveNumber));
+    }
+    setSelectedSquare(null);
+  };
+
+  const handleSquareClick = (square: Square) => {
+    if (isSolved) return;
+    const piece = position[square];
+
+    if (!selectedSquare) {
+      if (isWhitePiece(piece)) {
+        setSelectedSquare(square);
       } else {
-        setStatus({
+        setMessage({
           level: "warn",
           text: piece ? "That piece is Black's. Pick one of your white pieces first." : "Nothing to move there. Pick one of your white pieces first.",
         });
       }
       return;
     }
-    if (sq === from) {
-      setFrom(null);
-      setStatus(prompt(stage));
-      return;
-    }
-    if (isWhite(piece)) return setFrom(sq);
-    if (stage === 1 && from === "d5" && sq === "g8") {
-      // The only move, and Black's reply is forced.
-      const next = { ...board };
-      delete next.d5;
-      delete next.f8;
-      next.g8 = "♜";
-      setBoard(next);
-      setStage(2);
-      setStatus(AGAIN);
-    } else if (stage === 2 && from === "g5" && sq === "f7") {
-      const next = { ...board };
-      delete next.g5;
-      next.f7 = "♘";
-      setBoard(next);
-      setStatus({ level: "info", text: "2.Nf7#. Checkmate: the king is smothered by its own rook and pawns." });
+
+    if (square === selectedSquare) {
+      setSelectedSquare(null);
+      setMessage(moveNumber === 1 ? INTRO_MESSAGE : AFTER_QUEEN_SACRIFICE_MESSAGE);
+    } else if (isWhitePiece(piece)) {
+      setSelectedSquare(square); // another piece of mine: pick that one instead
     } else {
-      setTried(true);
-      setStatus({
-        level: "warn",
-        text: stage === 1 ? "Not it. Hint: sometimes the queen has to be given up." : "Not mate. Hint: the knight has not moved yet.",
-      });
+      playMove(selectedSquare, square);
     }
-    setFrom(null);
   };
 
-  const onBoardKey = (e: React.KeyboardEvent<HTMLElement>) => {
-    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
-    if (!d) return;
-    const f = FILES.indexOf(roving[0]) + d[0];
-    const r = Number(roving[1]) + d[1];
-    if (f < 0 || f > 7 || r < 1 || r > 8) return;
-    e.preventDefault();
-    e.currentTarget.closest(".chess-board")?.querySelector<HTMLElement>(`[data-sq="${FILES[f]}${r}"]`)?.focus();
+  /** Arrow keys move the focus from square to square (the board has a single tab stop). */
+  const handleBoardKeyDown = (event: React.KeyboardEvent) => {
+    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[event.key];
+    if (!step) return;
+
+    const fileIndex = FILE_LETTERS.indexOf(focusableSquare[0]) + step[0];
+    const rank = Number(focusableSquare[1]) + step[1];
+    const isOnBoard = fileIndex >= 0 && fileIndex < FILE_LETTERS.length && rank >= 1 && rank <= RANKS_FROM_TOP.length;
+    if (!isOnBoard) return;
+
+    event.preventDefault();
+    squareButtons.current[`${FILE_LETTERS[fileIndex]}${rank}`]?.focus();
   };
 
-  const reset = () => {
-    setBoard(START);
-    setFrom(null);
-    setStage(1);
-    setTried(false);
-    setStatus(INTRO);
+  const restartPuzzle = () => {
+    setPosition(STARTING_POSITION);
+    setSelectedSquare(null);
+    setMoveNumber(1);
+    setHasMadeWrongMove(false);
+    setMessage(INTRO_MESSAGE);
   };
 
   return (
     <div className="chess">
       <div className="chess-board" role="grid" aria-label="Chess puzzle, white to play">
-        {[8, 7, 6, 5, 4, 3, 2, 1].map((rank) => (
+        {RANKS_FROM_TOP.map((rank) => (
           <div role="row" key={rank} className="chess-rank">
-            {FILES.split("").map((f, fi) => {
-              const sq = `${f}${rank}`;
-              const dark = (fi + rank) % 2 === 1;
+            {FILE_LETTERS.map((file, fileIndex) => {
+              const square = `${file}${rank}`;
+              const piece = position[square];
+              const isDarkSquare = (fileIndex + rank) % 2 === 1;
+              const classNames = [
+                "chess-sq",
+                isDarkSquare && "dark",
+                selectedSquare === square && "from",
+                !isSolved && isWhitePiece(piece) && "mine",
+                isSolved && square === SMOTHERED_MATE.to && "mate",
+              ];
               return (
                 <button
-                  key={sq}
-                  data-sq={sq}
-                  tabIndex={sq === roving ? 0 : -1}
-                  onFocus={() => setRoving(sq)}
-                  onKeyDown={onBoardKey}
+                  key={square}
+                  ref={(button) => {
+                    squareButtons.current[square] = button;
+                  }}
+                  tabIndex={square === focusableSquare ? 0 : -1}
+                  onFocus={() => setFocusableSquare(square)}
+                  onKeyDown={handleBoardKeyDown}
                   type="button"
                   role="gridcell"
-                  aria-label={`${sq}${board[sq] ? `, ${board[sq]}` : ""}`}
-                  className={`chess-sq ${dark ? "dark" : ""} ${from === sq ? "from" : ""} ${!solved && isWhite(board[sq]) ? "mine" : ""} ${solved && sq === "f7" ? "mate" : ""}`}
-                  onClick={(e) => {
-                    e.currentTarget.focus(); // Safari does not focus a button on click
-                    click(sq);
+                  aria-label={piece ? `${square}, ${PIECE_DESCRIPTIONS[piece]}` : square}
+                  className={classNames.filter(Boolean).join(" ")}
+                  onClick={(event) => {
+                    event.currentTarget.focus(); // Safari does not focus a button on click
+                    handleSquareClick(square);
                   }}
                 >
-                  {board[sq] ? `${board[sq]}\uFE0E` : ""}
+                  {piece && <PieceImage piece={piece} />}
                 </button>
               );
             })}
@@ -125,16 +187,16 @@ export function ChessPuzzle() {
         ))}
       </div>
       <div className="chess-side">
-        <p className={`c-line lv-${shown.level}`} aria-live="polite">
-          {shown.text}
+        <p className={`c-line lv-${displayedMessage.level}`} aria-live="polite">
+          {displayedMessage.text}
         </p>
-        {/* TODO(thibaut): add your chess.com username here if you want people to challenge you. */}
         <p className="c-line lv-log">
           I learn with chess.com lessons, and once wrote{" "}
-          <a href="https://github.com/thibautsabot/chess-scrapper">a scraper</a> to keep them offline.
+          <a href="https://github.com/thibautsabot/chess-scrapper">a scraper</a> to keep them offline. Challenge me on{" "}
+          <a href={profile.links.chessCom}>chess.com</a>: I am {profile.chessComUsername}.
         </p>
-        {(tried || stage === 2 || solved) && (
-          <button type="button" className="c-btn" onClick={reset}>
+        {(hasMadeWrongMove || moveNumber === 2 || isSolved) && (
+          <button type="button" className="c-btn" onClick={restartPuzzle}>
             Reset board
           </button>
         )}

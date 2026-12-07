@@ -1,6 +1,6 @@
 .demo {
-  padding: 12px 16px 4px;
-  max-width: 34rem;
+  padding: var(--space-3) var(--space-4) var(--space-1);
+  max-width: var(--measure-compact);
   margin-inline: auto;
 }
 .lock {
@@ -52,7 +52,7 @@
 }
 .pin:focus-visible .label {
   fill: var(--ink);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .spring {
   fill: none;
@@ -60,27 +60,29 @@
   stroke-width: 1.4;
   stroke-linejoin: round;
 }
+/* --lift is how far a pin is raised, in drawing units, and --angle how far the plug has turned, in degrees. */
 .stack {
-  transition: transform 70ms linear;
+  transform: translateY(calc(var(--lift) * -1px));
+  transition: transform var(--duration-fast) linear;
 }
 .driver {
   fill: var(--muted);
 }
 .keyPin {
-  fill: color-mix(in srgb, var(--k-script) 75%, var(--surface));
-  stroke: color-mix(in srgb, var(--k-script) 55%, var(--ink));
+  fill: color-mix(in srgb, var(--k-script) var(--tint-6), var(--surface));
+  stroke: color-mix(in srgb, var(--k-script) var(--tint-5), var(--ink));
   stroke-width: 0.8;
 }
 .isSet .driver,
 .isSet .keyPin {
-  fill: color-mix(in srgb, var(--m-fcp) 80%, var(--surface));
+  fill: color-mix(in srgb, var(--m-fcp) var(--tint-6), var(--surface));
 }
 .isStuck .driver,
 .isStuck .keyPin {
-  fill: color-mix(in srgb, var(--m-lcp) 80%, var(--surface));
+  fill: color-mix(in srgb, var(--m-lcp) var(--tint-6), var(--surface));
 }
 .label {
-  font: 10px var(--font-mono), monospace;
+  font: 10px var(--font-mono);
   fill: var(--muted);
   pointer-events: none;
 }
@@ -93,7 +95,9 @@
   stroke: var(--muted);
 }
 .turn {
-  transition: transform 350ms ease-out;
+  transform: rotate(calc(var(--angle) * 1deg));
+  transform-origin: calc(var(--cx) * 1px) calc(var(--cy) * 1px);
+  transition: transform var(--duration-slower) var(--ease-out);
 }
 .hole {
   fill: var(--ink);
@@ -105,19 +109,19 @@
 .controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 14px;
+  gap: var(--space-2) var(--space-4);
   align-items: center;
   justify-content: center;
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 .button {
-  padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 .button:hover:not(:disabled) {
@@ -133,28 +137,28 @@
 }
 .count {
   color: var(--muted);
-  font: 0.8rem var(--font-mono), monospace;
+  font: var(--text-xs) var(--font-mono);
 }
 .status {
-  margin: 10px 0 0;
+  margin: var(--space-2) 0 0;
   min-height: 2.9em;
   text-align: center;
-  font-size: 0.9rem;
-  line-height: 1.45;
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
 }
 .info {
   color: var(--muted);
 }
 .ok {
-  color: color-mix(in srgb, var(--m-fcp) 65%, var(--ink));
+  color: color-mix(in srgb, var(--m-fcp) var(--text-of), var(--ink));
 }
 .warn {
-  color: color-mix(in srgb, var(--m-lcp) 65%, var(--ink));
+  color: color-mix(in srgb, var(--m-lcp) var(--text-of), var(--ink));
 }
 .note {
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--muted);
-  font: 0.75rem/1.5 var(--font-mono), monospace;
+  font: var(--text-xs)/var(--leading-normal) var(--font-mono);
   text-align: center;
 }
 @media (prefers-reduced-motion: reduce) {

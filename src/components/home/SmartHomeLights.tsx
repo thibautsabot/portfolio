@@ -9,7 +9,7 @@ const repo = (name: string) => projects.find((p) => p.name === name)?.url ?? pro
 
 /* ---------- Smart home: the lights ---------- */
 
-export function Lights() {
+export function SmartHomeLights() {
   const [on, setOn] = useState(false);
   return (
     <div className="lights">

@@ -14,23 +14,23 @@ const repo = (name: string) => projects.find((p) => p.name === name)?.url ?? pro
 
 // The chess puzzle is the first tab, so it is part of the page. The other interactive demos are loaded on demand,
 // with preloading on hover and focus.
-const loadExtras = () => import("./ConsoleExtras");
+const loadLights = () => import("./SmartHomeLights");
 const loadLockPick = () => import("./LockPick");
-const loadHobbies = () => import("./HobbyExtras");
+const loadPiano = () => import("./Piano");
 const loadHook = () => import("./HookDemo");
 const loading = () => <p className="c-line lv-log">Loading…</p>;
-const Lights = dynamic(() => loadExtras().then((m) => m.Lights), { ssr: false, loading });
+const Lights = dynamic(() => loadLights().then((m) => m.SmartHomeLights), { ssr: false, loading });
 const LockPick = dynamic(() => loadLockPick().then((m) => m.LockPick), { ssr: false, loading });
 const Hook = dynamic(() => loadHook().then((m) => m.HookDemo), { ssr: false, loading });
-const Piano = dynamic(() => loadHobbies().then((m) => m.Piano), { ssr: false, loading });
+const Piano = dynamic(() => loadPiano().then((m) => m.Piano), { ssr: false, loading });
 
 const TABS = [
   { id: "chess", label: "Chess" },
   { id: "mechanisms", label: "Mechanisms", preload: loadLockPick },
   { id: "reverse", label: "Reverse engineering", preload: loadHook },
-  { id: "home", label: "Smart home", preload: loadExtras },
+  { id: "home", label: "Smart home", preload: loadLights },
   { id: "games", label: "Video games" },
-  { id: "piano", label: "Piano", preload: loadHobbies },
+  { id: "piano", label: "Piano", preload: loadPiano },
 ] as const;
 
 type Tab = (typeof TABS)[number]["id"];

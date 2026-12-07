@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import styles from "./HobbyExtras.module.css";
+import { vars } from "@/lib/css";
+import styles from "./Piano.module.css";
 
 /* A tiny chromatic keyboard, synthesized locally using the Web Audio API. */
 const NOTES = [
@@ -138,7 +139,7 @@ export function Piano() {
             key={note.midi}
             type="button"
             className={`${note.black ? styles.blackKey : styles.whiteKey} ${lit === note.midi ? styles.lit : ""}`}
-            style={{ left: `${note.slot * 12.5 - (note.black ? 3.75 : 0)}%` }}
+            style={vars({ "--position": note.slot })}
             aria-label={`Play ${note.name}`}
             onClick={() => { void play(note); }}
           >

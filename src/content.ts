@@ -1,5 +1,7 @@
 // Everything personal on the site lives here. Edit this file to update the content.
 
+const chessComUsername = "ginjiban";
+
 export const profile = {
   name: "Thibaut Sabot",
   role: "Staff Front-End Engineer",
@@ -8,8 +10,10 @@ export const profile = {
   pitch:
     "I build large React and Next.js frontends, keep them fast, and help the teams that work on them ship with confidence.",
   email: "thibaut.sabot+portfolio@protonmail.com",
+  chessComUsername,
   links: {
     github: "https://github.com/thibautsabot",
+    chessCom: `https://www.chess.com/member/${chessComUsername}`,
     linkedin: "https://www.linkedin.com/in/thibaut-sabot-2a133788/",
     x: "https://x.com/thibautsabot",
   },
@@ -171,6 +175,7 @@ export type Project = {
   kind: string;
   blurb: string;
   stack: string[];
+  /** Star count to show if GitHub cannot be reached (the live count is fetched daily). Without it, no stars are shown. */
   stars?: number;
   /** Slug of the Firefox add-on, to show its live user count and rating. */
   firefoxAddon?: string;
