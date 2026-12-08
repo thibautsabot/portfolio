@@ -106,7 +106,7 @@ export function NetworkPanel() {
   const panelRef = useRef<HTMLDivElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
   const timeRef = useRef<HTMLSpanElement>(null);
-  const rowRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const frameRef = useRef(0);
   const loadedRef = useRef(true);
   const [tip, setTip] = useState<number | null>(null);
@@ -211,35 +211,40 @@ export function NetworkPanel() {
           </span>
         </div>
 
-        <ul className={styles.rows} role="listbox" aria-label="Requests">
+        <ul className={styles.rows} aria-label="Requests">
           {REQUESTS.map((request, index) => (
-            <li
-              key={request.file}
-              ref={(row) => {
-                rowRefs.current[index] = row;
-              }}
-              className={styles.row}
-              role="option"
-              aria-selected={tip === index}
-              onKeyDown={handleRowKeyDown}
-              style={timing(request.start, request.duration)}
-              tabIndex={index === tabStop ? 0 : -1}
-              aria-describedby={tip === index ? "dt-tip" : undefined}
-              onMouseEnter={() => loadedRef.current && setTip(index)}
-              onMouseLeave={() => setTip(null)}
-              onFocus={() => {
-                setTabStop(index);
-                setTip(index);
-              }}
-              onBlur={() => setTip(null)}
-            >
-              <span className={styles.name}>
-                <span className={cx(styles.icon, kinds[request.type])} aria-hidden="true" />
-                {request.file}
-              </span>
-              <span className={styles.track} aria-hidden="true">
-                <span className={cx(styles.bar, kinds[request.type])} />
-              </span>
+            <li key={request.file} className={styles.row} style={timing(request.start, request.duration)}>
+              {/* A click or a tap shows the detail too: touch screens have no hover, and Safari does not focus a
+                  button on click, so the button is focused by hand for blur to close the detail again. */}
+              <button
+                type="button"
+                ref={(button) => {
+                  rowRefs.current[index] = button;
+                }}
+                className={styles.rowButton}
+                tabIndex={index === tabStop ? 0 : -1}
+                aria-describedby={tip === index ? "dt-tip" : undefined}
+                onKeyDown={handleRowKeyDown}
+                onClick={(event) => {
+                  event.currentTarget.focus();
+                  setTip(index);
+                }}
+                onMouseEnter={() => loadedRef.current && setTip(index)}
+                onMouseLeave={() => setTip(null)}
+                onFocus={() => {
+                  setTabStop(index);
+                  setTip(index);
+                }}
+                onBlur={() => setTip(null)}
+              >
+                <span className={styles.name}>
+                  <span className={cx(styles.icon, kinds[request.type])} aria-hidden="true" />
+                  <span className={styles.file}>{request.file}</span>
+                </span>
+                <span className={styles.track} aria-hidden="true">
+                  <span className={cx(styles.bar, kinds[request.type])} />
+                </span>
+              </button>
             </li>
           ))}
         </ul>

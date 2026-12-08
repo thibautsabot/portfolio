@@ -220,7 +220,13 @@ export function WorkGraph() {
                             ))}
                           </ul>
                         )}
-                        {commit.tags && <p className={styles.tags}>{commit.tags.join("  ")}</p>}
+                        {commit.tags && (
+                          <ul className={styles.tags}>
+                            {commit.tags.map((tag) => (
+                              <li key={tag}>{tag}</li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
                     </details>
                   )}

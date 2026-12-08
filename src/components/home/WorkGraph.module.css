@@ -239,11 +239,15 @@
 }
 
 .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1ch;
   margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--muted);
-  word-spacing: 0.5em;
 }
 
 /* The "Show more" toggle is the <summary> of a native <details>. */

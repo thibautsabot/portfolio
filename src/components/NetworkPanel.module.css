@@ -150,11 +150,27 @@
 }
 
 .row:hover,
-.row:focus-visible {
+.row:has(:focus-visible) {
   background: var(--select);
 }
 
-.row:focus-visible {
+/* The button spans the row's two columns, so the whole row is the target. */
+.rowButton {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.rowButton:focus-visible {
   outline-offset: var(--focus-inset);
 }
 
@@ -184,16 +200,17 @@
 }
 
 .name {
-  padding: 0 var(--space-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.name {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
+  padding: 0 var(--space-3);
+}
+
+.file {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .icon {

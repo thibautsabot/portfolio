@@ -1,10 +1,21 @@
 "use client";
 
+import { useEffect } from "react";
 import { THEME_STORAGE_KEY } from "@/lib/before-first-paint";
+import { theme } from "@/lib/theme";
 import styles from "./ThemeToggle.module.css";
+
+// The theme-color meta tags only know the system theme, so a saved or toggled theme overrides both of them.
+const setThemeColor = (name: "light" | "dark") =>
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", theme[name].bg));
 
 // Until the toggle is used, the theme follows the system (see tokens.css).
 export function ThemeToggle() {
+  useEffect(() => {
+    const saved = document.documentElement.dataset.theme;
+    if (saved === "light" || saved === "dark") setThemeColor(saved);
+  }, []);
+
   const toggle = () => {
     const root = document.documentElement;
     const dark = root.dataset.theme
@@ -12,6 +23,7 @@ export function ThemeToggle() {
       : matchMedia("(prefers-color-scheme: dark)").matches;
     const next = dark ? "light" : "dark";
     root.dataset.theme = next;
+    setThemeColor(next);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {

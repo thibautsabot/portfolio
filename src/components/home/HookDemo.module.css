@@ -38,9 +38,11 @@
 .fill {
   display: block;
   height: 100%;
-  width: calc(var(--health) * 100%);
+  width: 100%;
+  transform: scaleX(var(--health));
+  transform-origin: left;
   background: color-mix(in srgb, var(--m-fcp) var(--tint-6), var(--surface));
-  transition: width var(--duration-base) var(--ease-out);
+  transition: transform var(--duration-base) var(--ease-out);
 }
 .stat {
   margin: 0;

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Hero } from "@/components/Hero";
 import { Vitals } from "@/components/Vitals";
 import { Console } from "@/components/home/Console";
@@ -10,6 +11,8 @@ import { about, mergedPullRequestsByRepo, profile, projects } from "@/content";
 import { getGithubStarCount } from "@/lib/github-stars";
 import { getFirefoxAddonStats, type FirefoxAddonStats } from "@/lib/firefox-addon";
 import { getPosts } from "@/lib/posts";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 import { cx } from "@/lib/css";
 import styles from "./page.module.css";
 

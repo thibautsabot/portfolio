@@ -15,7 +15,6 @@ export const metadata: Metadata = {
   title: { default: siteTitle, template: `%s | ${profile.name}` },
   description: siteDescription,
   authors: [{ name: profile.name, url: profile.links.github }],
-  alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: profile.name, title: siteTitle, description: siteDescription, url: "/" },
   twitter: { card: "summary_large_image", title: siteTitle, description: siteDescription },
 };
@@ -29,7 +28,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={display.variable} suppressHydrationWarning>
+    <html lang="en" className={display.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: beforeFirstPaintScript }} />
       </head>
