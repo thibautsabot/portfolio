@@ -16,21 +16,48 @@ const loadHookDemo = () => import("./HookDemo");
 const loadLights = () => import("./SmartHomeLights");
 const loadPiano = () => import("./Piano");
 
+// While a demo's code loads, a skeleton in its shape holds its place, so the panel doesn't jump when it arrives.
+function Skeleton({ shape }: { shape: "lock" | "hook" | "lights" | "piano" }) {
+  return (
+    <div className={cx(styles.skeleton, styles[shape])}>
+      <span className="sr-only">Loading…</span>
+      <div className={styles.shapes} aria-hidden="true">
+        {shape === "hook" ? (
+          <div className={styles.pair}>
+            <span className={styles.block} />
+            <span className={styles.block} />
+          </div>
+        ) : (
+          <span className={styles.block} />
+        )}
+        {(shape === "lock" || shape === "piano") && <span className={styles.controls} />}
+        <div className={styles.lines}>
+          <span className={styles.line} />
+          {shape === "lock" && <span className={styles.line} />}
+          <span className={cx(styles.line, styles.short)} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // next/dynamic needs its options written inline, so each demo repeats them.
-const loading = () => <p className={consoleLine.line}>Loading…</p>;
 const LockPick = dynamic(() => loadLockPick().then((module) => module.LockPick), {
   ssr: false,
-  loading: loading,
+  loading: () => <Skeleton shape="lock" />,
 });
 const HookDemo = dynamic(() => loadHookDemo().then((module) => module.HookDemo), {
   ssr: false,
-  loading: loading,
+  loading: () => <Skeleton shape="hook" />,
 });
 const SmartHomeLights = dynamic(() => loadLights().then((module) => module.SmartHomeLights), {
   ssr: false,
-  loading: loading,
+  loading: () => <Skeleton shape="lights" />,
 });
-const Piano = dynamic(() => loadPiano().then((module) => module.Piano), { ssr: false, loading: loading });
+const Piano = dynamic(() => loadPiano().then((module) => module.Piano), {
+  ssr: false,
+  loading: () => <Skeleton shape="piano" />,
+});
 
 const TABS = [
   { id: "chess", label: "Chess" },
