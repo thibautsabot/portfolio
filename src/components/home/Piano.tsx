@@ -38,6 +38,7 @@ type MelodyNote = { midiNumber: number; beats: number };
 
 /** Ode to Joy (Beethoven, public domain). */
 const ODE_TO_JOY: [midiNumber: number, beats: number][] = [
+  // E E F G G F E D C C D E E. D D: ends on D, and the second line resolves to C
   [64, 1],
   [64, 1],
   [65, 1],
@@ -53,13 +54,22 @@ const ODE_TO_JOY: [midiNumber: number, beats: number][] = [
   [64, 1.5],
   [62, 0.5],
   [62, 2],
+  // E E F G G F E D C C D E D. C C
+  [64, 1],
+  [64, 1],
+  [65, 1],
+  [67, 1],
+  [67, 1],
+  [65, 1],
+  [64, 1],
+  [62, 1],
   [60, 1],
   [60, 1],
   [62, 1],
   [64, 1],
-  [64, 1.5],
-  [62, 0.5],
-  [62, 2],
+  [62, 1.5],
+  [60, 0.5],
+  [60, 2],
 ];
 
 const MELODY = {

@@ -29,7 +29,7 @@ export const career = {
     company: "leboncoin",
     url: "https://www.leboncoin.fr",
     title: "Lead Frontend Developer",
-    period: "Jul 2019 – Oct 2026",
+    period: "Jul 2019 – Sep 2026",
     points: [
       "Led the frontend web division: more than 60 developers, 30 million monthly visitors.",
       "Drove the migration of the legacy frontend to Next.js.",
