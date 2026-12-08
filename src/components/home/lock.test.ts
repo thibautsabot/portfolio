@@ -15,7 +15,7 @@ function nthToBind(lock: LockState, place: number) {
 /** Small pushes until the pin sets, the way a careful picker would. */
 function raiseUntilSet(lock: LockState, pin: number, now = 0) {
   let state = lock;
-  for (let push = 0; push < 1000 && !state.isPinSet[pin]; push++) state = liftPin(state, pin, 1, now);
+  for (let push = 0; push < 1000 && !state.isSet[pin]; push++) state = liftPin(state, pin, 1, now);
   return state;
 }
 
@@ -32,15 +32,15 @@ describe("a new lock", () => {
 
   test("needs every pin lifted by 16 to 38 units", () => {
     for (const random of [() => 0, () => 0.999]) {
-      for (const lift of createLock(random).liftNeededToSet) assert.ok(lift >= 16 && lift <= 38, `lift ${lift}`);
+      for (const lift of createLock(random).liftToSet) assert.ok(lift >= 16 && lift <= 38, `lift ${lift}`);
     }
   });
 
   test("starts with tension on and nothing set", () => {
     const lock = newLock();
-    assert.equal(lock.isTensionApplied, true);
+    assert.equal(lock.hasTension, true);
     assert.equal(lock.isOpen, false);
-    assert.deepEqual(lock.isPinSet, Array(PIN_COUNT).fill(false));
+    assert.deepEqual(lock.isSet, Array(PIN_COUNT).fill(false));
     assert.equal(getBindingPin(lock), nthToBind(lock, 0));
   });
 });
@@ -49,13 +49,13 @@ describe("lifting pins", () => {
   test("a pin that is not binding follows the push and never sets", () => {
     const freePin = nthToBind(newLock(), 1);
     const lock = liftPin(newLock(), freePin, 10, 0);
-    assert.equal(lock.liftByPin[freePin], 10);
-    assert.equal(lock.isPinSet[freePin], false);
+    assert.equal(lock.lifts[freePin], 10);
+    assert.equal(lock.isSet[freePin], false);
   });
 
   test("the binding pin follows only part of the push", () => {
     const bindingPin = nthToBind(newLock(), 0);
-    const lift = liftPin(newLock(), bindingPin, 10, 0).liftByPin[bindingPin];
+    const lift = liftPin(newLock(), bindingPin, 10, 0).lifts[bindingPin];
     assert.ok(lift !== undefined && lift > 0 && lift < 10, `lift ${lift}`);
   });
 
@@ -63,8 +63,8 @@ describe("lifting pins", () => {
     const lock = newLock();
     const [first, second] = [nthToBind(lock, 0), nthToBind(lock, 1)];
     const afterSet = raiseUntilSet(lock, first);
-    assert.equal(afterSet.isPinSet[first], true);
-    assert.equal(afterSet.liftByPin[first], lock.liftNeededToSet[first]);
+    assert.equal(afterSet.isSet[first], true);
+    assert.equal(afterSet.lifts[first], lock.liftToSet[first]);
     assert.equal(getBindingPin(afterSet), second);
     assert.match(afterSet.message, /^Click\. Pin \d is set \(1\/5\)/);
   });
@@ -74,16 +74,16 @@ describe("lifting pins", () => {
     const [first, second] = [nthToBind(lock, 0), nthToBind(lock, 1)];
     const afterSet = liftPin(raiseUntilSet(lock, first), second, 5, 0);
     const afterRelease = releasePin(releasePin(afterSet, first), second);
-    assert.equal(afterRelease.isPinSet[first], true);
-    assert.equal(afterRelease.liftByPin[second], 0);
+    assert.equal(afterRelease.isSet[first], true);
+    assert.equal(afterRelease.lifts[second], 0);
   });
 
   test("pushing the binding pin too far oversets it, and it stays stuck", () => {
     const pin = nthToBind(newLock(), 0);
     const overset = liftPin(newLock(), pin, 100, 0);
     assert.equal(overset.oversetPin, pin);
-    assert.equal(overset.oversetCount, 1);
-    assert.equal(overset.messageTone, "warn");
+    assert.equal(overset.oversets, 1);
+    assert.equal(overset.tone, "warn");
     assert.equal(liftPin(overset, pin, -10, 0), overset);
     assert.equal(releasePin(overset, pin), overset);
   });
@@ -95,9 +95,9 @@ describe("tension", () => {
     const [first, second] = [nthToBind(lock, 0), nthToBind(lock, 1)];
     const withProgress = liftPin(raiseUntilSet(lock, first), second, 100, 0);
     const released = toggleTension(withProgress);
-    assert.equal(released.isTensionApplied, false);
-    assert.deepEqual(released.isPinSet, Array(PIN_COUNT).fill(false));
-    assert.deepEqual(released.liftByPin, Array(PIN_COUNT).fill(0));
+    assert.equal(released.hasTension, false);
+    assert.deepEqual(released.isSet, Array(PIN_COUNT).fill(false));
+    assert.deepEqual(released.lifts, Array(PIN_COUNT).fill(0));
     assert.equal(released.oversetPin, null);
     assert.match(released.message, /every pin dropped/);
   });
@@ -110,7 +110,7 @@ describe("tension", () => {
     const loose = toggleTension(newLock());
     const pin = nthToBind(loose, 0);
     assert.equal(getBindingPin(loose), undefined);
-    assert.equal(liftPin(loose, pin, 10, 0).liftByPin[pin], 10);
+    assert.equal(liftPin(loose, pin, 10, 0).lifts[pin], 10);
   });
 });
 

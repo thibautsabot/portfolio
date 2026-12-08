@@ -4,9 +4,8 @@
   }
 }
 
-/* Content is always visible; only the trace itself builds up. Rows, bars and markers play as CSS animations
-   once the panel is started (data-started). Each row sets --start and --dur (in ms) and the panel sets --scale (the ms the
-   ruler shows), so the same numbers drive both the animation and where a bar sits. */
+/* Rows, bars and markers play as CSS animations once the panel has data-started. Each row sets --start and
+   --dur (in ms) and the panel sets --scale, so the same numbers time a bar and place it. */
 :global(.preplay) .devtools:not([data-started]) :is(.row, .markers) {
   opacity: 0;
 }

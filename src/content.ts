@@ -91,7 +91,6 @@ export const profile = {
   role: currentJob.title,
   location: "Paris",
   current: { company: currentJob.company, url: currentJob.url },
-  /** The year I started building for the web. */
   buildingSince: 2013,
   pitch:
     "I build large React and Next.js frontends, keep them fast, and help the teams that work on them ship with confidence.",

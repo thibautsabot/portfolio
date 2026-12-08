@@ -27,8 +27,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-/** How the MDX of a post is rendered: its top-level heading becomes an h2 (the page already has an h1), and links are
- *  internal (client-side navigation) or external (opened safely). */
+// A post's top-level heading becomes an h2: the page already has the h1.
 const mdxComponents = {
   h1: ({ children, ...props }: React.ComponentProps<"h2">) => <h2 {...props}>{children}</h2>,
   a: ({ href = "", children, ...props }: React.ComponentProps<"a">) =>

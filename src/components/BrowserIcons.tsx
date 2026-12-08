@@ -1,4 +1,4 @@
-/** Firefox and Chrome logos, from Simple Icons (https://simpleicons.org, CC0). Monochrome: they follow the text colour. */
+// Firefox and Chrome logos from Simple Icons (https://simpleicons.org, CC0).
 
 const Icon = ({ pathData }: { pathData: string }) => (
   <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="currentColor">

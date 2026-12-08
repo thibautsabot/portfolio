@@ -3,7 +3,7 @@
 import { THEME_STORAGE_KEY } from "@/lib/before-first-paint";
 import styles from "./ThemeToggle.module.css";
 
-/** Switches between light and dark. Until it is used, the theme follows the system (see tokens.css). */
+// Until the toggle is used, the theme follows the system (see tokens.css).
 export function ThemeToggle() {
   const toggle = () => {
     const root = document.documentElement;

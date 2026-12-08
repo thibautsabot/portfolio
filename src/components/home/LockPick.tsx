@@ -11,29 +11,23 @@ import {
   createLock,
   getBindingPin,
   liftPin,
-  pinNumberOf,
   releasePin,
   toggleTension,
   type LockState,
 } from "./lock";
 
-/**
- * A pin tumbler lock you can pick, with the real rules (see lock.ts).
- *
- * Positions are in the units of the SVG drawing (its viewBox), with y growing downwards.
- */
+// Positions are in the units of the SVG's viewBox, with y growing downwards. The rules live in lock.ts.
 
 const VIEWBOX_WIDTH = 392;
 const VIEWBOX_HEIGHT = 200;
-const PLUG_FRONT_CENTER = { x: 356, y: 100 }; // the lock seen from the front, on the right
-const pinCenterX = (pinIndex: number) => 52 + pinIndex * 52;
-const SHEAR_LINE_Y = 78; // where the plug meets the housing: every pin must be split exactly here
-const CHAMBER_TOP_Y = 12;
-const KEY_PIN_BOTTOM_Y = 152; // where the key pins rest
-const DRIVER_PIN_LENGTH = 26;
-const KEYBOARD_LIFT_STEP = 2.5;
+const PLUG = { x: 356, y: 100 };
+const pinX = (pin: number) => 52 + pin * 52;
+const SHEAR_Y = 78; // where the plug meets the housing: every pin must be split exactly here
+const CHAMBER_TOP = 12;
+const KEY_PIN_BOTTOM = 152;
+const DRIVER_LENGTH = 26;
+const KEY_STEP = 2.5;
 
-/** The path of a zig-zag spring between two heights. */
 function springPath(centerX: number, topY: number, bottomY: number) {
   const coilCount = 7;
   const coilWidth = 6;
@@ -48,55 +42,55 @@ function springPath(centerX: number, topY: number, bottomY: number) {
 export function LockPick() {
   const [lock, setLock] = useState<LockState>(createLock);
   const svgRef = useRef<SVGSVGElement>(null);
-  const pinElements = useRef<(SVGGElement | null)[]>([]);
-  const dragRef = useRef<{ pinIndex: number; lastPointerY: number; screenPixelsPerUnit: number } | null>(null);
+  const pinRefs = useRef<(SVGGElement | null)[]>([]);
+  const dragRef = useRef<{ pin: number; lastY: number; scale: number } | null>(null);
 
-  const pushPin = (pinIndex: number, amount: number) => {
+  const pushPin = (pin: number, amount: number) => {
     const now = performance.now();
-    setLock((previous) => liftPin(previous, pinIndex, amount, now));
+    setLock((previous) => liftPin(previous, pin, amount, now));
   };
 
-  const handlePointerDown = (pinIndex: number) => (event: React.PointerEvent<SVGGElement>) => {
-    const drawingWidthOnScreen = svgRef.current?.getBoundingClientRect().width ?? VIEWBOX_WIDTH;
+  const handlePointerDown = (pin: number) => (event: React.PointerEvent<SVGGElement>) => {
+    const width = svgRef.current?.getBoundingClientRect().width ?? VIEWBOX_WIDTH;
     dragRef.current = {
-      pinIndex,
-      lastPointerY: event.clientY,
-      screenPixelsPerUnit: drawingWidthOnScreen / VIEWBOX_WIDTH,
+      pin,
+      lastY: event.clientY,
+      scale: width / VIEWBOX_WIDTH,
     };
     event.currentTarget.focus();
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
-  const handlePointerMove = (pinIndex: number) => (event: React.PointerEvent<SVGGElement>) => {
+  const handlePointerMove = (pin: number) => (event: React.PointerEvent<SVGGElement>) => {
     const drag = dragRef.current;
-    if (!drag || drag.pinIndex !== pinIndex) return;
-    const liftAmount = (drag.lastPointerY - event.clientY) / drag.screenPixelsPerUnit;
-    drag.lastPointerY = event.clientY;
-    pushPin(pinIndex, liftAmount);
+    if (!drag || drag.pin !== pin) return;
+    const liftAmount = (drag.lastY - event.clientY) / drag.scale;
+    drag.lastY = event.clientY;
+    pushPin(pin, liftAmount);
   };
 
-  const handlePointerUp = (pinIndex: number) => () => {
-    if (dragRef.current?.pinIndex !== pinIndex) return;
+  const handlePointerUp = (pin: number) => () => {
+    if (dragRef.current?.pin !== pin) return;
     dragRef.current = null;
-    setLock((previous) => releasePin(previous, pinIndex));
+    setLock((previous) => releasePin(previous, pin));
   };
 
-  const handleKeyDown = (pinIndex: number) => (event: React.KeyboardEvent<SVGGElement>) => {
+  const handleKeyDown = (pin: number) => (event: React.KeyboardEvent<SVGGElement>) => {
     switch (event.key) {
       case "ArrowUp":
-        pushPin(pinIndex, KEYBOARD_LIFT_STEP);
+        pushPin(pin, KEY_STEP);
         break;
       case "ArrowDown":
-        pushPin(pinIndex, -KEYBOARD_LIFT_STEP);
+        pushPin(pin, -KEY_STEP);
         break;
       case "Home":
       case "Escape":
-        setLock((previous) => releasePin(previous, pinIndex));
+        setLock((previous) => releasePin(previous, pin));
         break;
       case "ArrowLeft":
       case "ArrowRight": {
-        const neighbourIndex = clamp(pinIndex + (event.key === "ArrowRight" ? 1 : -1), 0, PIN_COUNT - 1);
-        pinElements.current[neighbourIndex]?.focus();
+        const neighbourIndex = clamp(pin + (event.key === "ArrowRight" ? 1 : -1), 0, PIN_COUNT - 1);
+        pinRefs.current[neighbourIndex]?.focus();
         break;
       }
       case "t":
@@ -111,7 +105,7 @@ export function LockPick() {
 
   const bindingPin = getBindingPin(lock);
   const setPinCount = countSetPins(lock);
-  const plugTurnInDegrees = lock.isOpen ? 90 : lock.isTensionApplied ? 4 + setPinCount * 3 : 0; // a little give with every pin set
+  const plugAngle = lock.isOpen ? 90 : lock.hasTension ? 4 + setPinCount * 3 : 0; // a little give with every pin set
 
   return (
     <div className={styles.demo}>
@@ -122,22 +116,22 @@ export function LockPick() {
         role="group"
         aria-label="Pin tumbler lock with five pins"
       >
-        <rect className={styles.housing} x="6" y="4" width="316" height={SHEAR_LINE_Y - 4} rx="6" />
-        <rect className={styles.plug} x="6" y={SHEAR_LINE_Y} width="316" height="112" rx="6" />
-        <rect className={styles.keyway} x="6" y={KEY_PIN_BOTTOM_Y} width="316" height="30" />
+        <rect className={styles.housing} x="6" y="4" width="316" height={SHEAR_Y - 4} rx="6" />
+        <rect className={styles.plug} x="6" y={SHEAR_Y} width="316" height="112" rx="6" />
+        <rect className={styles.keyway} x="6" y={KEY_PIN_BOTTOM} width="316" height="30" />
 
-        {lock.liftNeededToSet.map((liftNeeded, pinIndex) => {
-          const centerX = pinCenterX(pinIndex);
-          const lift = lock.liftByPin[pinIndex] ?? 0;
-          const restingGapY = SHEAR_LINE_Y + liftNeeded; // between the key pin and the driver pin, before any lift
-          const isSet = lock.isPinSet[pinIndex];
-          const isOverset = lock.oversetPin === pinIndex;
+        {lock.liftToSet.map((liftNeeded, pin) => {
+          const centerX = pinX(pin);
+          const lift = lock.lifts[pin] ?? 0;
+          const gapY = SHEAR_Y + liftNeeded; // between the key pin and the driver pin, before any lift
+          const isSet = lock.isSet[pin];
+          const isOverset = lock.oversetPin === pin;
           const liftPercent = Math.round((lift / MAX_LIFT) * 100);
           return (
             <g
-              key={pinIndex}
+              key={pin}
               ref={(pinElement) => {
-                pinElements.current[pinIndex] = pinElement;
+                pinRefs.current[pin] = pinElement;
               }}
               className={cx(styles.pin, isSet && styles.isSet, !isSet && isOverset && styles.isStuck)}
               role="slider"
@@ -147,66 +141,54 @@ export function LockPick() {
               aria-valuemax={100}
               aria-valuenow={liftPercent}
               aria-valuetext={isSet ? "set" : isOverset ? "overset" : `${liftPercent}%`}
-              aria-label={`Pin ${pinNumberOf(pinIndex)}`}
-              onPointerDown={handlePointerDown(pinIndex)}
-              onPointerMove={handlePointerMove(pinIndex)}
-              onPointerUp={handlePointerUp(pinIndex)}
-              onPointerCancel={handlePointerUp(pinIndex)}
-              onKeyDown={handleKeyDown(pinIndex)}
+              aria-label={`Pin ${pin + 1}`}
+              onPointerDown={handlePointerDown(pin)}
+              onPointerMove={handlePointerMove(pin)}
+              onPointerUp={handlePointerUp(pin)}
+              onPointerCancel={handlePointerUp(pin)}
+              onKeyDown={handleKeyDown(pin)}
             >
               <rect
                 className={styles.chamber}
                 x={centerX - 11}
-                y={CHAMBER_TOP_Y}
+                y={CHAMBER_TOP}
                 width="22"
-                height={KEY_PIN_BOTTOM_Y - CHAMBER_TOP_Y}
+                height={KEY_PIN_BOTTOM - CHAMBER_TOP}
                 rx="3"
               />
-              <path
-                className={styles.spring}
-                d={springPath(centerX, CHAMBER_TOP_Y + 2, restingGapY - DRIVER_PIN_LENGTH - lift)}
-              />
+              <path className={styles.spring} d={springPath(centerX, CHAMBER_TOP + 2, gapY - DRIVER_LENGTH - lift)} />
               <g className={styles.stack} style={vars({ "--lift": lift })}>
                 <rect
                   className={styles.driver}
                   x={centerX - 8}
-                  y={restingGapY - DRIVER_PIN_LENGTH}
+                  y={gapY - DRIVER_LENGTH}
                   width="16"
-                  height={DRIVER_PIN_LENGTH}
+                  height={DRIVER_LENGTH}
                   rx="2"
                 />
                 <path
                   className={styles.keyPin}
-                  d={`M${centerX - 8} ${restingGapY}H${centerX + 8}V${KEY_PIN_BOTTOM_Y - 7}L${centerX} ${KEY_PIN_BOTTOM_Y}L${centerX - 8} ${KEY_PIN_BOTTOM_Y - 7}Z`}
+                  d={`M${centerX - 8} ${gapY}H${centerX + 8}V${KEY_PIN_BOTTOM - 7}L${centerX} ${KEY_PIN_BOTTOM}L${centerX - 8} ${KEY_PIN_BOTTOM - 7}Z`}
                 />
               </g>
-              <rect className={styles.hit} x={centerX - 20} y={SHEAR_LINE_Y - 14} width="40" height="112" />
+              <rect className={styles.hit} x={centerX - 20} y={SHEAR_Y - 14} width="40" height="112" />
               <rect className={styles.tag} x={centerX - 10} y="163" width="20" height="17" rx="4" />
               <text className={styles.label} x={centerX} y="176" textAnchor="middle" aria-hidden="true">
-                {pinNumberOf(pinIndex)}
+                {pin + 1}
               </text>
             </g>
           );
         })}
 
-        <line className={styles.shear} x1="6" x2="322" y1={SHEAR_LINE_Y} y2={SHEAR_LINE_Y} />
+        <line className={styles.shear} x1="6" x2="322" y1={SHEAR_Y} y2={SHEAR_Y} />
 
         <g aria-hidden="true">
-          <circle className={styles.frontHousing} cx={PLUG_FRONT_CENTER.x} cy={PLUG_FRONT_CENTER.y} r="32" />
-          <circle className={styles.frontPlug} cx={PLUG_FRONT_CENTER.x} cy={PLUG_FRONT_CENTER.y} r="25" />
-          <g
-            className={styles.turn}
-            style={vars({ "--angle": plugTurnInDegrees, "--cx": PLUG_FRONT_CENTER.x, "--cy": PLUG_FRONT_CENTER.y })}
-          >
-            <circle className={styles.hole} cx={PLUG_FRONT_CENTER.x} cy={PLUG_FRONT_CENTER.y - 9} r="5" />
-            <rect
-              className={styles.hole}
-              x={PLUG_FRONT_CENTER.x - 3}
-              y={PLUG_FRONT_CENTER.y - 9}
-              width="6"
-              height="20"
-            />
-            <path className={styles.marker} d={`M${PLUG_FRONT_CENTER.x} ${PLUG_FRONT_CENTER.y - 25}v5`} />
+          <circle className={styles.frontHousing} cx={PLUG.x} cy={PLUG.y} r="32" />
+          <circle className={styles.frontPlug} cx={PLUG.x} cy={PLUG.y} r="25" />
+          <g className={styles.turn} style={vars({ "--angle": plugAngle, "--cx": PLUG.x, "--cy": PLUG.y })}>
+            <circle className={styles.hole} cx={PLUG.x} cy={PLUG.y - 9} r="5" />
+            <rect className={styles.hole} x={PLUG.x - 3} y={PLUG.y - 9} width="6" height="20" />
+            <path className={styles.marker} d={`M${PLUG.x} ${PLUG.y - 25}v5`} />
           </g>
         </g>
       </svg>
@@ -215,21 +197,21 @@ export function LockPick() {
         <button
           type="button"
           className={styles.button}
-          aria-pressed={lock.isTensionApplied}
+          aria-pressed={lock.hasTension}
           onClick={() => setLock(toggleTension)}
           disabled={lock.isOpen}
         >
-          {lock.isTensionApplied ? "Release tension" : "Apply tension"}
+          {lock.hasTension ? "Release tension" : "Apply tension"}
         </button>
         <button type="button" className={styles.button} onClick={() => setLock(createLock())}>
           New lock
         </button>
         <span className={styles.count}>
           Pins set {setPinCount}/{PIN_COUNT}
-          {bindingPin !== undefined && <span className="sr-only">. Pin {pinNumberOf(bindingPin)} is binding.</span>}
+          {bindingPin !== undefined && <span className="sr-only">. Pin {bindingPin + 1} is binding.</span>}
         </span>
       </div>
-      <p className={cx(styles.status, styles[lock.messageTone])} aria-live="polite">
+      <p className={cx(styles.status, styles[lock.tone])} aria-live="polite">
         {lock.message}
       </p>
       <p className={styles.note}>

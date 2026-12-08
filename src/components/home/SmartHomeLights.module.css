@@ -1,4 +1,3 @@
-/* Smart home */
 .lights {
   display: flex;
   gap: var(--space-4);

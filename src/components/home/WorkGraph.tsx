@@ -3,18 +3,16 @@ import { cx, vars } from "@/lib/css";
 import styles from "./WorkGraph.module.css";
 import tool from "../toolWindow.module.css";
 
-/**
- * Career as a readable `git log --graph`: main is the job history, EdenBeat is a branch that forks and merges back.
- * Each row shows company, role, dates and a summary up front; the rest is one click away.
- */
+// The career as a `git log --graph`: main is the job history, and the epitech branch runs beside it from 2012
+// until it merges back with the master's degree.
 
-type MainLineSegment = "full" | "fromDot" | "toDot";
-type BranchLineSegment = "none" | "full" | "mergeIn" | "forkFromDot";
+type MainSegment = "full" | "fromDot" | "toDot";
+type BranchSegment = "none" | "full" | "mergeIn" | "forkFromDot";
 type Commit = {
   id: string;
   lane: 0 | 1;
-  main: MainLineSegment;
-  branch: BranchLineSegment;
+  main: MainSegment;
+  branch: BranchSegment;
   hash: string;
   refs?: { kind: "head" | "tag" | "branch"; label: string }[];
   title: string;
@@ -29,8 +27,7 @@ type Commit = {
 
 const { qonto, leboncoinLead, leboncoinDeveloper, matters, edenbeat, grandLyon } = career;
 
-/** A job as the fields of a commit: the first point is the summary, the others are shown on demand. */
-const commitOfJob = (job: Role) => ({
+const fromJob = (job: Role) => ({
   title: job.company,
   role: job.title,
   when: job.period,
@@ -48,7 +45,7 @@ const COMMITS: Commit[] = [
     branch: "none",
     hash: "9f6ad3c",
     refs: [{ kind: "head", label: "HEAD → main" }],
-    ...commitOfJob(qonto),
+    ...fromJob(qonto),
   },
   {
     id: "lead",
@@ -57,9 +54,9 @@ const COMMITS: Commit[] = [
     branch: "none",
     hash: "c1e1853",
     refs: [{ kind: "tag", label: "lead" }],
-    ...commitOfJob(leboncoinLead),
+    ...fromJob(leboncoinLead),
   },
-  { id: "dev", lane: 0, main: "full", branch: "none", hash: "fd5f8af", ...commitOfJob(leboncoinDeveloper) },
+  { id: "dev", lane: 0, main: "full", branch: "none", hash: "fd5f8af", ...fromJob(leboncoinDeveloper) },
   {
     id: "epitech",
     lane: 0,
@@ -75,14 +72,14 @@ const COMMITS: Commit[] = [
     when: "2012 – 2017",
     summary: "Studied in parallel with my first jobs and co-founding EdenBeat, then merged it all back into main.",
   },
-  { id: "matters", lane: 0, main: "full", branch: "full", hash: "5c293d4", ...commitOfJob(matters) },
+  { id: "matters", lane: 0, main: "full", branch: "full", hash: "5c293d4", ...fromJob(matters) },
   {
     id: "edenbeat",
     lane: 0,
     main: "full",
     branch: "full",
     hash: "e7a99c6",
-    ...commitOfJob(edenbeat),
+    ...fromJob(edenbeat),
     role: "Co-founder, developer",
   },
   {
@@ -92,7 +89,7 @@ const COMMITS: Commit[] = [
     branch: "full",
     hash: "8f39c93",
     refs: [{ kind: "tag", label: "first-job" }],
-    ...commitOfJob(grandLyon),
+    ...fromJob(grandLyon),
   },
   {
     id: "init",
@@ -114,7 +111,7 @@ const DOT_Y = 30; // from the top of a commit
 const CURVE_HEIGHT = 20;
 const RAIL_PADDING = 4;
 const RAIL_WIDTH = LANE_WIDTH * 2 + RAIL_PADDING;
-const laneCenterX = (lane: number) => lane * LANE_WIDTH + LANE_WIDTH / 2;
+const laneX = (lane: number) => lane * LANE_WIDTH + LANE_WIDTH / 2;
 
 const GEOMETRY = vars({
   "--lane-w": `${LANE_WIDTH}px`,
@@ -130,12 +127,12 @@ const REF: Record<"head" | "tag" | "branch", string | undefined> = {
   branch: styles.refBranch,
 };
 
-const MAIN_EDGE: Record<MainLineSegment, string | undefined> = {
+const MAIN_EDGE: Record<MainSegment, string | undefined> = {
   full: styles.edgeFull,
   fromDot: styles.edgeFromDot,
   toDot: styles.edgeToDot,
 };
-const BRANCH_EDGE: Record<BranchLineSegment, string | null | undefined> = {
+const BRANCH_EDGE: Record<BranchSegment, string | null | undefined> = {
   none: null,
   full: styles.edgeFull,
   mergeIn: styles.edgeMergeIn,
@@ -148,9 +145,9 @@ function Rail({ commit }: { commit: Commit }) {
   // mergeIn: from the branch below up into the main dot. forkFromDot: from the main dot up into the branch.
   const curve =
     commit.branch === "mergeIn"
-      ? `M${laneCenterX(1)} ${DOT_Y + CURVE_HEIGHT} C${laneCenterX(1)} ${DOT_Y + CURVE_HEIGHT / 2} ${laneCenterX(0)} ${DOT_Y + CURVE_HEIGHT / 2} ${laneCenterX(0)} ${DOT_Y}`
+      ? `M${laneX(1)} ${DOT_Y + CURVE_HEIGHT} C${laneX(1)} ${DOT_Y + CURVE_HEIGHT / 2} ${laneX(0)} ${DOT_Y + CURVE_HEIGHT / 2} ${laneX(0)} ${DOT_Y}`
       : commit.branch === "forkFromDot"
-        ? `M${laneCenterX(0)} ${DOT_Y} C${laneCenterX(0)} ${DOT_Y - CURVE_HEIGHT / 2} ${laneCenterX(1)} ${DOT_Y - CURVE_HEIGHT / 2} ${laneCenterX(1)} ${DOT_Y - CURVE_HEIGHT}`
+        ? `M${laneX(0)} ${DOT_Y} C${laneX(0)} ${DOT_Y - CURVE_HEIGHT / 2} ${laneX(1)} ${DOT_Y - CURVE_HEIGHT / 2} ${laneX(1)} ${DOT_Y - CURVE_HEIGHT}`
         : null;
 
   return (
@@ -174,8 +171,8 @@ function Rail({ commit }: { commit: Commit }) {
   );
 }
 
-/** The first jobs start expanded; the rest open with a click. Native <details>, so this needs no client JavaScript. */
-const COMMITS_OPEN_BY_DEFAULT = 2;
+// Native <details>, so opening a job needs no client JavaScript.
+const OPEN_BY_DEFAULT = 2;
 
 export function WorkGraph() {
   return (
@@ -187,7 +184,7 @@ export function WorkGraph() {
       </div>
       <div className={styles.body}>
         <ol className={styles.log} style={GEOMETRY}>
-          {COMMITS.map((commit, commitIndex) => {
+          {COMMITS.map((commit, index) => {
             const hasMore = Boolean(commit.more?.length || commit.tags?.length);
             return (
               <li key={commit.id} className={cx(styles.commit, commit.minor && styles.minor, LANE[commit.lane])}>
@@ -208,7 +205,7 @@ export function WorkGraph() {
                   </h3>
                   <p className={styles.summary}>{commit.summary}</p>
                   {hasMore && (
-                    <details className={styles.details} open={commitIndex < COMMITS_OPEN_BY_DEFAULT}>
+                    <details className={styles.details} open={index < OPEN_BY_DEFAULT}>
                       <summary className={styles.toggle}>
                         <span className={styles.closed}>
                           {commit.more?.length ? `Show ${commit.more.length} more` : "Show stack"}

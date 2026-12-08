@@ -9,15 +9,15 @@ const isLayoutShift = (entry: PerformanceEntry): entry is LayoutShiftEntry =>
   "value" in entry && "hadRecentInput" in entry;
 
 type WebVitals = {
-  timeToFirstByte?: number;
-  firstContentfulPaint?: number;
-  largestContentfulPaint?: number;
-  cumulativeLayoutShift?: number;
+  ttfb?: number;
+  fcp?: number;
+  lcp?: number;
+  cls?: number;
 };
 
 type Rating = "good" | "ok" | "poor" | "";
 
-/** The thresholds of Google's Core Web Vitals: up to `good` is good, up to `poor` needs improvement, beyond is poor. */
+// Google's Core Web Vitals thresholds: up to `good` is good, up to `poor` needs improvement.
 const rate = (value: number | undefined, good: number, poor: number): Rating => {
   if (value === undefined) return "";
   if (value <= good) return "good";
@@ -27,9 +27,8 @@ const rate = (value: number | undefined, good: number, poor: number): Rating => 
 const formatDuration = (milliseconds: number) =>
   milliseconds >= 1000 ? `${(milliseconds / 1000).toFixed(2)} s` : `${Math.round(milliseconds)} ms`;
 
-/** Real Core Web Vitals for this visit, measured in the reader's browser. */
 export function Vitals() {
-  const [vitals, setVitals] = useState<WebVitals>({ cumulativeLayoutShift: 0 });
+  const [vitals, setVitals] = useState<WebVitals>({ cls: 0 });
 
   useEffect(() => {
     const observers: PerformanceObserver[] = [];
@@ -40,7 +39,7 @@ export function Vitals() {
         observer.observe({ type: entryType, buffered: true });
         observers.push(observer);
       } catch {
-        // This entry type is not supported in this browser.
+        // not supported in this browser
       }
     };
 
@@ -48,28 +47,26 @@ export function Vitals() {
       const navigation = entries.find(
         (entry): entry is PerformanceNavigationTiming => entry instanceof PerformanceNavigationTiming,
       );
-      if (navigation) setVitals((previous) => ({ ...previous, timeToFirstByte: navigation.responseStart }));
+      if (navigation) setVitals((previous) => ({ ...previous, ttfb: navigation.responseStart }));
     });
 
     observe("paint", (entries) => {
-      const firstContentfulPaint = entries.find((entry) => entry.name === "first-contentful-paint");
-      if (firstContentfulPaint)
-        setVitals((previous) => ({ ...previous, firstContentfulPaint: firstContentfulPaint.startTime }));
+      const fcp = entries.find((entry) => entry.name === "first-contentful-paint");
+      if (fcp) setVitals((previous) => ({ ...previous, fcp: fcp.startTime }));
     });
 
     observe("largest-contentful-paint", (entries) => {
-      const latestCandidate = entries[entries.length - 1];
-      if (latestCandidate)
-        setVitals((previous) => ({ ...previous, largestContentfulPaint: latestCandidate.startTime }));
+      const latest = entries[entries.length - 1];
+      if (latest) setVitals((previous) => ({ ...previous, lcp: latest.startTime }));
     });
 
-    let cumulativeLayoutShift = 0;
+    let cls = 0;
     observe("layout-shift", (entries) => {
       for (const entry of entries) {
         // Shifts right after a click or a key press are expected, so they do not count.
-        if (isLayoutShift(entry) && !entry.hadRecentInput) cumulativeLayoutShift += entry.value;
+        if (isLayoutShift(entry) && !entry.hadRecentInput) cls += entry.value;
       }
-      setVitals((previous) => ({ ...previous, cumulativeLayoutShift }));
+      setVitals((previous) => ({ ...previous, cls }));
     });
 
     return () => observers.forEach((observer) => observer.disconnect());
@@ -78,27 +75,27 @@ export function Vitals() {
   const metrics = [
     {
       label: "TTFB",
-      value: vitals.timeToFirstByte,
+      value: vitals.ttfb,
       format: formatDuration,
-      rating: rate(vitals.timeToFirstByte, 800, 1800),
+      rating: rate(vitals.ttfb, 800, 1800),
     },
     {
       label: "FCP",
-      value: vitals.firstContentfulPaint,
+      value: vitals.fcp,
       format: formatDuration,
-      rating: rate(vitals.firstContentfulPaint, 1800, 3000),
+      rating: rate(vitals.fcp, 1800, 3000),
     },
     {
       label: "LCP",
-      value: vitals.largestContentfulPaint,
+      value: vitals.lcp,
       format: formatDuration,
-      rating: rate(vitals.largestContentfulPaint, 2500, 4000),
+      rating: rate(vitals.lcp, 2500, 4000),
     },
     {
       label: "CLS",
-      value: vitals.cumulativeLayoutShift,
+      value: vitals.cls,
       format: (score: number) => score.toFixed(3),
-      rating: rate(vitals.cumulativeLayoutShift, 0.1, 0.25),
+      rating: rate(vitals.cls, 0.1, 0.25),
     },
   ];
 

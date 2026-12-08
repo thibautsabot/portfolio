@@ -6,7 +6,6 @@ import { cx } from "@/lib/css";
 import styles from "./SmartHomeLights.module.css";
 import consoleLine from "./consoleLine.module.css";
 
-/** The Smart home tab: a light bulb you can switch on and off. */
 export function SmartHomeLights() {
   const [isLightOn, setIsLightOn] = useState(false);
 

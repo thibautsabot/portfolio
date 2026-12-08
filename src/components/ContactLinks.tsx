@@ -1,7 +1,6 @@
 import { profile } from "@/content";
 import styles from "./ContactLinks.module.css";
 
-/** GitHub, LinkedIn and email as icon buttons. */
 export function ContactLinks() {
   return (
     <ul className={styles.links}>

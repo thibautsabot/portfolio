@@ -9,48 +9,45 @@ import styles from "./Console.module.css";
 import tool from "../toolWindow.module.css";
 import consoleLine from "./consoleLine.module.css";
 
-/** A DevTools panel with one tab per thing I like. */
-
 // The chess puzzle is the first tab, so it is part of the page. The other interactive demos are loaded on demand,
 // and start loading as soon as their tab is hovered or focused.
-const importLockPick = () => import("./LockPick");
-const importFridaHook = () => import("./HookDemo");
-const importSmartHomeLights = () => import("./SmartHomeLights");
-const importPiano = () => import("./Piano");
+const loadLockPick = () => import("./LockPick");
+const loadHookDemo = () => import("./HookDemo");
+const loadLights = () => import("./SmartHomeLights");
+const loadPiano = () => import("./Piano");
 
 // next/dynamic needs its options written inline, so each demo repeats them.
-const showLoadingLine = () => <p className={consoleLine.line}>Loading…</p>;
-const LockPick = dynamic(() => importLockPick().then((module) => module.LockPick), {
+const loading = () => <p className={consoleLine.line}>Loading…</p>;
+const LockPick = dynamic(() => loadLockPick().then((module) => module.LockPick), {
   ssr: false,
-  loading: showLoadingLine,
+  loading: loading,
 });
-const FridaHookDemo = dynamic(() => importFridaHook().then((module) => module.HookDemo), {
+const HookDemo = dynamic(() => loadHookDemo().then((module) => module.HookDemo), {
   ssr: false,
-  loading: showLoadingLine,
+  loading: loading,
 });
-const SmartHomeLights = dynamic(() => importSmartHomeLights().then((module) => module.SmartHomeLights), {
+const SmartHomeLights = dynamic(() => loadLights().then((module) => module.SmartHomeLights), {
   ssr: false,
-  loading: showLoadingLine,
+  loading: loading,
 });
-const Piano = dynamic(() => importPiano().then((module) => module.Piano), { ssr: false, loading: showLoadingLine });
+const Piano = dynamic(() => loadPiano().then((module) => module.Piano), { ssr: false, loading: loading });
 
-const CONSOLE_TABS = [
+const TABS = [
   { id: "chess", label: "Chess" },
-  { id: "mechanisms", label: "Mechanisms", preload: importLockPick },
-  { id: "reverse", label: "Reverse engineering", preload: importFridaHook },
-  { id: "home", label: "Smart home", preload: importSmartHomeLights },
+  { id: "mechanisms", label: "Mechanisms", preload: loadLockPick },
+  { id: "reverse", label: "Reverse engineering", preload: loadHookDemo },
+  { id: "home", label: "Smart home", preload: loadLights },
   { id: "games", label: "Video games" },
-  { id: "piano", label: "Piano", preload: importPiano },
+  { id: "piano", label: "Piano", preload: loadPiano },
 ] as const;
 
-type TabId = (typeof CONSOLE_TABS)[number]["id"];
+type TabId = (typeof TABS)[number]["id"];
 
-/** Lines of text, the first one marked as information like a console message. */
 function ConsoleLines({ lines }: { lines: readonly string[] }) {
   return (
     <>
-      {lines.map((line, lineIndex) => (
-        <p key={line} className={cx(consoleLine.line, lineIndex === 0 && consoleLine.info)}>
+      {lines.map((line, index) => (
+        <p key={line} className={cx(consoleLine.line, index === 0 && consoleLine.info)}>
           {line}
         </p>
       ))}
@@ -65,7 +62,7 @@ function ReverseEngineeringTab() {
       <p className={consoleLine.line}>
         I built <a href={getProjectUrl("AURA")}>AURA</a> to inspect Unity IL2CPP applications at runtime.
       </p>
-      <FridaHookDemo />
+      <HookDemo />
     </>
   );
 }
@@ -92,31 +89,30 @@ function GamesTab() {
 }
 
 export function Console() {
-  const [selectedTabId, setSelectedTabId] = useState<TabId>("chess");
+  const [selected, setSelected] = useState<TabId>("chess");
   const tabButtons = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
 
-  /** Arrow keys, Home and End move between tabs, as in any tab list. */
   const handleTabKeyDown = (event: React.KeyboardEvent) => {
-    const selectedIndex = CONSOLE_TABS.findIndex((tab) => tab.id === selectedTabId);
-    const lastIndex = CONSOLE_TABS.length - 1;
+    const selectedIndex = TABS.findIndex((tab) => tab.id === selected);
+    const lastIndex = TABS.length - 1;
     const targetIndex = {
       ArrowRight: selectedIndex === lastIndex ? 0 : selectedIndex + 1,
       ArrowLeft: selectedIndex === 0 ? lastIndex : selectedIndex - 1,
       Home: 0,
       End: lastIndex,
     }[event.key];
-    const targetTab = targetIndex === undefined ? undefined : CONSOLE_TABS[targetIndex];
+    const targetTab = targetIndex === undefined ? undefined : TABS[targetIndex];
     if (!targetTab) return;
 
     event.preventDefault();
-    setSelectedTabId(targetTab.id);
+    setSelected(targetTab.id);
     tabButtons.current[targetTab.id]?.focus();
   };
 
   return (
     <div className={cx(tool.window, styles.console)}>
       <div className={styles.tabs} role="tablist" aria-label="Things I like">
-        {CONSOLE_TABS.map((tab) => (
+        {TABS.map((tab) => (
           <button
             key={tab.id}
             ref={(button) => {
@@ -125,10 +121,10 @@ export function Console() {
             id={`console-tab-${tab.id}`}
             type="button"
             role="tab"
-            aria-selected={selectedTabId === tab.id}
+            aria-selected={selected === tab.id}
             aria-controls="console-panel"
-            tabIndex={selectedTabId === tab.id ? 0 : -1}
-            onClick={() => setSelectedTabId(tab.id)}
+            tabIndex={selected === tab.id ? 0 : -1}
+            onClick={() => setSelected(tab.id)}
             onKeyDown={handleTabKeyDown}
             onPointerEnter={"preload" in tab ? tab.preload : undefined}
             onFocus={"preload" in tab ? tab.preload : undefined}
@@ -141,30 +137,30 @@ export function Console() {
         className={styles.panel}
         id="console-panel"
         role="tabpanel"
-        aria-labelledby={`console-tab-${selectedTabId}`}
+        aria-labelledby={`console-tab-${selected}`}
         tabIndex={0}
       >
-        {selectedTabId === "chess" && (
+        {selected === "chess" && (
           <>
             <ConsoleLines lines={hobbies.chess} />
             <ChessPuzzle />
           </>
         )}
-        {selectedTabId === "mechanisms" && (
+        {selected === "mechanisms" && (
           <>
             <ConsoleLines lines={hobbies.mechanisms} />
             <LockPick />
           </>
         )}
-        {selectedTabId === "reverse" && <ReverseEngineeringTab />}
-        {selectedTabId === "home" && (
+        {selected === "reverse" && <ReverseEngineeringTab />}
+        {selected === "home" && (
           <>
             <ConsoleLines lines={hobbies.smartHome} />
             <SmartHomeLights />
           </>
         )}
-        {selectedTabId === "games" && <GamesTab />}
-        {selectedTabId === "piano" && (
+        {selected === "games" && <GamesTab />}
+        {selected === "piano" && (
           <>
             <ConsoleLines lines={hobbies.piano} />
             <Piano />

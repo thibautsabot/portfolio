@@ -13,26 +13,23 @@ import { getPosts } from "@/lib/posts";
 import { cx } from "@/lib/css";
 import styles from "./page.module.css";
 
-/** One chip per upstream repository, linking to my merged pull requests there. */
-const upstreamChips = Object.entries(mergedPullRequestsByRepo).map(([repo, mergedPullRequests]) => ({
+const chips = Object.entries(mergedPullRequestsByRepo).map(([repo, count]) => ({
   repo,
-  mergedPullRequests,
+  count,
   href: `https://github.com/${repo}/pulls?q=is%3Apr+is%3Amerged+author%3A${profile.githubUsername}`,
 }));
 
 export default async function Home() {
   const posts = getPosts();
-  // Live numbers, keyed by project name. Each one is cached for a day.
-  const addonStatsByProject: Record<string, FirefoxAddonStats> = {};
-  const starCountByProject: Record<string, number> = {};
+  const addonStats: Record<string, FirefoxAddonStats> = {};
+  const stars: Record<string, number> = {};
   await Promise.all(
     projects.map(async (project) => {
-      const addonStats = project.firefoxAddon ? await getFirefoxAddonStats(project.firefoxAddon) : null;
-      if (addonStats) addonStatsByProject[project.name] = addonStats;
+      const stats = project.firefoxAddon ? await getFirefoxAddonStats(project.firefoxAddon) : null;
+      if (stats) addonStats[project.name] = stats;
 
-      // Only the projects with a fallback count show stars. If GitHub cannot be reached, that count is shown.
-      if (project.stars !== undefined)
-        starCountByProject[project.name] = (await getGithubStarCount(project.url)) ?? project.stars;
+      // Projects without a fallback count don't show stars.
+      if (project.stars !== undefined) stars[project.name] = (await getGithubStarCount(project.url)) ?? project.stars;
     }),
   );
   return (
@@ -63,8 +60,8 @@ export default async function Home() {
 
         <section aria-labelledby="projects-h" className={styles.block} id="projects">
           <h2 id="projects-h">Projects</h2>
-          <ProjectsHex addonStatsByProject={addonStatsByProject} starCountByProject={starCountByProject} />
-          <UpstreamLinks chips={upstreamChips} />
+          <ProjectsHex addonStats={addonStats} stars={stars} />
+          <UpstreamLinks chips={chips} />
         </section>
 
         <section aria-labelledby="writing-h" className={cx(styles.block, styles.textFirst)} id="writing">

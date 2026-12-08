@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { STARTING_POSITION, applyMove, isWhitePiece } from "./chess.ts";
+import { STARTING_POSITION, applyMove, isWhite } from "./chess.ts";
 
 test("1.Qg8+ is answered by Rxg8, and it is White's move again", () => {
   const { outcome, position } = applyMove(STARTING_POSITION, 1, "d5", "g8");
@@ -34,8 +34,8 @@ test("the sacrifice only works as the first move", () => {
   assert.equal(applyMove(afterSacrifice, 2, "c4", "g8").outcome, "wrong");
 });
 
-test("isWhitePiece tells the sides apart, and an empty square is no one's", () => {
-  assert.equal(isWhitePiece("wN"), true);
-  assert.equal(isWhitePiece("bK"), false);
-  assert.equal(isWhitePiece(undefined), false);
+test("isWhite tells the sides apart, and an empty square is no one's", () => {
+  assert.equal(isWhite("wN"), true);
+  assert.equal(isWhite("bK"), false);
+  assert.equal(isWhite(undefined), false);
 });

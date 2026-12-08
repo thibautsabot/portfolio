@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { PostMeta } from "@/lib/posts";
 import styles from "./PostList.module.css";
 
-/** The list of posts, shared by the home page and the blog index. */
 export function PostList({ posts }: { posts: PostMeta[] }) {
   return (
     <ul className={styles.posts}>
