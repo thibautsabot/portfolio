@@ -79,31 +79,6 @@
   font-size: var(--text-lg);
 }
 
-@media print {
-  .likes,
-  .footer {
-    display: none !important;
-  }
-  .sections {
-    max-width: none;
-    padding-left: 0;
-    padding-right: 0;
-  }
-  .block {
-    grid-template-columns: var(--label-w-print) minmax(0, 1fr);
-    padding: var(--space-4) 0;
-    break-inside: avoid-page;
-  }
-  .prose a::after,
-  .contact a::after {
-    content: " (" attr(href) ")";
-    font-weight: var(--weight-regular);
-    font-size: 0.85em;
-    color: var(--muted);
-    word-break: break-all;
-  }
-}
-
 .facts {
   color: var(--muted);
   font-size: var(--text-md);
@@ -116,8 +91,102 @@ ul.facts {
   line-height: var(--leading-relaxed);
 }
 
+/* Talks and community work, below the git log */
+.community {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+}
+
+.community li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.communityLogo {
+  flex: none;
+  width: var(--size-logo-md);
+  height: var(--size-logo-md);
+  border: var(--border);
+  border-radius: var(--radius-md);
+}
+
 .consoleColumn {
   display: grid;
   gap: var(--space-4);
   max-width: var(--measure-wide);
+}
+
+@media print {
+  .likes,
+  .contact,
+  .footer {
+    display: none !important;
+  }
+
+  .sections {
+    max-width: none;
+    padding: 0;
+  }
+
+  /* Block layout, not grid: Firefox cannot split a grid across pages, and would leave gaps and extra pages.
+     The label hangs in the left margin of the section. */
+  .block {
+    display: block;
+    position: relative;
+    padding: var(--print-section) 0 var(--print-section) var(--print-label-w);
+    break-inside: auto;
+  }
+
+  .block > h2 {
+    position: absolute;
+    top: var(--print-section);
+    left: 0;
+    padding: 0;
+    font-size: var(--print-text-small);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .block > :not(h2) {
+    margin-top: 0;
+  }
+
+  .prose p {
+    margin: 0 0 var(--print-gap);
+  }
+
+  .block .prose p:first-child {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .facts,
+  ul.facts {
+    margin: var(--print-gap) 0 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .community {
+    display: block;
+    margin-top: var(--print-gap);
+    font-size: var(--print-text-small);
+    line-height: inherit;
+  }
+
+  .community li + li {
+    margin-top: var(--print-gap);
+  }
+
+  .communityLogo {
+    width: 5mm;
+    height: 5mm;
+  }
 }

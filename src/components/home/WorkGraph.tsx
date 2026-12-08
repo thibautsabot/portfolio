@@ -1,4 +1,6 @@
+import Image from "next/image";
 import { career, profile, type Role } from "@/content";
+import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { cx, vars } from "@/lib/css";
 import styles from "./WorkGraph.module.css";
 import tool from "../toolWindow.module.css";
@@ -22,6 +24,7 @@ type Commit = {
   more?: string[];
   tags?: string[];
   url?: string;
+  logo?: string;
   minor?: boolean;
 };
 
@@ -35,6 +38,7 @@ const fromJob = (job: Role) => ({
   more: job.points.slice(1),
   tags: job.tags,
   url: job.url,
+  logo: job.logo,
 });
 
 const COMMITS: Commit[] = [
@@ -68,9 +72,11 @@ const COMMITS: Commit[] = [
       { kind: "tag", label: "masters-degree" },
     ],
     title: profile.education.school,
+    logo: "/logos/epitech.jpg",
     role: profile.education.degree,
     when: "2012 – 2017",
     summary: "Studied in parallel with my first jobs and co-founding EdenBeat, then merged it all back into main.",
+    more: ["Assistant teacher during my BAC+5.", "Treasurer of the student union (BDE)."],
   },
   { id: "matters", lane: 0, main: "full", branch: "full", hash: "5c293d4", ...fromJob(matters) },
   {
@@ -99,7 +105,7 @@ const COMMITS: Commit[] = [
     hash: "778f72d",
     title: "Initial commit",
     when: "2012",
-    summary: `Enrolled at ${profile.education.school} and branched off to study.`,
+    summary: `Building computers out of spare parts, writing tutorials for my forum with thousands of members, making math programs for my calculator, designing map for online video games, ... Then I enrolled at ${profile.education.school} and branched off to study.`,
     minor: true,
   },
 ];
@@ -170,7 +176,27 @@ function Rail({ commit }: { commit: Commit }) {
   );
 }
 
+/** The logo of a company or school, or its initials ("Le", "MS") when there is no logo file. */
+function CompanyLogo({ name, logo }: { name: string; logo?: string }) {
+  if (logo) return <Image className={styles.logo} src={logo} alt="" width={80} height={80} unoptimized />;
+
+  const words = name.split(/\s+/);
+  const initials =
+    words.length > 1
+      ? words
+          .slice(0, 2)
+          .map((word) => word.charAt(0).toUpperCase())
+          .join("")
+      : name.charAt(0).toUpperCase() + name.charAt(1).toLowerCase();
+  return (
+    <span className={cx(styles.logo, styles.initials)} aria-hidden="true">
+      {initials}
+    </span>
+  );
+}
+
 const OPEN_BY_DEFAULT = 2;
+const todayYear = new Date().getFullYear();
 
 export function WorkGraph() {
   return (
@@ -178,10 +204,10 @@ export function WorkGraph() {
       <div className={tool.bar}>
         <span className={tool.title}>Git</span>
         <span className={tool.file}>git log --graph main</span>
-        <span className={tool.stat}>since {profile.buildingSince}</span>
+        <span className={tool.stat}>since {todayYear - profile.buildingSince} years ago</span>
       </div>
       <div className={styles.body}>
-        <ol className={styles.log} style={GEOMETRY}>
+        <RevealOnScroll className={styles.log} style={GEOMETRY}>
           {COMMITS.map((commit, index) => {
             const hasMore = Boolean(commit.more?.length || commit.tags?.length);
             return (
@@ -197,10 +223,13 @@ export function WorkGraph() {
                     ))}
                     <span className={styles.when}>{commit.when}</span>
                   </p>
-                  <h3 className={styles.title}>
-                    {commit.url ? <a href={commit.url}>{commit.title}</a> : commit.title}
-                    {commit.role && <span className={styles.role}>{commit.role}</span>}
-                  </h3>
+                  <div className={styles.heading}>
+                    {!commit.minor && <CompanyLogo name={commit.title} logo={commit.logo} />}
+                    <h3 className={styles.title}>
+                      {commit.url ? <a href={commit.url}>{commit.title}</a> : commit.title}
+                      {commit.role && <span className={styles.role}>{commit.role}</span>}
+                    </h3>
+                  </div>
                   <p className={styles.summary}>{commit.summary}</p>
                   {hasMore && (
                     <details className={styles.details} open={index < OPEN_BY_DEFAULT}>
@@ -232,7 +261,7 @@ export function WorkGraph() {
               </li>
             );
           })}
-        </ol>
+        </RevealOnScroll>
       </div>
     </div>
   );

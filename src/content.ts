@@ -4,6 +4,8 @@ const chessComUsername = "ginjiban";
 export type Role = {
   company: string;
   url?: string;
+  /** A file in public/logos. Without one, the work graph shows the initials. */
+  logo?: string;
   title: string;
   period: string;
   points: [string, ...string[]];
@@ -14,31 +16,36 @@ export const career = {
   qonto: {
     company: "Qonto",
     url: "https://qonto.com",
+    logo: "/logos/qonto.jpg",
     title: "Staff Front-End Engineer",
     period: "Sep 2026 – now",
     points: [
-      "Credit and banking products, helping my team deliver from design to production.",
+      "Credit and banking products, helping deliver from design to production.",
       "Contributing to architecture and engineering standards across teams.",
       "Turning recurring friction into shared tooling, reusable patterns and better CI.",
       "Supporting engineers through code reviews, pairing and technical discussions.",
     ],
+    tags: ["React", "TypeScript", "AI", "Vitest", "Storybook", "Playwright"],
   },
   leboncoinLead: {
     company: "leboncoin",
+    logo: "/logos/leboncoin.jpg",
     url: "https://www.leboncoin.fr",
     title: "Lead Frontend Developer",
     period: "Jul 2019 – Sep 2026",
     points: [
       "Led the frontend web division: more than 60 developers, 30 million monthly visitors.",
-      "Drove the migration of the legacy frontend to Next.js.",
+      "Advised on the company's technical strategy.",
       "Kept the stack healthy with a focus on performance and user experience.",
-      "Improved the CI/CD workflow used by every feature team.",
-      "Ran chapter meetings and workshops, and advised on the company's technical strategy.",
+      "Ran chapter meetings and workshops, for the whole Web Guild.",
+      "Drove the migration of the legacy frontend to Next.js.",
+      "Built dev tools and improved our tech stack on a daily basis.",
     ],
-    tags: ["React", "Next.js", "TypeScript", "Jest", "Storybook"],
+    tags: ["Guild", "Leadership", "React", "Next.js", "TypeScript", "Jest", "Storybook"],
   },
   leboncoinDeveloper: {
     company: "leboncoin",
+    logo: "/logos/leboncoin.jpg",
     url: "https://www.leboncoin.fr",
     title: "Frontend Developer",
     period: "Sep 2018 – Jun 2019",
@@ -50,21 +57,24 @@ export const career = {
   },
   matters: {
     company: "Matters Startup Studio",
+    logo: "/logos/matters.jpg",
     title: "Software Engineer",
     period: "Sep 2016 – Jul 2018",
     points: [
       "Built products with entrepreneurs and startups from around the world.",
       "Led the frontend of a chatbot experience used by thousands of people.",
-      "Set up CI/CD with GitLab CI and Docker, and unit, functional and end-to-end tests.",
+      "Built the React website and ported it to mobile with Cordova.",
+      "Set up CI/CD and functional end-to-end tests.",
     ],
     tags: ["React", "Redux", "Node.js", "Elasticsearch", "Cordova"],
   },
   edenbeat: {
     company: "EdenBeat",
+    logo: "/logos/edenbeat.jpg",
     title: "Co-founder, developer",
     period: "Sep 2015 – Aug 2017",
     points: [
-      "Free music search and streaming on a huge catalog.",
+      "A free music app with the whole web as a catalog (through all of your services).",
       "Built the API with Node.js, MongoDB and Redis.",
       "Co-led the iOS app in React Native.",
     ],
@@ -72,6 +82,7 @@ export const career = {
   },
   grandLyon: {
     company: "Grand Lyon",
+    logo: "/logos/grandlyon.jpg",
     title: "Software Manager",
     period: "Jul – Dec 2013",
     points: [
@@ -105,36 +116,45 @@ export const profile = {
   languages: ["French (native)", "English (full professional, TOEFL certified)"],
 };
 
+/** Talks and community work that are not jobs. Each logo is a file in public/logos. */
+export const community = [
+  {
+    logo: "/logos/dotconferences.jpg",
+    text: "Editorial board of dotConferences: helping to pick the speakers of the JavaScript conference.",
+  },
+  {
+    logo: "/logos/welovespeed.jpg",
+    text: "Speaker at WeLoveSpeed in 2024, on performance monitoring: what to measure and how, from our experience at leboncoin.",
+    link: { text: "Watch the talk (in French)", url: "https://www.youtube.com/watch?v=wc--VhDhFwA" },
+  },
+];
+
 export const about = [
   `I'm a French software engineer based in ${profile.location}, currently working as a ${profile.role} at ${profile.current.company}. I've been building for the web since ${profile.buildingSince}, with a particular interest in software architecture, web performance and developer tooling.`,
-  "I enjoy solving difficult problems and making things better for the people who use and build them. At leboncoin, that meant leading a web division of more than 60 developers and driving the migration of the legacy frontend to Next.js. These days, I work on credit and banking products.",
-  "Outside work, I'm curious about anything with an interesting mechanism behind it: Android internals, home automation, mechanical clocks, chess and video games with intricate worlds or deep systems. I'm also learning to play the piano. I rarely leave things exactly as they came out of the box.",
+  "I spent eight years at leboncoin, where I grew from a frontend developer to leading the web division with more than 60 engineers. My work gradually shifted from solving messaging related tasks to shaping technical strategy, improving engineering practices and solving problems at the scale for the entire company.",
+  "I'm naturally curious and rarely satisfied with simply knowing that something works. I enjoy figuring out what's happening beneath the surface (which sometimes turns simple questions into surprisingly deep rabbit holes 🙈).",
 ];
 
 export const hobbies = {
   mechanisms: [
-    "There's something fascinating about objects you can understand just by watching them move.",
-    "Mechanical clocks, gears, locks, kinetic sculptures and marble machines. I love seeing simple components work together to produce complex behaviour.",
-    "Lately, I've been exploring lockpicking to understand the mechanisms inside everyday locks.",
+    "I love to learn and to understand new mechanisms. Lately I've been picking locks to see how they work. Have fun picking the one below.",
   ],
   reverseEngineering: [
-    "I like understanding software beyond its public API. From inspecting running Unity applications with Frida to exploring Android internals, custom ROMs and system hooks.",
-    "Sometimes figuring out how something works is more satisfying than actually fixing it.",
-    "Tools and rabbit holes: LineageOS, microG, LSPosed, mitmproxy and Frida.",
+    "Reverse engineering is an amazing way to learn. In the toolbox: LineageOS (a custom Android ROM), microG (open-source Google services), LSPosed (hooks apps and the system), mitmproxy (reads network traffic) and Frida (injects code into running apps). Sometimes understanding how something works is more satisfying than using it.",
   ],
   smartHome: [
-    "My home is a playground for software and hardware experiments. I like connecting devices that weren't designed to work together and making them run locally.",
-    "Home Assistant, Zigbee, MQTT and ESP32. My latest rabbit hole: identifying individual appliances from the electricity consumption of my home (NILM).",
+    "My home is my test bench. Devices that were never meant to talk to each other, working together and staying local: Home Assistant, Zigbee, MQTT, ESP32, SmartThings. Current obsession: telling appliances apart from the whole house's electricity consumption (NILM).",
   ],
   games: [
-    "I enjoy games that let me build, explore, experiment and master complex systems, as well as games that surprise me through their atmosphere or storytelling.",
+    "I play a lot of games. Competitive ones first: Overwatch (where I reached Grandmaster), Valorant and League of Legends, plus a long run in WoW.",
+    "When I'm not competing I like to build, optimize and get lost: Satisfactory, Horizon, Subnautica. And the odd game that plays with the idea of a game.",
   ],
   chess: [
-    "Simple rules, seemingly endless complexity. I like understanding why a move works rather than just memorizing it. Around 1300 on Chess.com, still plenty to learn.",
-    "I enjoy learning from Daniel Naroditsky, ChessNetwork and John Bartholomew.",
+    "I'm around 1300 on chess.com, so please don't ask me about the Sicilian 😂.",
+    "I'm always up for a game or a puzzle, so feel free to challenge me.",
   ],
   piano: [
-    "Currently learning to play the piano. It's refreshing to learn something where understanding the theory isn't enough: progress comes from repetition, patience and practice.",
+    "I'm learning the piano, and it's humbling: only practice and discipline make it work, you repeat it until your hands get it.",
     "For once, there's no debugger to tell me what went wrong.",
   ],
 };
@@ -223,3 +243,6 @@ export const projects: Project[] = [
 /** Repo URL of a project above, or my profile if it isn't one. */
 export const getProjectUrl = (projectName: string) =>
   projects.find((project) => project.name === projectName)?.url ?? profile.links.github;
+
+/** GitHub owners whose avatar is in public/logos/github (the others get a dot). */
+export const githubOwnersWithLogo = new Set(["vercel", "jest-community", "strophe", "istanbuljs", "excalidraw"]);

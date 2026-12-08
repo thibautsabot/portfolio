@@ -83,6 +83,7 @@
   --tint-1: 6%; /* hover / selected background */
   --tint-2: 12%;
   --tint-3: 22%;
+  --tint-rest: 18%; /* a hex byte at rest, between a wash and a hover */
   --tint-4: 40%; /* fills and rings */
   --tint-5: 55%;
   --tint-6: 80%; /* near-solid fills */
@@ -91,6 +92,7 @@
 
 /* chess board, same in both themes */
 :root {
+  --logo-tile: #fff; /* behind a logo, whatever the theme */
   --board-light: #eee6d6;
   --board-dark: #b58b62;
   --board-ink: #1b1b1b;
@@ -140,7 +142,6 @@
   --basis-aside: 14rem; /* below this the chess notes wrap under the board */
   --panel-w: 580px; /* the Network panel in the hero */
   --name-w-hero: 184px;
-  --label-w-print: 110px;
   --face: clamp(120px, 14vw, 200px); /* the portrait */
   --face-hero: clamp(120px, 11vw, 168px);
   --face-small: clamp(96px, 34vw, 140px);
@@ -154,6 +155,9 @@
   --size-dot: 10px;
   --size-dot-lg: 12px;
   --size-dot-xl: 16px;
+  --size-logo-sm: 18px; /* a repo owner next to its name */
+  --size-logo-md: 28px; /* a logo beside a line of text */
+  --size-logo: 40px; /* a company or a school in the work graph */
   --size-glyph: 14px; /* the level icon in a console line */
   --size-control: 36px;
   --size-tile: 44px;
@@ -208,7 +212,16 @@
   --text-xl: 1.25rem;
   --text-2xl: 1.5rem;
   --text-code: 0.88em; /* inline code, relative to its text */
-  --text-print: 11pt;
+  /* Print: a CV of one or two A4 pages */
+  --print-text: 9pt;
+  --print-text-small: 8pt;
+  --print-title: 10.5pt;
+  --print-name: 26pt;
+  --print-gap: 1.5mm;
+  --print-section: 3.5mm;
+  --print-face: 20mm;
+  --print-logo: 7mm;
+  --print-label-w: 24mm;
   /* Fluid, one per role */
   --text-kicker: clamp(1rem, 1.6vw, 1.25rem);
   --text-pitch: clamp(1.125rem, 1.8vw, 1.35rem);
@@ -249,6 +262,7 @@
   --duration-base: 160ms;
   --duration-slow: 250ms;
   --duration-slower: 350ms;
+  --duration-draw: 600ms; /* a line of the git graph drawing in */
   --duration-spin: 800ms;
   --ease-out: ease-out;
 }

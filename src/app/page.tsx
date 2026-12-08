@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Hero } from "@/components/Hero";
 import { Vitals } from "@/components/Vitals";
 import { Console } from "@/components/home/Console";
@@ -7,7 +8,7 @@ import { UpstreamLinks } from "@/components/UpstreamLinks";
 import { PostList } from "@/components/PostList";
 import { ProjectsHex } from "@/components/home/ProjectsHex";
 import { WorkGraph } from "@/components/home/WorkGraph";
-import { about, mergedPullRequestsByRepo, profile, projects } from "@/content";
+import { about, community, githubOwnersWithLogo, mergedPullRequestsByRepo, profile, projects } from "@/content";
 import { getGithubStarCount } from "@/lib/github-stars";
 import { getFirefoxAddonStats, type FirefoxAddonStats } from "@/lib/firefox-addon";
 import { getPosts } from "@/lib/posts";
@@ -16,11 +17,22 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 import { cx } from "@/lib/css";
 import styles from "./page.module.css";
 
-const chips = Object.entries(mergedPullRequestsByRepo).map(([repo, count]) => ({
-  repo,
-  count,
-  href: `https://github.com/${repo}/pulls?q=is%3Apr+is%3Amerged+author%3A${profile.githubUsername}`,
-}));
+/** The avatar of a GitHub owner, if public/logos/github has one. */
+const logoOfOwner = (owner: string) => (githubOwnersWithLogo.has(owner) ? `/logos/github/${owner}.png` : undefined);
+
+const chips = [
+  {
+    name: "Next.js discussions answered",
+    href: `https://github.com/vercel/next.js/discussions?discussions_q=answered-by%3A${profile.githubUsername}`,
+    logo: logoOfOwner("vercel"),
+  },
+  ...Object.entries(mergedPullRequestsByRepo).map(([repo, count]) => ({
+    name: repo,
+    detail: count > 1 ? `${count} PRs` : undefined,
+    href: `https://github.com/${repo}/pulls?q=is%3Apr+is%3Amerged+author%3A${profile.githubUsername}`,
+    logo: logoOfOwner(repo.split("/")[0] ?? ""),
+  })),
+];
 
 export default async function Home() {
   const posts = getPosts();
@@ -58,6 +70,22 @@ export default async function Home() {
         <section aria-labelledby="work-h" className={styles.block} id="work">
           <h2 id="work-h">Work</h2>
           <WorkGraph />
+          <ul className={styles.community}>
+            {community.map(({ logo, text, link }) => (
+              <li key={text}>
+                <Image className={styles.communityLogo} src={logo} alt="" width={48} height={48} unoptimized />
+                <span>
+                  {text}
+                  {link && (
+                    <>
+                      {" "}
+                      <a href={link.url}>{link.text}</a>
+                    </>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section aria-labelledby="projects-h" className={styles.block} id="projects">
@@ -85,7 +113,7 @@ export default async function Home() {
         >
           <h2 id="contact-h">Say hello</h2>
           <div className={styles.hello}>
-            <p>Hiring, building something hard on the web, or want to talk web performance?</p>
+            <p>Hiring, building something complex on the web, or want to talk web performance? Reach out by:</p>
             <ContactLinks />
           </div>
         </section>
