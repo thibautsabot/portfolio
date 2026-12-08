@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { gameAchievements, getProjectUrl, hobbies } from "@/content";
 import { ChessPuzzle } from "./ChessPuzzle";
@@ -70,12 +71,27 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]["id"];
 
+const LINK = /\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s]+)\)/g;
+
+/** A line of text where [label](https://address) is a link. */
+function withLinks(line: string) {
+  return line.split(LINK).map((part, index, parts) => {
+    if (index % 3 === 0) return part; // plain text
+    if (index % 3 === 2) return null; // the address, used with the label before it
+    return (
+      <a key={index} href={parts[index + 1]}>
+        {part}
+      </a>
+    );
+  });
+}
+
 function ConsoleLines({ lines }: { lines: readonly string[] }) {
   return (
     <>
       {lines.map((line, index) => (
         <p key={line} className={cx(consoleLine.line, index === 0 && consoleLine.info)}>
-          {line}
+          {withLinks(line)}
         </p>
       ))}
     </>
@@ -101,9 +117,7 @@ function GamesTab() {
       <ul className={styles.achievements}>
         {gameAchievements.map((achievement) => (
           <li key={achievement.title} className={achievement.locked ? styles.locked : undefined}>
-            <span className={styles.icon} aria-hidden="true">
-              {achievement.icon}
-            </span>
+            <Image className={styles.gameLogo} src={achievement.logo} alt="" width={160} height={64} unoptimized />
             <span>
               <strong>{achievement.title}</strong>
               <span>{achievement.text}</span>

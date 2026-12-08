@@ -22,7 +22,8 @@ const logoOfOwner = (owner: string) => (githubOwnersWithLogo.has(owner) ? `/logo
 
 const chips = [
   {
-    name: "Next.js discussions answered",
+    name: "Next.js answered discussions",
+    detail: "100+",
     href: `https://github.com/vercel/next.js/discussions?discussions_q=answered-by%3A${profile.githubUsername}`,
     logo: logoOfOwner("vercel"),
   },
@@ -76,6 +77,7 @@ export default async function Home() {
                 <Image className={styles.communityLogo} src={logo} alt="" width={48} height={48} unoptimized />
                 <span>
                   {text}
+                  <br />
                   {link && (
                     <>
                       {" "}
@@ -94,7 +96,11 @@ export default async function Home() {
           <UpstreamLinks chips={chips} />
         </section>
 
-        <section aria-labelledby="writing-h" className={cx(styles.block, styles.textFirst)} id="writing">
+        <section
+          aria-labelledby="writing-h"
+          className={cx(styles.block, styles.textFirst, styles.writing)}
+          id="writing"
+        >
           <h2 id="writing-h">Writing</h2>
           <PostList posts={posts} />
         </section>

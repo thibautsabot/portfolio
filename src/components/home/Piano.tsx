@@ -14,16 +14,16 @@ type PianoKey = {
 
 const PIANO_KEYS: PianoKey[] = [
   { label: "C4", midiNumber: 60, isBlack: false, position: 0 },
-  { label: "C♯4", midiNumber: 61, isBlack: true, position: 1 },
+  { label: "C#4", midiNumber: 61, isBlack: true, position: 1 },
   { label: "D4", midiNumber: 62, isBlack: false, position: 1 },
-  { label: "D♯4", midiNumber: 63, isBlack: true, position: 2 },
+  { label: "D#4", midiNumber: 63, isBlack: true, position: 2 },
   { label: "E4", midiNumber: 64, isBlack: false, position: 2 },
   { label: "F4", midiNumber: 65, isBlack: false, position: 3 },
-  { label: "F♯4", midiNumber: 66, isBlack: true, position: 4 },
+  { label: "F#4", midiNumber: 66, isBlack: true, position: 4 },
   { label: "G4", midiNumber: 67, isBlack: false, position: 4 },
-  { label: "G♯4", midiNumber: 68, isBlack: true, position: 5 },
+  { label: "G#4", midiNumber: 68, isBlack: true, position: 5 },
   { label: "A4", midiNumber: 69, isBlack: false, position: 5 },
-  { label: "A♯4", midiNumber: 70, isBlack: true, position: 6 },
+  { label: "A#4", midiNumber: 70, isBlack: true, position: 6 },
   { label: "B4", midiNumber: 71, isBlack: false, position: 6 },
   { label: "C5", midiNumber: 72, isBlack: false, position: 7 },
 ];
@@ -198,7 +198,7 @@ export function Piano() {
     ? "Audio is unavailable in this browser."
     : isPlaying
       ? `Playing ${MELODY.title}…`
-      : "Play a note, or let me play a tune. Sound is generated in your browser.";
+      : "Play a note, or play a famous tune.";
 
   return (
     <div className={styles.demo}>

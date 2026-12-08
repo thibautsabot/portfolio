@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { nextjsMergedPullRequests, profile } from "@/content";
+import { profile } from "@/content";
 import { cx, vars } from "@/lib/css";
 import styles from "./NetworkPanel.module.css";
 
@@ -42,7 +42,7 @@ const REQUESTS: NetworkRequest[] = [
     type: "script",
     start: 220,
     duration: 380,
-    detail: "From frontend developer to leading a web division of 60+ developers, for 30M monthly visitors.",
+    detail: "From frontend developer to leading a web division of 60+ developers, serving 30M monthly visitors.",
   },
   {
     file: `${profile.current.company.toLowerCase()}.chunk.js`,
@@ -56,14 +56,14 @@ const REQUESTS: NetworkRequest[] = [
     type: "fetch",
     start: 420,
     duration: 320,
-    detail: `${nextjsMergedPullRequests} pull requests merged into Next.js, mostly ESLint rules.`,
+    detail: `Answered hundreds of conversations on the Next.js repository, merging some PRs along the way.`,
   },
   {
     file: "perf-budget.css",
     type: "style",
     start: 500,
     duration: 140,
-    detail: "Performance and bundle budgets checked in CI on every pull request.",
+    detail: "Nerding out on performance and bundle budgets.",
   },
   {
     file: "frida-agent.wasm",
@@ -77,7 +77,7 @@ const REQUESTS: NetworkRequest[] = [
     type: "fetch",
     start: 700,
     duration: 260,
-    detail: "A Stream Deck plugin that runs my smart home, used by others too.",
+    detail: "A Stream Deck plugin that runs my smart home, used by 5,000+ people.",
   },
   { file: "portrait.jpg", type: "image", start: 760, duration: 560, detail: "Hi, that's me." },
   {
@@ -85,7 +85,8 @@ const REQUESTS: NetworkRequest[] = [
     type: "fetch",
     start: 900,
     duration: 400,
-    detail: "Claude, OpenAI and other AI assistants in my daily workflow: pairing, reviews and quick prototypes.",
+    detail:
+      "Claude, OpenAI and other AI assistants in my daily workflow. Creating skills, MCP servers, factories and more.",
   },
 ];
 

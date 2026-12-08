@@ -161,6 +161,7 @@
   --size-glyph: 14px; /* the level icon in a console line */
   --size-control: 36px;
   --size-tile: 44px;
+  --size-game-logo: 64px; /* a game's logo on its achievement */
   --size-bulb: 88px;
   --size-board: 264px;
   --hairline: 1px;

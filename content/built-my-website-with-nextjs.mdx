@@ -18,15 +18,15 @@ The sweet spot lies between the two and frameworks are constantly improving.
 And I couldn't agree more! Actually, I strongly believe that [Next.js](https://nextjs.org/) is the perfect framework to achieve that.
 
 By providing ways to do Client Side Rendering (CSR), Server Side Rendering (SSR), Static Site Generation (SSG) and Incremental Static Regeneration (ISR)
-you have complete control on how your page should be rendered!
+you have complete control over how your page should be rendered!
 
 Take this blog / portfolio as an example.
 
-There is a million different ways to build it, from an old-school vanilla MPA to a classic SPA with React, Vue, Svelte, Angular, ...
+There are a million different ways to build it, from an old-school vanilla MPA to a classic SPA with React, Vue, Svelte, Angular, ...
 
-The truth is that each page is different and have different requirements.
+The truth is that each page is different and has different requirements.
 
-Here a quick summary of the technical choices I made for my website's pages:
+Here is a quick summary of the technical choices I made for my website's pages:
 
 <br />
 
@@ -43,11 +43,11 @@ Having a static page to be rendered as fast as possible is a must!
 The homepage contains my "recent activities" that are fetched through API calls that will change over time.
 ISR allows me to serve a static page but to keep my activities relatively up to date as it'll regenerate the page every minute or so.
 
-This data fetching method is truly amazing as I can have a very fast response time with almost up to date informations!
+This data fetching method is truly amazing as I can have a very fast response time with almost up-to-date information!
 
 # Twitter page
 
-Note: Since the Twitter API changes, you cannot fetch your latest tweets.
+Note: Since the Twitter API changed, you cannot fetch your latest tweets.
 
 The [Twitter](https://x.com/thibautsabot) page contains my latest tweets and retweets.
 
@@ -55,13 +55,13 @@ For this page I chose to render it via SSR!
 
 There are two main reasons for this choice.
 First of all, I want this page to always be up-to-date. Unlike the Homepage, if you land here, you need to have the most recent tweets,
-otherwise this page lose half of its interest.
+otherwise this page loses half of its interest.
 
-SSG is a no go and ISR wouldn't cut it since you have a non-negligible chance of seeing a stale page (unless the `regenerate` option is very very low).
+SSG is a no go and ISR wouldn't cut it since you have a non-negligible chance of seeing a stale page (unless the `revalidate` option is very very low).
 
 By using SSR, I'm making sure that the server will always make the call to the Twitter API on every visit, thus serving the latest tweets.
 
-The second reason why I chose SSR is because the Twitter API in authenticated and I don't want to:
+The second reason why I chose SSR is because the Twitter API is authenticated and I don't want to:
 
 - Leak my personal access token
 - Make the user login to see my tweets
@@ -77,14 +77,14 @@ Like the Twitter page, I want this one to show always up-to-date information.
 
 For this one I chose the infamous Client Side Rendering, but let me explain why.
 
-On this page, there are multiples API calls, one for each section.
+On this page, there are multiple API calls, one for each section.
 
 Even if network calls on the server are, in theory, much faster on average than on a user's browser,
-you still need for all of them to complete before rendering the page when using Server Side Rendering.
+you still need all of them to complete before rendering the page when using Server Side Rendering.
 
 The GitHub API can be quite slow and I don't want to make the user wait to see something.
 
-By rendering the static skeleton of my page I can quickly show a loading indicator to my users, notifying them than something is happening.
+By rendering the static skeleton of my page I can quickly show a loading indicator to my users, notifying them that something is happening.
 
 Then I can make the API calls on the client and display the information as they come.
 

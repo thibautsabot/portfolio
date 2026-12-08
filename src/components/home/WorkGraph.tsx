@@ -75,7 +75,7 @@ const COMMITS: Commit[] = [
     logo: "/logos/epitech.jpg",
     role: profile.education.degree,
     when: "2012 – 2017",
-    summary: "Studied in parallel with my first jobs and co-founding EdenBeat, then merged it all back into main.",
+    summary: "Studied in parallel with my first jobs and co-founding EdenBeat.",
     more: ["Assistant teacher during my BAC+5.", "Treasurer of the student union (BDE)."],
   },
   { id: "matters", lane: 0, main: "full", branch: "full", hash: "5c293d4", ...fromJob(matters) },
@@ -250,7 +250,7 @@ export function WorkGraph() {
                         {commit.tags && (
                           <ul className={styles.tags}>
                             {commit.tags.map((tag) => (
-                              <li key={tag}>{tag}</li>
+                              <li key={tag}>{tag.replace(/\s+/g, "-")}</li>
                             ))}
                           </ul>
                         )}

@@ -207,9 +207,8 @@ export function ChessPuzzle() {
           {shownMessage.text}
         </p>
         <p className={cx(consoleLine.line, styles.line)}>
-          I learn with chess.com lessons, and once wrote{" "}
-          <a href={`${profile.links.github}/chess-scrapper`}>a scraper</a> to keep them offline. Challenge me on{" "}
-          <a href={profile.links.chessCom}>chess.com</a>: I am {profile.chessComUsername}.
+          I learn with online courses and chess.com lessons, and once wrote{" "}
+          <a href={`${profile.links.github}/chess-scrapper`}>a scraper</a> to keep them offline.
         </p>
         {(hasMissed || stage !== 1) && (
           <button type="button" className={cx(consoleLine.button, styles.button)} onClick={restart}>

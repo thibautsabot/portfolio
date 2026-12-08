@@ -124,7 +124,9 @@ ul.facts {
 }
 
 @media print {
+  /* The blog is a link away online; on paper it would push the CV onto a third page. */
   .likes,
+  .writing,
   .contact,
   .footer {
     display: none !important;

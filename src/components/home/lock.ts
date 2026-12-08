@@ -32,7 +32,7 @@ export type LockState = {
 };
 
 const HINT =
-  "Tension is on. Lift the pins: one of them moves stiffly, and that is the binding pin. Raise it until it clicks.";
+  "Tension is on. Lift the pins: one of them moves stiffly, and that is the binding pin. Raise it until it clicks, then repeat the operation.";
 
 export const clamp = (value: number, lowest: number, highest: number) => Math.min(highest, Math.max(lowest, value));
 export const countSetPins = (lock: LockState) => lock.isSet.filter(Boolean).length;

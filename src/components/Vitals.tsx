@@ -69,19 +69,16 @@ export function Vitals() {
     <div className={styles.vitals}>
       <p className={styles.caption}>Web Vitals of this visit</p>
       <dl>
-        {SHOWN.map(({ name, entryType, hint }) => {
+        {SHOWN.filter(({ entryType }) => supported === null || supported.has(entryType)).map(({ name, hint }) => {
           const metric = metrics[name];
-          const isUnsupported = supported !== null && !supported.has(entryType);
           return (
             <div key={name} className={cx(styles.vital, metric && RATING_CLASS[metric.rating])}>
               <dt>{name}</dt>
-              <dd title={isUnsupported ? "Not measured by this browser" : metric ? undefined : hint}>
+              <dd title={metric ? undefined : hint}>
                 {metric ? (
                   <>
                     {format(name, metric.value)} <span className={styles.rating}>{RATING_LABEL[metric.rating]}</span>
                   </>
-                ) : isUnsupported ? (
-                  "n/a"
                 ) : (
                   "…"
                 )}

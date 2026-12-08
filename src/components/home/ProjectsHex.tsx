@@ -43,7 +43,7 @@ function buildProjectsFile() {
 }
 
 const colorOf = (entryIndex: number) =>
-  `var(${entryIndex === MORE_INDEX ? "--m-lcp" : ENTRY_COLORS[entryIndex % ENTRY_COLORS.length]})`;
+  `var(${entryIndex === MORE_INDEX ? "--k-fetch" : ENTRY_COLORS[entryIndex % ENTRY_COLORS.length]})`;
 
 // Octicons star-fill, as on GitHub
 function StarIcon() {
@@ -209,7 +209,7 @@ export function ProjectsHex({
         <span className={tool.title}>Hex</span>
         <span className={tool.file}>projects.bin</span>
         <span className={tool.stat}>
-          {projects.length} picks and the rest, {byteCount} bytes
+          {projects.length + 1} entry points, {byteCount} bytes
           {phase !== "done" ? ", parsing…" : ""}
         </span>
       </div>

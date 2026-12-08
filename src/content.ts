@@ -21,11 +21,12 @@ export const career = {
     period: "Sep 2026 – now",
     points: [
       "Credit and banking products, helping deliver from design to production.",
+      "Explore and integrate AI agents into engineering workflows to improve developer productivity and automate complex tasks.",
       "Contributing to architecture and engineering standards across teams.",
-      "Turning recurring friction into shared tooling, reusable patterns and better CI.",
-      "Supporting engineers through code reviews, pairing and technical discussions.",
+      "Identify systemic engineering challenges and turn them into shared tooling and scalable solutions.",
+      "Support engineers through technical guidance, architectural discussions and mentoring.",
     ],
-    tags: ["React", "TypeScript", "AI", "Vitest", "Storybook", "Playwright"],
+    tags: ["React", "TypeScript", "CI/CD", "AI Agents", "Vitest", "Storybook"],
   },
   leboncoinLead: {
     company: "leboncoin",
@@ -34,14 +35,14 @@ export const career = {
     title: "Lead Frontend Developer",
     period: "Jul 2019 – Sep 2026",
     points: [
-      "Led the frontend web division: more than 60 developers, 30 million monthly visitors.",
-      "Advised on the company's technical strategy.",
-      "Kept the stack healthy with a focus on performance and user experience.",
-      "Ran chapter meetings and workshops, for the whole Web Guild.",
-      "Drove the migration of the legacy frontend to Next.js.",
-      "Built dev tools and improved our tech stack on a daily basis.",
+      "Led the frontend web division of more than 60 developers, supporting a platform with 30 million monthly visitors.",
+      "Shaped the frontend technical strategy and drove cross-team engineering initiatives.",
+      "Identified recurring engineering pain points and built shared tooling to improve developer experience at scale.",
+      "Drove web performance, from measurement and monitoring to optimization.",
+      "Fostered knowledge sharing and technical alignment through guild meetings, workshops and mentoring.",
+      "Initiated the modernization of the frontend architecture, including the migration to Next.js.",
     ],
-    tags: ["Guild", "Leadership", "React", "Next.js", "TypeScript", "Jest", "Storybook"],
+    tags: ["Guild", "Leadership", "React", "Next.js", "Accessibility", "Jest", "Playwright"],
   },
   leboncoinDeveloper: {
     company: "leboncoin",
@@ -50,7 +51,7 @@ export const career = {
     title: "Frontend Developer",
     period: "Sep 2018 – Jun 2019",
     points: [
-      "Contact feature team, spread between Paris and Barcelona.",
+      "Part of the Contact feature team, split between Paris and Barcelona.",
       "Built features for the messaging app between buyers and sellers.",
     ],
     tags: ["React", "Redux", "styled-components", "Ramda"],
@@ -74,7 +75,7 @@ export const career = {
     title: "Co-founder, developer",
     period: "Sep 2015 – Aug 2017",
     points: [
-      "A free music app with the whole web as a catalog (through all of your services).",
+      "A free music app with the whole web as its catalog, across all your streaming services.",
       "Built the API with Node.js, MongoDB and Redis.",
       "Co-led the iOS app in React Native.",
     ],
@@ -100,7 +101,7 @@ export const profile = {
   role: currentJob.title,
   location: "Paris",
   current: { company: currentJob.company, url: currentJob.url },
-  buildingSince: 2013,
+  buildingSince: 2010,
   pitch:
     "I build large React and Next.js frontends, keep them fast, and help the teams that work on them ship with confidence.",
   email: "thibaut.sabot+portfolio@protonmail.com",
@@ -120,7 +121,7 @@ export const profile = {
 export const community = [
   {
     logo: "/logos/dotconferences.jpg",
-    text: "Editorial board of dotConferences: helping to pick the speakers of the JavaScript conference.",
+    text: "Editorial board of dotConferences: helping choose the speakers for the JavaScript conference.",
   },
   {
     logo: "/logos/welovespeed.jpg",
@@ -131,49 +132,53 @@ export const community = [
 
 export const about = [
   `I'm a French software engineer based in ${profile.location}, currently working as a ${profile.role} at ${profile.current.company}. I've been building for the web since ${profile.buildingSince}, with a particular interest in software architecture, web performance and developer tooling.`,
-  "I spent eight years at leboncoin, where I grew from a frontend developer to leading the web division with more than 60 engineers. My work gradually shifted from solving messaging related tasks to shaping technical strategy, improving engineering practices and solving problems at the scale for the entire company.",
+  "I spent eight years at leboncoin, where I grew from a frontend developer to leading the web division with more than 60 engineers. My work gradually shifted from solving messaging-related tasks to shaping technical strategy, improving engineering practices and solving problems at scale for the entire company.",
   "I'm naturally curious and rarely satisfied with simply knowing that something works. I enjoy figuring out what's happening beneath the surface (which sometimes turns simple questions into surprisingly deep rabbit holes 🙈).",
 ];
 
 export const hobbies = {
   mechanisms: [
-    "I love to learn and to understand new mechanisms. Lately I've been picking locks to see how they work. Have fun picking the one below.",
+    "I love to learn and to understand how things work. Lately I've been picking locks to see how they work. Have fun unlocking the one below.",
   ],
   reverseEngineering: [
-    "Reverse engineering is an amazing way to learn. In the toolbox: LineageOS (a custom Android ROM), microG (open-source Google services), LSPosed (hooks apps and the system), mitmproxy (reads network traffic) and Frida (injects code into running apps). Sometimes understanding how something works is more satisfying than using it.",
+    "Reverse engineering is an amazing way to learn. In my toolbox: LineageOS (a custom Android ROM), microG (open-source Google services), LSPosed (hooks apps and the system), mitmproxy (reads network traffic) and Frida (injects code into running apps). For me, understanding how something works is often more satisfying than using it.",
   ],
   smartHome: [
-    "My home is my test bench. Devices that were never meant to talk to each other, working together and staying local: Home Assistant, Zigbee, MQTT, ESP32, SmartThings. Current obsession: telling appliances apart from the whole house's electricity consumption (NILM).",
+    "My home is my test bench. Devices forgotten at the bottom of a drawer, working together and staying local: Home Assistant, Zigbee, MQTT, ESP32, SmartThings. Current obsession: telling appliances apart from the whole house's electricity consumption (NILM).",
   ],
   games: [
-    "I play a lot of games. Competitive ones first: Overwatch (where I reached Grandmaster), Valorant and League of Legends, plus a long run in WoW.",
-    "When I'm not competing I like to build, optimize and get lost: Satisfactory, Horizon, Subnautica. And the odd game that plays with the idea of a game.",
+    "Depending on my mood, I'm either sweating in a competitive FPS or peacefully optimizing a virtual factory.",
+    "Some of the best games I've played were the ones I expected nothing from.",
   ],
   chess: [
-    "I'm around 1300 on chess.com, so please don't ask me about the Sicilian 😂.",
-    "I'm always up for a game or a puzzle, so feel free to challenge me.",
+    "I'm around 1500 on chess.com, so please don't ask me about the Sicilian 😂",
+    `I'm always up for a game or a puzzle, feel free to [challenge me.](${profile.links.chessCom})`,
   ],
   piano: [
-    "I'm learning the piano, and it's humbling: only practice and discipline make it work, you repeat it until your hands get it.",
-    "For once, there's no debugger to tell me what went wrong.",
+    "I'm learning the piano, and it's humbling: only practice and discipline make it work. You repeat it until your hands get it.",
+    "(I swear the dust on the piano is because of the vacuum cleaner).",
   ],
 };
 
-type Achievement = { title: string; text: string; icon: string; locked?: boolean };
+/** logo is a file in public/logos/games. */
+type Achievement = { title: string; text: string; logo: string; locked?: boolean };
 
 export const gameAchievements: Achievement[] = [
-  { title: "The factory must grow", text: "There's always something left to optimize. — Satisfactory", icon: "⚙︎" },
-  { title: "Into the unknown", text: "Discovering worlds worth getting lost in. — Horizon, Subnautica", icon: "⌖" },
   {
-    title: "Thinking outside the game",
-    text: "When a game challenges the very idea of a game. — The Stanley Parable",
-    icon: "◇",
+    title: "Competitive nature",
+    text: "When you pretend that buying a new keyboard will make you better. — Overwatch",
+    logo: "/logos/games/overwatch.png",
   },
   {
     title: "Just one more build…",
-    text: "Character builds, progression and mastery. Waiting for the full release of Path of Exile 2.",
-    icon: "?",
+    text: "Farming weeks to gain 1% more damage. — Path of Exile 2",
+    logo: "/logos/games/path-of-exile-2.png",
     locked: true,
+  },
+  {
+    title: "The factory must grow",
+    text: "There's always something left to optimize. — Satisfactory",
+    logo: "/logos/games/satisfactory.png",
   },
 ];
 
@@ -207,7 +212,7 @@ export const projects: Project[] = [
     url: `https://github.com/${githubUsername}/streamdeck-plugin-smartthings`,
     kind: "Plugin",
     blurb:
-      "Control lights, scenes and devices from an Elgato Stream Deck. OAuth flow, live device state, used by people I've never met.",
+      "Control lights, scenes and devices from an Elgato Stream Deck. OAuth flow, live device and automation status, installed by 5,000+ people worldwide.",
     stack: ["TypeScript", "Stream Deck SDK", "OAuth2"],
     stars: 66,
   },
@@ -217,7 +222,7 @@ export const projects: Project[] = [
     kind: "Reverse engineering",
     blurb:
       "Explore and inspect Unity IL2CPP Android apps while they run, by injecting Frida and walking the managed runtime.",
-    stack: ["TypeScript", "Frida", "IL2CPP"],
+    stack: ["TypeScript", "Frida", "IL2CPP", "Ghidra", "Assembly"],
   },
   {
     name: "Unlocker for Google Maps",
@@ -231,10 +236,11 @@ export const projects: Project[] = [
       "https://chromewebstore.google.com/detail/unlocker-%E2%80%94-for-google-map/jekkpekmgniicmbhnpejageopllocbea",
   },
   {
-    name: "Bypassing a license check",
+    name: "Reverse engineering a licensing system",
     url: `https://github.com/${githubUsername}/bypass-license-verification`,
     kind: "Write-up",
-    blurb: "How I found and patched the license verification of an After Effects plugin, step by step.",
+    blurb:
+      "A technical exploration of an Adobe After Effects plugin's licensing mechanism, from decoding obfuscated scripts to analyzing network traffic.",
     stack: ["Reverse engineering"],
     stars: 26,
   },

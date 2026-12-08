@@ -32,9 +32,9 @@ export function SmartHomeLights() {
             : "Living room: off. Click the bulb."}
         </p>
         <p className={cx(consoleLine.line, styles.line)}>
-          My lights, scenes and devices are on{" "}
-          <a href={getProjectUrl("Stream Deck × SmartThings")}>a Stream Deck plugin I wrote</a>. Other people with the
-          same setup use it too.
+          I control my lights, scenes and devices with{" "}
+          <a href={getProjectUrl("Stream Deck × SmartThings")}>a Stream Deck plugin I wrote</a>. I actively maintain it
+          so other people can use it too!
         </p>
       </div>
     </div>

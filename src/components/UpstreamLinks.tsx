@@ -24,7 +24,7 @@ export function UpstreamLinks({ chips }: { chips: UpstreamChip[] }) {
   return (
     <div className={styles.upstream}>
       <h3>Merged upstream</h3>
-      <p>Fixes and contributions I sent to the tools I use every day,</p>
+      <p>Fixes and contributions I make to the tools I use every day</p>
       <ul>
         {chips.map(({ name, detail, href, logo }) => {
           const isOpening = pending === name;

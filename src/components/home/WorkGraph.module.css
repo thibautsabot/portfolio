@@ -251,16 +251,26 @@
   color: var(--faint);
 }
 
-.tags {
+/* .more ul also sets margin and colour, so this needs the same weight to win */
+.more .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.1ch;
-  margin: var(--space-2) 0 0;
+  gap: 0 var(--space-3);
+  margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: var(--muted);
+  color: color-mix(in srgb, var(--lane-0) var(--text-of), var(--ink));
+}
+
+/* #react #typescript: the hash is drawn here so the content stays the plain name (and prints as such). */
+.more .tags li {
+  text-transform: lowercase;
+}
+
+.more .tags li::before {
+  content: "#";
 }
 
 .toggle {
@@ -414,8 +424,19 @@
     margin: 0;
   }
 
-  .tags {
+  .more .tags {
+    gap: 0 1.1ch;
     margin-top: var(--print-gap);
     font-size: var(--print-text-small);
+    color: var(--muted);
+  }
+
+  /* the CV lists the plain names */
+  .more .tags li {
+    text-transform: none;
+  }
+
+  .more .tags li::before {
+    content: none;
   }
 }

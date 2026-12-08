@@ -1,6 +1,7 @@
 .chess {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center; /* the board centres when the notes wrap under it. Beside it they take the free width */
   gap: var(--space-4);
   padding: var(--space-3) var(--space-4) 0;
   align-items: flex-start;
