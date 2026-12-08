@@ -22,7 +22,7 @@ const REQUESTS: NetworkRequest[] = [
     type: "document",
     start: 0,
     duration: 110,
-    detail: `Building for the web since ${profile.buildingSince}, after an ${profile.education.school} master's.`,
+    detail: `Building for the web since ${profile.buildingSince}, alongside an ${profile.education.school} master's.`,
   },
   {
     file: "fr-en.woff2",
