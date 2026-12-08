@@ -33,6 +33,25 @@ test("getPost returns null for anything that is not a post, including paths out 
   assert.equal(getPost("../package"), null);
 });
 
+test("posts link only to pages that exist", () => {
+  const routes = new Set(["/", "/blog", ...getPosts().map((post) => `/blog/${post.slug}`)]);
+  for (const { slug } of getPosts()) {
+    const post = getPost(slug);
+    assert.ok(post);
+    for (const [, markdownLink, jsxLink] of post.content.matchAll(/\]\((\/[^)\s#]*)|href="(\/[^"#]*)"/g)) {
+      const link = markdownLink ?? jsxLink;
+      assert.ok(link && routes.has(link), `${slug} links to ${link}, which is not a page`);
+    }
+  }
+});
+
+test("posts start their sections at #, which renders as h2 under the page title", () => {
+  for (const { slug } of getPosts()) {
+    const levels = [...(getPost(slug)?.content ?? "").matchAll(/^(#{1,6}) /gm)].map(([, hashes = ""]) => hashes.length);
+    assert.equal(Math.min(...levels), 1, slug);
+  }
+});
+
 test("formatDate shows the month and the year", () => {
   assert.equal(formatDate("2021-10-28"), "Oct 2021");
 });

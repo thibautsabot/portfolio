@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 /** Inline style that also accepts CSS custom properties, e.g. { "--i": 3 }. */
-export type CSSVars = CSSProperties & { [name: `--${string}`]: string | number };
+type CSSVars = CSSProperties & { [name: `--${string}`]: string | number };
 
 // Components never set layout or colour inline: they hand numbers to CSS as custom properties, and the
 // stylesheet decides what they mean.

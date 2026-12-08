@@ -36,4 +36,4 @@ npm run format
 - Formatting: [oxfmt](https://oxc.rs/docs/guide/usage/formatter), 120 columns (`.oxfmtrc.json`). The version is pinned, because a new release can change the output.
 - Types: `tsc` (TypeScript 7).
 - Tests: `node --test` runs the `*.test.ts` files next to the code. Node 24 strips the types itself, so there is no test framework to install.
-- CI: GitHub Actions (`.github/workflows/ci.yml`) runs the format check, lint, typecheck, tests and build on every push and pull request.
+- CI: GitHub Actions (`.github/workflows/ci.yml`) runs the format check, lint, typecheck, tests and build on every pull request and every push to `main`. Lint warnings fail it too.

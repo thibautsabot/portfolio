@@ -25,7 +25,7 @@ export function Hero() {
                 width={320}
                 height={320}
                 sizes="180px"
-                priority
+                preload
               />
             </div>
           </div>

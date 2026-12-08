@@ -27,9 +27,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-// A post's top-level heading becomes an h2: the page already has the h1.
+// Every heading moves down a level: the page title is the h1, so a post's # sections are h2.
 const mdxComponents = {
   h1: ({ children, ...props }: React.ComponentProps<"h2">) => <h2 {...props}>{children}</h2>,
+  h2: ({ children, ...props }: React.ComponentProps<"h3">) => <h3 {...props}>{children}</h3>,
+  h3: ({ children, ...props }: React.ComponentProps<"h4">) => <h4 {...props}>{children}</h4>,
+  h4: ({ children, ...props }: React.ComponentProps<"h5">) => <h5 {...props}>{children}</h5>,
   a: ({ href = "", children, ...props }: React.ComponentProps<"a">) =>
     href.startsWith("/") ? (
       <Link href={href} {...props}>

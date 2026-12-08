@@ -1,6 +1,6 @@
 export type Square = string; // "a1" to "h8"
 export type PieceCode = "wK" | "wQ" | "wR" | "wB" | "wN" | "wP" | "bK" | "bQ" | "bR" | "bB" | "bN" | "bP";
-export type Position = Partial<Record<Square, PieceCode>>;
+type Position = Partial<Record<Square, PieceCode>>;
 export type MoveNumber = 1 | 2;
 
 // White to play: 1.Qg8+! Rxg8 (forced, the queen is guarded by Bc4) 2.Nf7# (smothered mate).

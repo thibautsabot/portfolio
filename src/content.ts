@@ -101,7 +101,6 @@ export const profile = {
     github: `https://github.com/${githubUsername}`,
     chessCom: `https://www.chess.com/member/${chessComUsername}`,
     linkedin: "https://www.linkedin.com/in/thibaut-sabot-2a133788/",
-    x: "https://x.com/thibautsabot",
   },
   education: { school: "Epitech", degree: "Master's degree, software development" },
   certification: "Accessible websites (RGAA 4)",
@@ -142,7 +141,7 @@ export const hobbies = {
   ],
 };
 
-export type Achievement = { title: string; text: string; icon: string; locked?: boolean };
+type Achievement = { title: string; text: string; icon: string; locked?: boolean };
 
 export const gameAchievements: Achievement[] = [
   { title: "The factory must grow", text: "There's always something left to optimize. — Satisfactory", icon: "⚙︎" },
@@ -172,7 +171,7 @@ export const mergedPullRequestsByRepo = {
 
 export const nextjsMergedPullRequests = mergedPullRequestsByRepo["vercel/next.js"];
 
-export type Project = {
+type Project = {
   name: string;
   url: string;
   kind: string;
