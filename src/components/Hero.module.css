@@ -32,7 +32,7 @@
 }
 
 .kicker {
-  margin: 0 0 var(--space-4);
+  margin-top: 15px;
   font-size: var(--text-kicker);
   color: var(--muted);
   width: fit-content;
@@ -51,7 +51,6 @@
 }
 
 .pitch {
-  margin-top: clamp(var(--space-6), 4vw, var(--space-10));
   max-width: var(--measure-compact);
 }
 
@@ -95,12 +94,45 @@
 
 @media print {
   .hero {
-    max-width: none;
-    padding-left: 0;
-    padding-right: 0;
-  }
-  .hero {
     display: block;
-    padding-top: 0;
+    max-width: none;
+    padding: 0;
+  }
+
+  .kicker {
+    margin: 0 0 var(--print-gap);
+    font-size: var(--print-text);
+  }
+
+  .nameRow {
+    justify-content: space-between;
+    gap: var(--print-gap);
+  }
+
+  /* "Thibaut Sabot" on one line */
+  .name {
+    font-size: var(--print-name);
+    line-height: var(--leading-none);
+  }
+
+  .name span {
+    display: inline;
+  }
+
+  .name span + span::before {
+    content: " ";
+  }
+
+  .face {
+    width: var(--print-face);
+  }
+
+  .pitch {
+    max-width: none;
+  }
+
+  .pitch p {
+    margin: var(--print-gap) 0;
+    font-size: var(--print-text);
   }
 }

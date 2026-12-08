@@ -36,18 +36,28 @@
 }
 
 @media print {
+  .posts {
+    gap: 0;
+  }
+
   .posts li {
     break-inside: avoid;
   }
-  .posts a::after {
-    content: " (" attr(href) ")";
-    font-weight: var(--weight-regular);
-    font-size: 0.85em;
-    color: var(--muted);
-    word-break: break-all;
+
+  .posts a {
+    padding: 0 0 var(--print-gap);
   }
-  .posts a::after {
-    display: block;
-    position: static;
+
+  .posts h3 {
+    font-size: var(--print-title);
+  }
+
+  .posts p {
+    margin: 0;
+  }
+
+  /* the addresses are relative to this site, so they mean nothing on paper */
+  .meta {
+    display: none;
   }
 }

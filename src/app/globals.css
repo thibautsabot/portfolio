@@ -64,13 +64,13 @@ h3 {
 }
 
 @page {
-  margin: 14mm 14mm 16mm;
+  margin: 12mm 14mm;
 }
 
 @media print {
   body {
-    font-size: var(--text-print);
-    line-height: var(--leading-normal);
+    font-size: var(--print-text);
+    line-height: var(--leading-snug);
   }
   .skip {
     display: none !important;

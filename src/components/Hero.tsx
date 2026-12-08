@@ -9,9 +9,6 @@ export function Hero() {
     <section className={styles.hero} aria-label="Introduction">
       <div className={styles.viewport}>
         <div>
-          <p className={styles.kicker}>
-            {profile.role} at <a href={profile.current.url}>{profile.current.company}</a>, {profile.location}
-          </p>
           <div className={styles.nameRow}>
             <h1 className={styles.name}>
               {profile.name.split(" ").map((part) => (
@@ -29,6 +26,9 @@ export function Hero() {
               />
             </div>
           </div>
+          <p className={styles.kicker}>
+            {profile.role} at <a href={profile.current.url}>{profile.current.company}</a>, {profile.location}
+          </p>
           <div className={styles.pitch}>
             <p>{profile.pitch}</p>
             <ContactLinks />

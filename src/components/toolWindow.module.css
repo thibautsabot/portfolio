@@ -41,3 +41,15 @@
     display: none;
   }
 }
+
+/* A tool window is just its content on paper. */
+@media print {
+  .window {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .bar {
+    display: none;
+  }
+}

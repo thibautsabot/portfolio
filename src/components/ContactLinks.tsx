@@ -1,11 +1,12 @@
 import { profile } from "@/content";
+import { PrintButton } from "./PrintButton";
 import styles from "./ContactLinks.module.css";
 
 export function ContactLinks() {
   return (
     <ul className={styles.links}>
       <li>
-        <a href={profile.links.github}>
+        <a href={profile.links.github} data-print={profile.links.github.replace("https://", "")}>
           <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
             <path
               fill="currentColor"
@@ -16,7 +17,10 @@ export function ContactLinks() {
         </a>
       </li>
       <li>
-        <a href={profile.links.linkedin}>
+        <a
+          href={profile.links.linkedin}
+          data-print={profile.links.linkedin.replace("https://www.", "").replace(/\/$/, "")}
+        >
           <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
             <path
               fill="currentColor"
@@ -27,7 +31,7 @@ export function ContactLinks() {
         </a>
       </li>
       <li>
-        <a href={`mailto:${profile.email}`}>
+        <a href={`mailto:${profile.email}`} data-print={profile.email}>
           <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
             <path
               fill="currentColor"
@@ -36,6 +40,17 @@ export function ContactLinks() {
           </svg>
           Email
         </a>
+      </li>
+      <li className={styles.print}>
+        <PrintButton>
+          <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M5 1.75C5 .784 5.784 0 6.75 0h2.5C10.216 0 11 .784 11 1.75V4h1.25c.966 0 1.75.784 1.75 1.75v3.5A1.75 1.75 0 0 1 12.25 11H11v3.25A1.75 1.75 0 0 1 9.25 16h-2.5A1.75 1.75 0 0 1 5 14.25V11H3.75A1.75 1.75 0 0 1 2 9.25v-3.5C2 4.784 2.784 4 3.75 4H5V1.75ZM6.5 4h3V1.75a.25.25 0 0 0-.25-.25h-2.5a.25.25 0 0 0-.25.25V4Zm-2.75 1.5a.25.25 0 0 0-.25.25v3.5c0 .138.112.25.25.25H5V9h6v.5h1.25a.25.25 0 0 0 .25-.25v-3.5a.25.25 0 0 0-.25-.25H3.75ZM6.5 10.5v3.75c0 .138.112.25.25.25h2.5a.25.25 0 0 0 .25-.25V10.5h-3Z"
+            />
+          </svg>
+          Print CV
+        </PrintButton>
       </li>
     </ul>
   );
