@@ -48,9 +48,7 @@ export function UpstreamLinks({ chips }: { chips: UpstreamChip[] }) {
           );
         })}
       </ul>
-      <span className="sr-only" role="status">
-        {pending ? `Opening the merged pull requests for ${pending} on GitHub…` : ""}
-      </span>
+      <output className="sr-only">{pending ? `Opening the merged pull requests for ${pending} on GitHub…` : ""}</output>
     </div>
   );
 }

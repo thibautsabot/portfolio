@@ -202,7 +202,8 @@ export function Piano() {
 
   return (
     <div className={styles.demo}>
-      <div className={styles.keyboard} role="group" aria-label="Playable piano keyboard">
+      <fieldset className={styles.keyboard}>
+        <legend className="sr-only">Playable piano keyboard</legend>
         {PIANO_KEYS.map((key) => (
           <button
             key={key.midiNumber}
@@ -217,7 +218,7 @@ export function Piano() {
             <span>{key.label}</span>
           </button>
         ))}
-      </div>
+      </fieldset>
       <div className={styles.tune}>
         <button
           type="button"

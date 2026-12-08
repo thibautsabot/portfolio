@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { nextjsMergedPullRequests, profile } from "@/content";
 import { cx, vars } from "@/lib/css";
 import styles from "./NetworkPanel.module.css";
-import kinds from "./kinds.module.css";
 
 type RequestType = "document" | "font" | "script" | "fetch" | "style" | "wasm" | "image";
 
@@ -103,7 +102,7 @@ const timing = (start: number, duration = 0) => vars({ "--start": start, "--dur"
 // The waterfall is CSS animation, so React doesn't re-render every frame: an animation-frame loop only writes
 // the two counters straight into the DOM.
 export function NetworkPanel() {
-  const panelRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
   const timeRef = useRef<HTMLSpanElement>(null);
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -168,10 +167,9 @@ export function NetworkPanel() {
   }, [playTrace]);
 
   return (
-    <div
+    <figure
       className={styles.devtools}
       ref={panelRef}
-      role="group"
       aria-label="Page load trace"
       style={vars({ "--scale": RULER_MS })}
     >
@@ -213,7 +211,11 @@ export function NetworkPanel() {
 
         <ul className={styles.rows} aria-label="Requests">
           {REQUESTS.map((request, index) => (
-            <li key={request.file} className={styles.row} style={timing(request.start, request.duration)}>
+            <li
+              key={request.file}
+              className={styles.row}
+              style={vars({ "--start": request.start, "--dur": request.duration, "--k": `var(--k-${request.type})` })}
+            >
               {/* A click or a tap shows the detail too: touch screens have no hover, and Safari does not focus a
                   button on click, so the button is focused by hand for blur to close the detail again. */}
               <button
@@ -237,12 +239,9 @@ export function NetworkPanel() {
                 }}
                 onBlur={() => setTip(null)}
               >
-                <span className={styles.name}>
-                  <span className={cx(styles.icon, kinds[request.type])} aria-hidden="true" />
-                  <span className={styles.file}>{request.file}</span>
-                </span>
+                <span className={styles.name}>{request.file}</span>
                 <span className={styles.track} aria-hidden="true">
-                  <span className={cx(styles.bar, kinds[request.type])} />
+                  <span className={styles.bar} />
                 </span>
               </button>
             </li>
@@ -272,6 +271,6 @@ export function NetworkPanel() {
           </span>
         </div>
       </div>
-    </div>
+    </figure>
   );
 }

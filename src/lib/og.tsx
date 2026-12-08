@@ -50,13 +50,14 @@ export function ogImage({ title, kicker }: { title: string; kicker: string }) {
         </div>
         <div style={{ fontSize: card.name, color: theme.dark.muted, marginTop: card.gap.name }}>{profile.name}</div>
       </div>
-      {/* oxlint-disable-next-line next/no-img-element */}
-      <img
-        src={portrait}
-        alt=""
-        width={card.portrait}
-        height={card.portrait}
-        style={{ borderRadius: card.portrait / 2, objectFit: "cover" }}
+      <div
+        style={{
+          width: card.portrait,
+          height: card.portrait,
+          borderRadius: card.portrait / 2,
+          backgroundImage: `url(${portrait})`,
+          backgroundSize: "cover",
+        }}
       />
     </div>,
     ogSize,

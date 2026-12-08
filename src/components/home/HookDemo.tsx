@@ -54,7 +54,7 @@ export function HookDemo() {
       <div className={styles.grid}>
         <div className={styles.panel}>
           <p className={styles.title}>game (running)</p>
-          <div className={styles.health} role="img" aria-label={`Health ${health} out of ${MAX_HEALTH}`}>
+          <div className={styles.health} aria-hidden="true">
             <span className={styles.fill} style={vars({ "--health": health / MAX_HEALTH })} />
           </div>
           <p className={styles.stat}>

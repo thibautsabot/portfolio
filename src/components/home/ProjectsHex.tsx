@@ -7,13 +7,12 @@ import { ChromeIcon, FirefoxIcon } from "@/components/BrowserIcons";
 import { cx, vars } from "@/lib/css";
 import styles from "./ProjectsHex.module.css";
 import tool from "../toolWindow.module.css";
-import kinds from "../kinds.module.css";
 
 // projects.bin: the real UTF-8 bytes of every project (name NUL kind NUL), shown as a hex editor with a binary
 // template.
 
 // Projects take the Network panel's request colours in turn.
-const ENTRY_COLORS = [kinds.document, kinds.style, kinds.image, kinds.script, kinds.font];
+const ENTRY_COLORS = ["--k-document", "--k-style", "--k-image", "--k-script", "--k-font"];
 const MORE_LABEL = "And plenty more on GitHub";
 const MORE_INDEX = projects.length; // the closing entry comes after the last project
 const PARSE_MS = 4500;
@@ -44,8 +43,8 @@ function buildProjectsFile() {
   return { bytes, ranges };
 }
 
-const colorClass = (entryIndex: number) =>
-  entryIndex === MORE_INDEX ? styles.kMore : ENTRY_COLORS[entryIndex % ENTRY_COLORS.length];
+const colorOf = (entryIndex: number) =>
+  `var(${entryIndex === MORE_INDEX ? "--m-lcp" : ENTRY_COLORS[entryIndex % ENTRY_COLORS.length]})`;
 
 // Octicons star-fill, as on GitHub
 function StarIcon() {
@@ -60,10 +59,12 @@ function ExtensionLinks({
   firefoxUrl,
   chromeUrl,
   firefoxStats,
+  handlers,
 }: {
   firefoxUrl?: string;
   chromeUrl?: string;
   firefoxStats?: FirefoxAddonStats;
+  handlers: React.HTMLAttributes<HTMLAnchorElement>;
 }) {
   const usersLabel = firefoxStats
     ? `${firefoxStats.users.toLocaleString("en-US")} ${firefoxStats.users === 1 ? "user" : "users"}`
@@ -79,7 +80,7 @@ function ExtensionLinks({
     <span className={styles.addon}>
       {firefoxUrl && (
         <span className={styles.addonGroup}>
-          <a className={styles.addonLink} href={firefoxUrl}>
+          <a className={styles.addonLink} href={firefoxUrl} {...handlers}>
             <FirefoxIcon />
             Firefox<span className="sr-only"> add-on</span>
           </a>
@@ -100,7 +101,7 @@ function ExtensionLinks({
         </span>
       )}
       {chromeUrl && (
-        <a className={styles.addonLink} href={chromeUrl}>
+        <a className={styles.addonLink} href={chromeUrl} {...handlers}>
           <ChromeIcon />
           Chrome<span className="sr-only"> extension</span>
         </a>
@@ -146,12 +147,16 @@ export function ProjectsHex({
   }, []);
 
   const byteClass = ({ value, entryIndex }: FileByte) =>
-    cx(styles.byte, colorClass(entryIndex), value === 0 && styles.nul, entryIndex === highlighted && styles.hl);
+    cx(styles.byte, value === 0 && styles.nul, entryIndex === highlighted && styles.hl);
 
-  // Where an entry's bytes start and how many there are: the stylesheet marks the entry while the sweep is on them.
-  const rangeVars = (entryIndex: number) => {
+  // An entry's colour, and where its bytes start and how many there are: the stylesheet marks the entry while the
+  // sweep is on them.
+  const entryVars = (entryIndex: number) => {
     const range = ranges[entryIndex];
-    return range && vars({ "--first": range.start, "--length": range.end - range.start });
+    return vars({
+      "--k": colorOf(entryIndex),
+      ...(range && { "--first": range.start, "--length": range.end - range.start }),
+    });
   };
 
   const hexDump = (
@@ -172,7 +177,7 @@ export function ProjectsHex({
                 <span
                   key={rowOffset + column}
                   className={byteClass(byte)}
-                  style={vars({ "--i": rowOffset + column })}
+                  style={vars({ "--i": rowOffset + column, "--k": colorOf(byte.entryIndex) })}
                   onPointerEnter={() => setHighlighted(byte.entryIndex)}
                 >
                   {formatByte(byte.value)}
@@ -190,6 +195,7 @@ export function ProjectsHex({
 
   const highlightHandlers = (entryIndex: number) => ({
     onMouseEnter: () => setHighlighted(entryIndex),
+    onMouseLeave: () => setHighlighted(null),
     onFocus: () => setHighlighted(entryIndex),
     onBlur: () => setHighlighted(null),
   });
@@ -211,13 +217,12 @@ export function ProjectsHex({
         </span>
       </div>
       <div className={styles.body}>
-        <ol className={styles.list} onMouseLeave={() => setHighlighted(null)}>
+        <ol className={styles.list}>
           {projects.map((project, projectIndex) => (
             <li
               key={project.name}
-              className={cx(styles.entry, colorClass(projectIndex), highlighted === projectIndex && styles.hl)}
-              style={rangeVars(projectIndex)}
-              {...highlightHandlers(projectIndex)}
+              className={cx(styles.entry, highlighted === projectIndex && styles.hl)}
+              style={entryVars(projectIndex)}
             >
               <div className={styles.card}>
                 <span className={styles.meta}>
@@ -231,7 +236,7 @@ export function ProjectsHex({
                   ) : null}
                 </span>
                 <span className={styles.name}>
-                  <a className={styles.link} href={project.url}>
+                  <a className={styles.link} href={project.url} {...highlightHandlers(projectIndex)}>
                     {project.name}
                   </a>
                 </span>
@@ -244,19 +249,23 @@ export function ProjectsHex({
                     }
                     chromeUrl={project.chromeExtension}
                     firefoxStats={addonStats[project.name]}
+                    handlers={highlightHandlers(projectIndex)}
                   />
                 )}
               </div>
             </li>
           ))}
           <li
-            className={cx(styles.entry, styles.more, styles.kMore, highlighted === MORE_INDEX && styles.hl)}
-            style={rangeVars(MORE_INDEX)}
-            {...highlightHandlers(MORE_INDEX)}
+            className={cx(styles.entry, styles.more, highlighted === MORE_INDEX && styles.hl)}
+            style={entryVars(MORE_INDEX)}
           >
             <div className={styles.card}>
               <span className={styles.name}>
-                <a className={styles.link} href={`${profile.links.github}?tab=repositories`}>
+                <a
+                  className={styles.link}
+                  href={`${profile.links.github}?tab=repositories`}
+                  {...highlightHandlers(MORE_INDEX)}
+                >
                   {MORE_LABEL}
                 </a>
               </span>

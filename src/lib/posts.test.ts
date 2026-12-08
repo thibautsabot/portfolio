@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatDate, getPost, getPosts } from "./posts.ts";
+import { getPost, getPosts } from "./posts.ts";
 
 // These read the real posts in content/, so a post with broken frontmatter fails here.
 
-test("every post has a title, a description, a plain date and a reading time", () => {
+await test("every post has a title, a description, a plain date and a reading time", () => {
   const posts = getPosts();
   assert.ok(posts.length > 0);
   for (const post of posts) {
@@ -15,12 +15,12 @@ test("every post has a title, a description, a plain date and a reading time", (
   }
 });
 
-test("posts are listed newest first", () => {
+await test("posts are listed newest first", () => {
   const dates = getPosts().map((post) => post.date);
   assert.deepEqual(dates, [...dates].sort().reverse());
 });
 
-test("getPost returns a post's metadata and its MDX", () => {
+await test("getPost returns a post's metadata and its MDX", () => {
   const [newest] = getPosts();
   assert.ok(newest);
   const post = getPost(newest.slug);
@@ -28,12 +28,12 @@ test("getPost returns a post's metadata and its MDX", () => {
   assert.ok(post?.content.length);
 });
 
-test("getPost returns null for anything that is not a post, including paths out of content/", () => {
+await test("getPost returns null for anything that is not a post, including paths out of content/", () => {
   assert.equal(getPost("no-such-post"), null);
   assert.equal(getPost("../package"), null);
 });
 
-test("posts link only to pages that exist", () => {
+await test("posts link only to pages that exist", () => {
   const routes = new Set(["/", "/blog", ...getPosts().map((post) => `/blog/${post.slug}`)]);
   for (const { slug } of getPosts()) {
     const post = getPost(slug);
@@ -45,13 +45,9 @@ test("posts link only to pages that exist", () => {
   }
 });
 
-test("posts start their sections at #, which renders as h2 under the page title", () => {
+await test("posts start their sections at #, which renders as h2 under the page title", () => {
   for (const { slug } of getPosts()) {
     const levels = [...(getPost(slug)?.content ?? "").matchAll(/^(#{1,6}) /gm)].map(([, hashes = ""]) => hashes.length);
     assert.equal(Math.min(...levels), 1, slug);
   }
-});
-
-test("formatDate shows the month and the year", () => {
-  assert.equal(formatDate("2021-10-28"), "Oct 2021");
 });

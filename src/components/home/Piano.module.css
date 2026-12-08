@@ -11,6 +11,10 @@
 }
 /* One octave and a bit: each key sits at --position (set by the component) times a white key's width. */
 .keyboard {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
   --key-w: 12.5%;
   --black-w: 7.5%;
   position: relative;

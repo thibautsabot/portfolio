@@ -292,10 +292,6 @@
   }
 }
 
-.kMore {
-  --k: var(--m-lcp);
-}
-
 .more .card {
   background: color-mix(in srgb, var(--m-lcp) var(--tint-1), var(--surface));
   border-radius: 0 0 0 var(--radius-xl);

@@ -8,24 +8,8 @@
   "rules": {
     "react/react-in-jsx-scope": "off",
     "react/rules-of-hooks": "error",
-    "react/exhaustive-deps": "warn",
-    "jsx-a11y/prefer-tag-over-role": "off",
-    "jsx-a11y/control-has-associated-label": ["error", { "depth": 3 }]
+    "react/exhaustive-deps": "warn"
   },
-  "overrides": [
-    {
-      "files": ["src/components/home/ProjectsHex.tsx"],
-      "rules": {
-        "jsx-a11y/no-noninteractive-element-interactions": "off"
-      }
-    },
-    {
-      "files": ["**/*.test.ts"],
-      "rules": {
-        "typescript/no-floating-promises": "off"
-      }
-    }
-  ],
   "ignorePatterns": [".next", "node_modules", "next-env.d.ts"],
   "options": {
     "typeAware": true

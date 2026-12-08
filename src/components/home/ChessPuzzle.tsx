@@ -158,44 +158,49 @@ export function ChessPuzzle() {
 
   return (
     <div className={styles.chess}>
-      <div className={styles.board} role="grid" aria-label="Chess puzzle, white to play">
-        {RANKS.map((rank) => (
-          <div role="row" key={rank} className={styles.rank}>
-            {FILES.map((file, fileIndex) => {
-              const square = `${file}${rank}`;
-              const piece = position[square];
-              const isDarkSquare = (fileIndex + rank) % 2 === 1;
-              const className = cx(
-                styles.square,
-                isDarkSquare && styles.dark,
-                selected === square && styles.from,
-                !isSolved && isWhite(piece) && styles.mine,
-                isSolved && square === SMOTHERED_MATE.to && styles.mate,
-              );
-              return (
-                <button
-                  key={square}
-                  ref={(button) => {
-                    squareButtons.current[square] = button;
-                  }}
-                  tabIndex={square === tabStop ? 0 : -1}
-                  onFocus={() => setTabStop(square)}
-                  onKeyDown={handleBoardKeyDown}
-                  type="button"
-                  role="gridcell"
-                  aria-label={piece ? `${square}, ${PIECE_NAMES[piece]}` : square}
-                  className={className}
-                  onClick={(event) => {
-                    event.currentTarget.focus(); // Safari does not focus a button on click
-                    handleSquareClick(square);
-                  }}
-                >
-                  {piece && <PieceImage piece={piece} />}
-                </button>
-              );
-            })}
-          </div>
-        ))}
+      <div className={styles.board}>
+        <table className={styles.grid}>
+          <caption className="sr-only">Chess puzzle, white to play</caption>
+          <tbody>
+            {RANKS.map((rank) => (
+              <tr key={rank}>
+                {FILES.map((file, fileIndex) => {
+                  const square = `${file}${rank}`;
+                  const piece = position[square];
+                  const isDarkSquare = (fileIndex + rank) % 2 === 1;
+                  const className = cx(
+                    styles.square,
+                    isDarkSquare && styles.dark,
+                    selected === square && styles.from,
+                    !isSolved && isWhite(piece) && styles.mine,
+                    isSolved && square === SMOTHERED_MATE.to && styles.mate,
+                  );
+                  return (
+                    <td key={square} className={styles.cell}>
+                      <button
+                        ref={(button) => {
+                          squareButtons.current[square] = button;
+                        }}
+                        tabIndex={square === tabStop ? 0 : -1}
+                        onFocus={() => setTabStop(square)}
+                        onKeyDown={handleBoardKeyDown}
+                        type="button"
+                        aria-label={piece ? `${square}, ${PIECE_NAMES[piece]}` : square}
+                        className={className}
+                        onClick={(event) => {
+                          event.currentTarget.focus(); // Safari does not focus a button on click
+                          handleSquareClick(square);
+                        }}
+                      >
+                        {piece && <PieceImage piece={piece} />}
+                      </button>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
       <div className={styles.side}>
         <p className={cx(consoleLine.line, consoleLine[shownMessage.level], styles.line)} aria-live="polite">

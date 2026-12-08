@@ -1,3 +1,10 @@
+.pins {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .demo {
   padding: var(--space-3) var(--space-4) var(--space-1);
   max-width: var(--measure-compact);
@@ -40,17 +47,17 @@
   stroke: transparent;
   stroke-width: 2;
 }
-/* Keyboard focus is shown on the pin's number, not on the pin itself. */
+/* Keyboard focus on a pin's input is shown on the pin's number in the picture. */
 .tag {
   fill: none;
   stroke: transparent;
   stroke-width: 2;
   pointer-events: none;
 }
-.pin:focus-visible .tag {
+.pin.focused .tag {
   stroke: var(--link);
 }
-.pin:focus-visible .label {
+.pin.focused .label {
   fill: var(--ink);
   font-weight: var(--weight-bold);
 }
