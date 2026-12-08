@@ -8,7 +8,7 @@ The page is a set of developer tools:
 - **Git** (`src/components/home/WorkGraph.tsx`): the career as a `git log --graph`.
 - **Hex** (`src/components/home/ProjectsHex.tsx`): side projects as a hex editor with a binary template.
 - **Console** (`src/components/home/Console.tsx`): tabs about things I like. The chess puzzle is the first tab and is part of the page; the lockpick, the Frida demo, the lights and the piano load on demand.
-- **Vitals** (`src/components/Vitals.tsx`): the visitor's real Core Web Vitals in the footer.
+- **Vitals** (`src/components/Vitals.tsx`): the Web Vitals of the visitor's own page load in the footer: LCP, INP and CLS, plus FCP and TTFB, measured with Google's [`web-vitals`](https://github.com/GoogleChrome/web-vitals).
 
 Content lives in `src/content.ts`, blog posts in `content/*.mdx`.
 
