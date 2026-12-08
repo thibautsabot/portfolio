@@ -5,8 +5,7 @@ const API_URL = "https://api.github.com/repos/";
 /** "https://github.com/owner/name" becomes "owner/name". Returns null for any other URL. */
 const repoPath = (url: string) => /^https:\/\/github\.com\/([^/]+\/[^/]+?)\/?$/.exec(url)?.[1] ?? null;
 
-// Null when GitHub can't be reached or rate-limits this server, so the caller can fall back to the count it
-// already knows.
+// null if GitHub is down or rate-limits us. The caller has a fallback count.
 export async function getGithubStarCount(url: string): Promise<number | null> {
   const path = repoPath(url);
   if (!path) return null;

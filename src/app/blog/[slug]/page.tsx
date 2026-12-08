@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-// Every heading moves down a level: the page title is the h1, so a post's # sections are h2.
+// The page title is the h1, so # in a post renders as h2, ## as h3, and so on.
 const mdxComponents = {
   h1: ({ children, ...props }: React.ComponentProps<"h2">) => <h2 {...props}>{children}</h2>,
   h2: ({ children, ...props }: React.ComponentProps<"h3">) => <h3 {...props}>{children}</h3>,

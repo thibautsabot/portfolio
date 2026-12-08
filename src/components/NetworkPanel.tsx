@@ -99,8 +99,8 @@ const TIP_ABOVE_FROM = 6; // the lower rows would push their tooltip out of the 
 
 const timing = (start: number, duration = 0) => vars({ "--start": start, "--dur": duration });
 
-// The waterfall is CSS animation, so React doesn't re-render every frame: an animation-frame loop only writes
-// the two counters straight into the DOM.
+// The bars are CSS animations. Only the two counters tick in JS, and they write to the DOM directly so React
+// isn't rendering 60 times a second.
 export function NetworkPanel() {
   const panelRef = useRef<HTMLElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
@@ -134,7 +134,7 @@ export function NetworkPanel() {
     panel.getBoundingClientRect(); // force a reflow so the CSS animations restart
     panel.setAttribute("data-started", "");
 
-    // Start the clock on the first rendered frame, the same moment the CSS animations start.
+    // same frame the CSS animations start on
     let firstFrameTime: number | null = null;
     showTraceAt(0);
     const advance = (frameTime: number) => {
@@ -216,8 +216,8 @@ export function NetworkPanel() {
               className={styles.row}
               style={vars({ "--start": request.start, "--dur": request.duration, "--k": `var(--k-${request.type})` })}
             >
-              {/* A click or a tap shows the detail too: touch screens have no hover, and Safari does not focus a
-                  button on click, so the button is focused by hand for blur to close the detail again. */}
+              {/* Click/tap opens the detail too (no hover on touch). Safari doesn't focus buttons on click, so we
+                  do it by hand, otherwise blur never fires to close it. */}
               <button
                 type="button"
                 ref={(button) => {

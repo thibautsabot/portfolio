@@ -52,7 +52,7 @@
   color: var(--muted);
 }
 
-/* The chip you clicked: the dot becomes a spinner until GitHub answers. */
+/* Pending chip: the dot spins. */
 .upstream a.pending {
   border-color: var(--merged);
   cursor: progress;

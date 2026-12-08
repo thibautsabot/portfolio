@@ -65,7 +65,7 @@
   background: color-mix(in srgb, var(--k-image) var(--tint-5), var(--board-light));
 }
 
-/* Any focus gets a ring, mouse clicks included: it shows which square you are on. */
+/* :focus on purpose, not :focus-visible. Mouse users need to see the current square too. */
 .square:focus {
   outline: var(--stroke) solid var(--board-ink); /* the squares are the same in both themes, so the ring is too */
   outline-offset: var(--focus-inset);

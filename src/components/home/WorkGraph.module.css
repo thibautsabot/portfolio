@@ -3,7 +3,7 @@
   .rail {
     display: none !important;
   }
-  /* Print the work history in full, including jobs that are collapsed on screen. */
+  /* Print everything, collapsed jobs included. */
   .details::details-content {
     content-visibility: visible;
   }
@@ -38,8 +38,7 @@
   --lane: 1;
 }
 
-/* The rail's lines and dots are placed from the geometry the component hands over on .log: --lane-w (one
-   lane), --dot-y (where the dot sits), --curve (the height of the fork and merge curves) and --rail-pad. */
+/* --lane-w, --dot-y, --curve and --rail-pad are set on .log by the component (see GEOMETRY). */
 .rail {
   position: relative;
   align-self: stretch;
@@ -250,7 +249,7 @@
   color: var(--muted);
 }
 
-/* The "Show more" toggle is the <summary> of a native <details>. */
+/* "Show more" is a plain <summary>. */
 .toggle {
   display: inline-block;
   margin-top: var(--space-2);
@@ -283,8 +282,8 @@
   margin-bottom: var(--space-0-5);
 }
 
-/* The graph draws itself as it scrolls into view. Scroll-driven, so it needs no JavaScript; browsers without
-   support (and reduced motion) simply show the finished graph. */
+/* Draws in as you scroll. No JS. Without animation-timeline support, or with reduced motion, you just get the
+   finished graph. */
 @keyframes draw {
   from {
     transform: scaleY(0);

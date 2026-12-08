@@ -7,8 +7,7 @@ import styles from "./Vitals.module.css";
 
 type Name = Metric["name"];
 
-// The three Core Web Vitals first, then two earlier milestones of the same load. The entry type tells whether the
-// browser can measure it at all: Safari and Firefox lack some of them.
+// Core Web Vitals, then FCP and TTFB. entryType is for feature detection, since Safari and Firefox miss a few.
 const SHOWN: { name: Name; entryType: string; hint?: string }[] = [
   { name: "LCP", entryType: "largest-contentful-paint" },
   { name: "INP", entryType: "event", hint: "Measured once you click, tap or type" },
@@ -33,7 +32,7 @@ const format = (name: Name, value: number) => {
   return value >= 1000 ? `${(value / 1000).toFixed(2)} s` : `${Math.round(value)} ms`;
 };
 
-// web-vitals listens for the life of the page, so it starts once and the footer subscribes to the latest values.
+// One web-vitals listener per page load. The footer only reads the latest snapshot.
 type Snapshot = { metrics: Partial<Record<Name, Metric>>; supported: ReadonlySet<string> | null };
 const SERVER_SNAPSHOT: Snapshot = { metrics: {}, supported: null };
 let snapshot = SERVER_SNAPSHOT;

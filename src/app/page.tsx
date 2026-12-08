@@ -31,7 +31,6 @@ export default async function Home() {
       const stats = project.firefoxAddon ? await getFirefoxAddonStats(project.firefoxAddon) : null;
       if (stats) addonStats[project.name] = stats;
 
-      // Projects without a fallback count don't show stars.
       if (project.stars !== undefined) stars[project.name] = (await getGithubStarCount(project.url)) ?? project.stars;
     }),
   );

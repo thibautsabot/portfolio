@@ -34,8 +34,7 @@
   outline-offset: var(--focus-inset);
 }
 
-/* No inner scroll area: a fixed-height box that swallows the wheel traps trackpad scrolling. The panel keeps a
-   minimum height so switching tabs does not jump much. */
+/* No inner scroll on purpose. A fixed-height box that eats the wheel is a trackpad trap. */
 .panel {
   min-height: var(--console-min-h);
   padding: var(--space-2) 0 var(--space-4);
@@ -94,7 +93,7 @@
   color: var(--faint);
 }
 
-/* Loading skeletons. They only fade in after 150 ms, so a demo that loads quickly (it starts on hover) shows none. */
+/* Skeletons. The 150ms delay means a quick load (prefetched on hover) never shows one. */
 .skeleton {
   padding: var(--space-3) var(--space-4) var(--space-2);
   animation: skeleton-in var(--duration-base) linear 150ms backwards;

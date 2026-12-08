@@ -5,11 +5,11 @@ import styles from "./UpstreamLinks.module.css";
 
 type UpstreamChip = { repo: string; count: number; href: string };
 
-// GitHub's search pages can take a while to answer, so the chip you clicked shows that it is on its way.
+// GitHub search is slow to load. Without a spinner the click looks like it did nothing.
 export function UpstreamLinks({ chips }: { chips: UpstreamChip[] }) {
   const [pending, setPending] = useState<string | null>(null);
 
-  // Coming back through the browser's back button restores this page as it was: clear the pending state.
+  // bfcache brings the page back with the spinner still going.
   useEffect(() => {
     const clearOpeningRepo = () => setPending(null);
     window.addEventListener("pageshow", clearOpeningRepo);
@@ -32,7 +32,7 @@ export function UpstreamLinks({ chips }: { chips: UpstreamChip[] }) {
                 href={href}
                 className={isOpening ? styles.pending : undefined}
                 aria-busy={isOpening || undefined}
-                // Modified clicks open a new tab and leave this page as it is.
+                // cmd/ctrl/shift-click opens elsewhere, nothing to wait for
                 onClick={(event) => {
                   if (isPlainLeftClick(event)) setPending(repo);
                 }}

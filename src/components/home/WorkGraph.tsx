@@ -104,8 +104,7 @@ const COMMITS: Commit[] = [
   },
 ];
 
-// The graph's geometry, in px. The curve is an SVG path, so it needs the numbers; they are also handed to the
-// stylesheet (see GEOMETRY), which places the lines and dots from them.
+// In px. The SVG curve needs real numbers, and the stylesheet gets the same ones through GEOMETRY.
 const LANE_WIDTH = 22;
 const DOT_Y = 30; // from the top of a commit
 const CURVE_HEIGHT = 20;
@@ -171,7 +170,7 @@ function Rail({ commit }: { commit: Commit }) {
   );
 }
 
-// Native <details>, so opening a job needs no client JavaScript.
+// Plain <details>, no client JS.
 const OPEN_BY_DEFAULT = 2;
 
 export function WorkGraph() {

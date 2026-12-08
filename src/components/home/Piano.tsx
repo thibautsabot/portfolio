@@ -8,7 +8,7 @@ type PianoKey = {
   label: string;
   midiNumber: number;
   isBlack: boolean;
-  /** Where the key sits, counted in white keys from the left. A black key sits on the line between two white keys. */
+  /** In white-key widths from the left. Black keys land on the line between two whites. */
   position: number;
 };
 
@@ -112,7 +112,7 @@ export function Piano() {
     [cancelSound],
   );
 
-  /** Browsers only let audio start after a user gesture, so the context is created on the first click. */
+  /** Created on the first click, because autoplay rules block it before any gesture. */
   const getAudioContext = async () => {
     const audioContext = audioContextRef.current ?? new AudioContext();
     audioContextRef.current = audioContext;
@@ -160,7 +160,7 @@ export function Piano() {
     endMelody();
   };
 
-  // Notes are scheduled on the audio clock; the keys light up with timers that follow the same schedule.
+  // Sound runs on the audio clock, the key highlights on setTimeout. Close enough to look in sync.
   const playMelody = async () => {
     if (isPlaying) return stopMelody();
     try {

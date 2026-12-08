@@ -25,7 +25,6 @@
 }
 
 @media print {
-  /* Show where links go. */
   .links a::after {
     content: " (" attr(href) ")";
     font-weight: var(--weight-regular);

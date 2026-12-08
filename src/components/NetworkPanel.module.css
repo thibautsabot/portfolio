@@ -4,8 +4,8 @@
   }
 }
 
-/* Rows, bars and markers play as CSS animations once the panel has data-started. Each row sets --start and
-   --dur (in ms) and the panel sets --scale, so the same numbers time a bar and place it. */
+/* Everything below is paused until data-started. --start and --dur (ms) come from the row and --scale from the
+   panel, and the same numbers both time a bar and position it. */
 :global(.preplay) .devtools:not([data-started]) :is(.row, .markers) {
   opacity: 0;
 }
@@ -155,7 +155,7 @@
   background: var(--select);
 }
 
-/* The button spans the row's two columns, so the whole row is the target. */
+/* Spans both columns so the whole row is clickable. */
 .rowButton {
   grid-column: 1 / -1;
   display: grid;
@@ -207,7 +207,7 @@
   text-overflow: ellipsis;
 }
 
-/* The request's kind, in its colour (--k is set on the row). */
+/* --k comes from the row */
 .rowButton .name::before {
   content: "";
   display: inline-block;

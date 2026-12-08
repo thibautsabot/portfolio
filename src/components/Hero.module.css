@@ -13,7 +13,7 @@
     gap: var(--space-20);
     padding-top: clamp(var(--space-12), 9vh, var(--space-28));
   }
-  /* Name and portrait must fit their column, otherwise they spill into the gap next to the panel. */
+  /* Sized to fit the column, or the name runs into the gap by the panel. */
   .hero .name {
     font-size: var(--text-name-hero);
   }

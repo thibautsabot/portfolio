@@ -129,7 +129,7 @@ export function ChessPuzzle() {
       setSelected(null);
       setMessage(stage === 1 ? INTRO_MESSAGE : MATE_IN_ONE_MESSAGE);
     } else if (isWhite(piece)) {
-      setSelected(square); // another piece of mine: pick that one instead
+      setSelected(square); // clicked another white piece, switch to it
     } else {
       playMove(selected, square);
     }

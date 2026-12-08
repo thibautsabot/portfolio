@@ -72,7 +72,7 @@ h3 {
     font-size: var(--text-print);
     line-height: var(--leading-normal);
   }
-  /* Interactive and decorative parts mean nothing on paper: each component hides its own. */
+  /* Demos and decoration are hidden in each component's own print styles. */
   .skip {
     display: none !important;
   }

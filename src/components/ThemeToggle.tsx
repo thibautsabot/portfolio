@@ -5,11 +5,10 @@ import { THEME_STORAGE_KEY } from "@/lib/before-first-paint";
 import { theme } from "@/lib/theme";
 import styles from "./ThemeToggle.module.css";
 
-// The theme-color meta tags only know the system theme, so a saved or toggled theme overrides both of them.
+// There's one theme-color meta per media query, so a manual choice has to overwrite both.
 const setThemeColor = (name: "light" | "dark") =>
   document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", theme[name].bg));
 
-// Until the toggle is used, the theme follows the system (see tokens.css).
 export function ThemeToggle() {
   useEffect(() => {
     const saved = document.documentElement.dataset.theme;
@@ -27,7 +26,7 @@ export function ThemeToggle() {
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
-      // Storage can be blocked; the choice then lasts until the page is closed.
+      // Throws in some private modes. Fine, the choice just won't stick.
     }
   };
 

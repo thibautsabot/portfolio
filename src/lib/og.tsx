@@ -8,7 +8,7 @@ export const ogSize = { width: 1200, height: 630 };
 
 const portrait = `data:image/jpeg;base64,${fs.readFileSync(path.join(process.cwd(), "public/portrait.jpg")).toString("base64")}`;
 
-// Satori, which renders this image, only understands inline styles: the card's measurements live here, once.
+// Satori only does inline styles, so the card's sizes live here instead of in a stylesheet.
 const card = {
   padding: "72px 80px",
   maxText: 700,

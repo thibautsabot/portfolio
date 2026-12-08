@@ -4,8 +4,8 @@ import { useState } from "react";
 import { cx, vars } from "@/lib/css";
 import styles from "./HookDemo.module.css";
 
-// Runtime instrumentation in one toy: the same running game, and a few lines of Frida that change what a method
-// does. The agent is simplified from frida-il2cpp-bridge, which AURA builds on.
+// A toy version of AURA: hook a method in a running game with Frida and change what it returns. The script is
+// a cut-down frida-il2cpp-bridge agent.
 
 const MAX_HEALTH = 100;
 const DAMAGE = 25;

@@ -38,9 +38,8 @@ export const clamp = (value: number, lowest: number, highest: number) => Math.mi
 export const countSetPins = (lock: LockState) => lock.isSet.filter(Boolean).length;
 const pluralize = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
-// Tension starts on: releasing it shows the pins springing back.
+// Tension starts on. Letting go is how most people find out what it does.
 export function createLock(random = Math.random): LockState {
-  // Shuffled by sorting the pins on a random key.
   const bindingOrder = Array.from({ length: PIN_COUNT }, (_, pin) => ({ pin, key: random() }))
     .sort((a, b) => a.key - b.key)
     .map(({ pin }) => pin);
@@ -62,11 +61,11 @@ export function createLock(random = Math.random): LockState {
   };
 }
 
-/** The pin the plug is binding on right now: only exists under tension. */
+/** Which pin is binding, or null without tension. */
 export const getBindingPin = (lock: LockState) =>
   lock.hasTension && !lock.isOpen ? lock.bindingOrder.find((pin) => !lock.isSet[pin]) : undefined;
 
-/** Pushes a pin up (or down, with a negative amount). The binding pin follows only part of the push: that is what makes it feel stiff. */
+/** Moves a pin by `amount` (negative is down). The binding pin only takes part of it, which is what makes it feel stiff. */
 export function liftPin(lock: LockState, pin: number, amount: number, now: number): LockState {
   const currentLift = lock.lifts[pin];
   const liftNeeded = lock.liftToSet[pin];

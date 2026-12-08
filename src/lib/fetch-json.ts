@@ -1,8 +1,8 @@
 const ONE_DAY = 60 * 60 * 24;
 const TIMEOUT_MS = 5000;
 
-// For the live numbers on the home page: fetched on the server, cached for a day. Null when the service can't be
-// reached, times out or answers with an error, so the page never breaks because of it.
+// Live numbers for the home page. Server-side, cached a day. Any failure (network, timeout, non-2xx) gives null,
+// so a flaky API can't take the page down.
 export async function fetchJson(url: string, headers?: HeadersInit): Promise<unknown> {
   try {
     const response = await fetch(url, {

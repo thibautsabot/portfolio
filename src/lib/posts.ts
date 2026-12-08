@@ -12,7 +12,7 @@ function readPost(slug: string): { meta: PostMeta; content: string } {
   const { data: frontmatter, content } = matter(file);
   const wordCount = content.split(/\s+/).length;
   const minutes = Math.max(1, Math.round(wordCount / WORDS_PER_MINUTE));
-  // YAML turns an unquoted date into a Date object: keep the plain "2024-03-31" form.
+  // gray-matter parses an unquoted date into a Date. We want "2024-03-31" back.
   const date =
     frontmatter.date instanceof Date ? frontmatter.date.toISOString().slice(0, 10) : String(frontmatter.date);
 
@@ -28,7 +28,7 @@ export function getPosts(): PostMeta[] {
     .sort((newer, older) => older.date.localeCompare(newer.date));
 }
 
-// A slug is only ever a file name: anything else (such as "../package") is not a post.
+// Bare file names only, so "../package" can't get through.
 export function getPost(slug: string) {
   if (!/^[\w-]+$/.test(slug) || !fs.existsSync(path.join(POSTS_DIR, `${slug}.mdx`))) return null;
   return readPost(slug);

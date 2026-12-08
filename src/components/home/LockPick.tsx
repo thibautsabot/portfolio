@@ -16,13 +16,13 @@ import {
   type LockState,
 } from "./lock";
 
-// Positions are in the units of the SVG's viewBox, with y growing downwards. The rules live in lock.ts.
+// viewBox units, y down. The game rules are in lock.ts.
 
 const VIEWBOX_WIDTH = 392;
 const VIEWBOX_HEIGHT = 200;
 const PLUG = { x: 356, y: 100 };
 const pinX = (pin: number) => 52 + pin * 52;
-const SHEAR_Y = 78; // where the plug meets the housing: every pin must be split exactly here
+const SHEAR_Y = 78; // plug/housing boundary, every pin has to split exactly here
 const CHAMBER_TOP = 12;
 const KEY_PIN_BOTTOM = 152;
 const DRIVER_LENGTH = 26;

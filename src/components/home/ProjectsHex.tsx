@@ -11,7 +11,7 @@ import tool from "../toolWindow.module.css";
 // projects.bin: the real UTF-8 bytes of every project (name NUL kind NUL), shown as a hex editor with a binary
 // template.
 
-// Projects take the Network panel's request colours in turn.
+// Borrowed from the Network panel's request types.
 const ENTRY_COLORS = ["--k-document", "--k-style", "--k-image", "--k-script", "--k-font"];
 const MORE_LABEL = "And plenty more on GitHub";
 const MORE_INDEX = projects.length; // the closing entry comes after the last project
@@ -149,8 +149,7 @@ export function ProjectsHex({
   const byteClass = ({ value, entryIndex }: FileByte) =>
     cx(styles.byte, value === 0 && styles.nul, entryIndex === highlighted && styles.hl);
 
-  // An entry's colour, and where its bytes start and how many there are: the stylesheet marks the entry while the
-  // sweep is on them.
+  // The CSS marks the card while the sweep is between --first and --first + --length.
   const entryVars = (entryIndex: number) => {
     const range = ranges[entryIndex];
     return vars({

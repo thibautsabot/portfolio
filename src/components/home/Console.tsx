@@ -9,14 +9,14 @@ import styles from "./Console.module.css";
 import tool from "../toolWindow.module.css";
 import consoleLine from "./consoleLine.module.css";
 
-// The chess puzzle is the first tab, so it is part of the page. The other interactive demos are loaded on demand,
-// and start loading as soon as their tab is hovered or focused.
+// Chess is the default tab, so it ships with the page. The others are lazy and prefetch when their tab is
+// hovered or focused.
 const loadLockPick = () => import("./LockPick");
 const loadHookDemo = () => import("./HookDemo");
 const loadLights = () => import("./SmartHomeLights");
 const loadPiano = () => import("./Piano");
 
-// While a demo's code loads, a skeleton in its shape holds its place, so the panel doesn't jump when it arrives.
+// Same footprint as the real demo, so nothing moves when it arrives.
 function Skeleton({ shape }: { shape: "lock" | "hook" | "lights" | "piano" }) {
   return (
     <div className={cx(styles.skeleton, styles[shape])}>
@@ -41,7 +41,7 @@ function Skeleton({ shape }: { shape: "lock" | "hook" | "lights" | "piano" }) {
   );
 }
 
-// next/dynamic needs its options written inline, so each demo repeats them.
+// next/dynamic wants literal options, hence the copy-paste.
 const LockPick = dynamic(() => loadLockPick().then((module) => module.LockPick), {
   ssr: false,
   loading: () => <Skeleton shape="lock" />,

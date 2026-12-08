@@ -1,7 +1,4 @@
-/*
- * Design tokens. Every colour, space, size, radius, type and motion value the site uses is defined here, and the
- * other stylesheets only reference them. Colours switch with the theme; everything else is the same in both.
- */
+/* Every value the other stylesheets use comes from here. Only the colours change with the theme. */
 
 /* ---------- Colour ---------- */
 
@@ -31,7 +28,7 @@
   color-scheme: light;
 }
 
-/* Dark theme: follows the system unless the toggle set data-theme on <html>. */
+/* Dark follows the OS until the toggle sets data-theme on <html>. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #15181e;
@@ -79,22 +76,22 @@
   color-scheme: dark;
 }
 
-/* Accent colours are mixed toward the text colour so small text stays readable, and the same mix backs the tints. */
+/* Plain accents are too faint as small text, so text gets them mixed toward --text. The tints reuse the scale. */
 :root {
   --lane-0: var(--k-document);
   --lane-1: var(--k-style);
   --faint: color-mix(in srgb, var(--muted) 95%, var(--surface));
   --text-of: 65%; /* how much of an accent colour stays in text */
-  --tint-1: 6%; /* washes: a hover or selected background */
+  --tint-1: 6%; /* hover / selected background */
   --tint-2: 12%;
   --tint-3: 22%;
   --tint-4: 40%; /* fills and rings */
   --tint-5: 55%;
   --tint-6: 80%; /* near-solid fills */
-  --bar-wait: 35%; /* the lighter part of a request bar: waiting before the response */
+  --bar-wait: 35%; /* the waiting part of a request bar */
 }
 
-/* Colours that do not follow the theme: the chess board and the piano are objects, not UI. */
+/* Same in both themes. A chess board doesn't turn dark at night. */
 :root {
   --board-light: #eee6d6;
   --board-dark: #b58b62;
@@ -108,10 +105,10 @@
   --piano-black-ink: #f5f6f7;
   --piano-down: #8fb7ea;
   --piano-down-ink: #101923;
-  --shadow-ink: 0 0 0; /* the rgb of every shadow */
+  --shadow-ink: 0 0 0; /* rgb, used by every shadow */
 }
 
-/* ---------- Space (a 4px grid, with one half step) ---------- */
+/* ---------- Space (4px grid, one half step) ---------- */
 
 :root {
   --space-0-5: 2px;
@@ -142,7 +139,7 @@
   --measure-narrow: 40rem;
   --measure-compact: 34rem;
   --measure-demo: 32rem;
-  --basis-aside: 14rem; /* the text beside the chess board wraps below it under this */
+  --basis-aside: 14rem; /* below this the chess notes wrap under the board */
   --panel-w: 580px; /* the Network panel in the hero */
   --name-w-hero: 184px;
   --label-w-print: 110px;
@@ -150,11 +147,11 @@
   --face-hero: clamp(120px, 11vw, 168px);
   --face-small: clamp(96px, 34vw, 140px);
   --keyboard-h: clamp(100px, 30vw, 155px);
-  --console-min-h: 350px; /* so switching tabs does not jump much */
+  --console-min-h: 350px; /* keeps tab switches from jumping */
   --head-h: 28px; /* Network panel rows */
   --row-h: 26px;
 
-  /* Fixed sizes of small things */
+  /* Small fixed sizes */
   --size-dot-sm: 8px;
   --size-dot: 10px;
   --size-dot-lg: 12px;
@@ -214,7 +211,7 @@
   --text-2xl: 1.5rem;
   --text-code: 0.88em; /* inline code, relative to its text */
   --text-print: 11pt;
-  /* Fluid sizes, one per role. */
+  /* Fluid, one per role */
   --text-kicker: clamp(1rem, 1.6vw, 1.25rem);
   --text-pitch: clamp(1.125rem, 1.8vw, 1.35rem);
   --text-card: clamp(1.3rem, 2.2vw, 1.6rem);
@@ -258,7 +255,7 @@
   --ease-out: ease-out;
 }
 
-/* ---------- Print: always on white with the light palette, whatever the screen theme ---------- */
+/* ---------- Print (light palette on white, whatever the screen theme) ---------- */
 
 @media print {
   :root:root:root {

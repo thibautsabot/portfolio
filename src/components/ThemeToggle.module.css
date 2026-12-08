@@ -30,7 +30,7 @@
   border-color: var(--ink);
 }
 
-/* Show the icon of the theme you would switch to. */
+/* The icon is the theme you'd switch to, not the current one. */
 .toggle .sun {
   display: none;
 }

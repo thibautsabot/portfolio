@@ -9,7 +9,7 @@
   font: var(--text-xs)/var(--leading-normal) var(--font-mono);
   text-align: center;
 }
-/* One octave and a bit: each key sits at --position (set by the component) times a white key's width. */
+/* left = --position × one white key */
 .keyboard {
   min-inline-size: 0;
   margin: 0;

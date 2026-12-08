@@ -55,7 +55,6 @@
   column-gap: 0.6ch;
 }
 
-/* Bytes are tinted by their project. */
 .dump .byte {
   border-radius: var(--radius-xs);
   color: var(--ink);
@@ -71,9 +70,8 @@
   color: var(--ink);
 }
 
-/* The parse sweep, all in CSS so React does not render every frame (like the Network trace). Each byte has its
-   index in --i and the root the ms per byte in --step: a byte stays faint until the cursor has passed it, and is a
-   solid block while the cursor is on it. Paused until the dump is in view (data-started). */
+/* The sweep is pure CSS, same trick as the Network trace. Each byte has its index in --i, the root has ms per byte
+   in --step. A byte is faint until the cursor passes and solid while it's under it. Paused until data-started. */
 [data-armed] .byte {
   animation:
     byte-waiting 0s linear calc((var(--i) + 1) * var(--step) * 1ms) backwards,
@@ -132,8 +130,7 @@
   background: color-mix(in srgb, var(--k) var(--tint-1), transparent);
 }
 
-/* The project name is the real link; its ::after stretches over the whole card so the card is clickable too.
-   Links inside the card (the store links) sit above that overlay with z-index. */
+/* Stretched link: the name's ::after covers the card. The store links sit above it. */
 .link {
   color: inherit;
   text-decoration: none;
@@ -249,7 +246,7 @@
   text-underline-offset: var(--underline-offset);
 }
 
-/* While the sweep is on an entry's bytes (--first and --length), its card is marked; the content is always visible. */
+/* Cards are always visible. The sweep only adds the marker. */
 [data-armed] .card {
   animation: entry-parsing calc(var(--length) * var(--step) * 1ms) linear calc(var(--first) * var(--step) * 1ms);
   animation-play-state: paused;
@@ -286,7 +283,7 @@
 }
 
 @media (max-width: 640px) {
-  /* On phones the hex dump is only decoration, and it pushes the projects down: hide it. */
+  /* Pure decoration on a phone, and it pushes the projects below the fold. */
   .dumpWrap {
     display: none;
   }

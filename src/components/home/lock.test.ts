@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PIN_COUNT, createLock, getBindingPin, liftPin, releasePin, toggleTension, type LockState } from "./lock.ts";
 
-// The same lock every time: Math.random is replaced by a constant.
+// Math.random is stubbed so the binding order never changes.
 const newLock = () => createLock(() => 0.5);
 
 /** The pin that binds in this place (0 is the first). */

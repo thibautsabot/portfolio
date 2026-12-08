@@ -12,7 +12,7 @@
   border-top: var(--border);
 }
 
-/* Writing and Say hello start with plain text: line the label up with it. */
+/* Writing and Say hello open with a paragraph rather than a card, so the label sits on its first line. */
 .block.textFirst {
   align-items: baseline;
 }
@@ -61,7 +61,7 @@
 }
 
 @media (min-width: 761px) {
-  /* Line the vitals up with the section content column (the label column plus the gap). */
+  /* label column + gap, same as the sections above */
   .footer {
     padding-left: calc(var(--gutter) + var(--label-w) + var(--space-6));
   }

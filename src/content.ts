@@ -1,4 +1,4 @@
-// Everything personal on the site lives here. Edit this file to update the content.
+// All the site's content. Edit here, not in the components.
 
 const githubUsername = "thibautsabot";
 const chessComUsername = "ginjiban";
@@ -83,7 +83,7 @@ export const career = {
   },
 } satisfies Record<string, Role>;
 
-// Starting a new job: add it to career above, then point this at it.
+// New job? Add it to career first, then point this at it.
 const currentJob = career.qonto;
 
 export const profile = {
@@ -159,7 +159,7 @@ export const gameAchievements: Achievement[] = [
   },
 ];
 
-/** How many of my pull requests each upstream repository merged, in the order they are shown. */
+/** Merged PRs per upstream repo, in display order. */
 export const mergedPullRequestsByRepo = {
   "vercel/next.js": 9,
   "jest-community/jest-extended": 1,
@@ -177,9 +177,9 @@ type Project = {
   kind: string;
   blurb: string;
   stack: string[];
-  /** Star count to show if GitHub cannot be reached (the live count is fetched daily). Without it, no stars are shown. */
+  /** Used when GitHub is unreachable. No fallback, no stars. */
   stars?: number;
-  /** Slug of the Firefox add-on, to show its live user count and rating. */
+  /** addons.mozilla.org slug, for the live users and rating. */
   firefoxAddon?: string;
   /** Chrome Web Store page of the same extension. */
   chromeExtension?: string;
@@ -224,6 +224,6 @@ export const projects: Project[] = [
   },
 ];
 
-/** The repository URL of one of the projects above, or my GitHub profile when there is no such project. */
+/** Repo URL of a project above, or my profile if it isn't one. */
 export const getProjectUrl = (projectName: string) =>
   projects.find((project) => project.name === projectName)?.url ?? profile.links.github;

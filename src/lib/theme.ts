@@ -1,6 +1,5 @@
 /**
- * The few colours that have to exist outside the stylesheets: the browser's theme-color and the social card, which
- * is rendered to an image. They repeat values from src/app/tokens.css, so change them together.
+ * Colours JS needs (theme-color meta, the OG image). Copied from src/app/tokens.css, so keep the two in sync.
  */
 export const theme = {
   light: { bg: "#f3f5f8" },
