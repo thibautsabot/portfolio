@@ -42,7 +42,6 @@
   }
 }
 
-/* A tool window is just its content on paper. */
 @media print {
   .window {
     border: 0;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PostList } from "@/components/PostList";
+import { PostList } from "@/components/PostList/PostList";
 import { profile } from "@/content";
 import { getPosts } from "@/lib/posts";
 import styles from "./article.module.css";

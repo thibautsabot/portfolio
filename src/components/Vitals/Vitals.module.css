@@ -1,0 +1,53 @@
+.caption {
+  margin: 0 0 var(--space-2);
+  color: var(--muted);
+}
+
+.vitals dl {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-7);
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+}
+
+.vital {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.vital::before {
+  content: "";
+  width: var(--size-dot-sm);
+  height: var(--size-dot-sm);
+  border-radius: var(--radius-round);
+  background: var(--line);
+}
+
+.vital.good::before {
+  background: var(--metric-fcp);
+}
+
+.vital.ok::before {
+  background: var(--request-script);
+}
+
+.vital.poor::before {
+  background: var(--metric-lcp);
+}
+
+.vital dt {
+  color: var(--muted);
+}
+
+.vital dd {
+  margin: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rating {
+  color: var(--muted);
+}

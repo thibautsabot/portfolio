@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "./tokens.css";
 import "./globals.css";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { ThemeToggle } from "@/components/ThemeToggle/ThemeToggle";
 import { profile } from "@/content";
 import { beforeFirstPaintScript } from "@/lib/before-first-paint";
 import { theme } from "@/lib/theme";
@@ -36,11 +36,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={display.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
+      {/* The script below sets data-theme and the preplay class on <html> before React hydrates. */}
       <head>
         <script dangerouslySetInnerHTML={{ __html: beforeFirstPaintScript }} />
       </head>
-      {/* Browser extensions often add attributes to <body> before React loads, which makes dev builds warn. */}
-      <body suppressHydrationWarning>
+      <body>
         <a className="skip" href="#main">
           Skip to content
         </a>

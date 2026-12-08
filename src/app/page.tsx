@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Hero } from "@/components/Hero";
-import { Vitals } from "@/components/Vitals";
-import { Console } from "@/components/home/Console";
-import { ContactLinks } from "@/components/ContactLinks";
-import { UpstreamLinks } from "@/components/UpstreamLinks";
-import { PostList } from "@/components/PostList";
-import { ProjectsHex } from "@/components/home/ProjectsHex";
-import { WorkGraph } from "@/components/home/WorkGraph";
+import { Hero } from "@/components/Hero/Hero";
+import { Vitals } from "@/components/Vitals/Vitals";
+import { Console } from "@/components/Console/Console";
+import { ContactLinks } from "@/components/ContactLinks/ContactLinks";
+import { UpstreamLinks } from "@/components/UpstreamLinks/UpstreamLinks";
+import { PostList } from "@/components/PostList/PostList";
+import { ProjectsHex } from "@/components/ProjectsHex/ProjectsHex";
+import { WorkGraph } from "@/components/WorkGraph/WorkGraph";
 import { about, community, githubOwnersWithLogo, mergedPullRequestsByRepo, profile, projects } from "@/content";
 import { getGithubStarCount } from "@/lib/github-stars";
 import { getFirefoxAddonStats, type FirefoxAddonStats } from "@/lib/firefox-addon";
@@ -17,7 +17,6 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 import { cx } from "@/lib/css";
 import styles from "./page.module.css";
 
-/** The avatar of a GitHub owner, if public/logos/github has one. */
 const logoOfOwner = (owner: string) => (githubOwnersWithLogo.has(owner) ? `/logos/github/${owner}.png` : undefined);
 
 const chips = [

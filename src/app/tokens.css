@@ -10,17 +10,19 @@
   --link: #2f5bd3;
   --select: #e4ecfd;
 
-  --k-document: #3e6fe0;
-  --k-font: #138f9e;
-  --k-script: #d0901a;
-  --k-fetch: #7a8596;
-  --k-style: #9a5fd6;
-  --k-wasm: #5a54c8;
-  --k-image: #2e9e68;
+  /* One colour per kind of request in the Network panel. The rest of the site borrows them as its accents. */
+  --request-document: #3e6fe0;
+  --request-font: #138f9e;
+  --request-script: #d0901a;
+  --request-fetch: #7a8596;
+  --request-style: #9a5fd6;
+  --request-wasm: #5a54c8;
+  --request-image: #2e9e68;
 
-  --m-fcp: #2e9e68;
-  --m-lcp: #d6453d;
-  --m-load: #3e6fe0;
+  /* The page-load metrics: first paint, largest paint, load. */
+  --metric-fcp: #2e9e68;
+  --metric-lcp: #d6453d;
+  --metric-load: #3e6fe0;
   --merged: #8250df;
 
   color-scheme: light;
@@ -37,16 +39,16 @@
     --line: #2c323d;
     --link: #8fb0ff;
     --select: #26334d;
-    --k-document: #6f97f5;
-    --k-font: #3cc2d1;
-    --k-script: #e7b04a;
-    --k-fetch: #98a3b5;
-    --k-style: #b88cf0;
-    --k-wasm: #8f89f0;
-    --k-image: #4cc48c;
-    --m-fcp: #4cc48c;
-    --m-lcp: #ff6b62;
-    --m-load: #6f97f5;
+    --request-document: #6f97f5;
+    --request-font: #3cc2d1;
+    --request-script: #e7b04a;
+    --request-fetch: #98a3b5;
+    --request-style: #b88cf0;
+    --request-wasm: #8f89f0;
+    --request-image: #4cc48c;
+    --metric-fcp: #4cc48c;
+    --metric-lcp: #ff6b62;
+    --metric-load: #6f97f5;
     --merged: #a67ff5;
     color-scheme: dark;
   }
@@ -60,24 +62,29 @@
   --line: #2c323d;
   --link: #8fb0ff;
   --select: #26334d;
-  --k-document: #6f97f5;
-  --k-font: #3cc2d1;
-  --k-script: #e7b04a;
-  --k-fetch: #98a3b5;
-  --k-style: #b88cf0;
-  --k-wasm: #8f89f0;
-  --k-image: #4cc48c;
-  --m-fcp: #4cc48c;
-  --m-lcp: #ff6b62;
-  --m-load: #6f97f5;
+  --request-document: #6f97f5;
+  --request-font: #3cc2d1;
+  --request-script: #e7b04a;
+  --request-fetch: #98a3b5;
+  --request-style: #b88cf0;
+  --request-wasm: #8f89f0;
+  --request-image: #4cc48c;
+  --metric-fcp: #4cc48c;
+  --metric-lcp: #ff6b62;
+  --metric-load: #6f97f5;
   --merged: #a67ff5;
   color-scheme: dark;
 }
 
-/* the plain accents are too faint for small text */
+/* A plain accent is too faint for small text, so each one used as text gets a stronger version. */
 :root {
-  --lane-0: var(--k-document);
-  --lane-1: var(--k-style);
+  --lane-0: var(--request-document);
+  --lane-1: var(--request-style);
+  --lane-0-text: color-mix(in srgb, var(--lane-0) var(--text-of), var(--ink));
+  --lane-1-text: color-mix(in srgb, var(--lane-1) var(--text-of), var(--ink));
+  --request-script-text: color-mix(in srgb, var(--request-script) var(--text-of), var(--ink));
+  --metric-fcp-text: color-mix(in srgb, var(--metric-fcp) var(--text-of), var(--ink));
+  --metric-lcp-text: color-mix(in srgb, var(--metric-lcp) var(--text-of), var(--ink));
   --faint: color-mix(in srgb, var(--muted) 95%, var(--surface));
   --text-of: 65%; /* how much of an accent colour stays in text */
   --tint-1: 6%; /* hover / selected background */
@@ -90,21 +97,9 @@
   --bar-wait: 35%; /* the waiting part of a request bar */
 }
 
-/* chess board, same in both themes */
+/* same in both themes */
 :root {
   --logo-tile: #fff; /* behind a logo, whatever the theme */
-  --board-light: #eee6d6;
-  --board-dark: #b58b62;
-  --board-ink: #1b1b1b;
-  --piano-frame: #d7dce1;
-  --piano-white: #f5f6f7;
-  --piano-white-edge: #b8bdc4;
-  --piano-white-ink: #24292f;
-  --piano-black: #242a33;
-  --piano-black-edge: #0e1116;
-  --piano-black-ink: #f5f6f7;
-  --piano-down: #8fb7ea;
-  --piano-down-ink: #101923;
   --shadow-ink: 0 0 0; /* rgb, used by every shadow */
 }
 
@@ -128,6 +123,7 @@
   --space-28: 112px;
 
   --gutter: clamp(var(--space-4), 4vw, var(--space-12));
+  --page-top: clamp(var(--space-8), 6vw, var(--space-18)); /* above the hero and above an article */
 
   /* Layout */
   --max: 1280px; /* page width */

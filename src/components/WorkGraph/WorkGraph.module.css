@@ -1,0 +1,433 @@
+.body {
+  padding: var(--space-3) var(--space-5) var(--space-2) var(--space-3);
+}
+
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.commit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-4);
+}
+
+.lane0 {
+  --lane-color: var(--lane-0);
+  --lane: 0;
+}
+
+.lane1 {
+  --lane-color: var(--lane-1);
+  --lane: 1;
+}
+
+.rail {
+  position: relative;
+  align-self: stretch;
+  width: calc(var(--lane-w) * 2 + var(--rail-pad));
+}
+
+.edge,
+.dot {
+  left: calc((var(--lane) + 0.5) * var(--lane-w));
+}
+
+.edge {
+  position: absolute;
+  width: var(--stroke);
+  margin-left: calc(var(--stroke) / -2);
+  background: var(--lane-color);
+  transform-origin: top;
+}
+
+.edgeFull {
+  top: 0;
+  bottom: 0;
+}
+
+.edgeFromDot {
+  top: var(--dot-y);
+  bottom: 0;
+}
+
+.edgeToDot {
+  top: 0;
+  height: var(--dot-y);
+}
+
+.edgeMergeIn {
+  top: calc(var(--dot-y) + var(--curve));
+  bottom: 0;
+}
+
+.edgeFork {
+  top: 0;
+  height: calc(var(--dot-y) - var(--curve));
+}
+
+.curve {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.curve path {
+  fill: none;
+  stroke: var(--lane-color);
+  stroke-width: 2;
+}
+
+.dot {
+  --size: var(--size-dot-lg);
+  --halo: var(--space-1);
+  position: absolute;
+  top: var(--dot-y);
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: var(--radius-round);
+  background: var(--lane-color);
+  box-shadow: 0 0 0 var(--halo) var(--surface);
+}
+
+.dot.merge {
+  background: var(--surface);
+  border: var(--stroke) solid var(--lane-color);
+}
+
+.dot.head {
+  --size: var(--size-dot-xl);
+  box-shadow:
+    0 0 0 var(--bar) var(--surface),
+    0 0 0 calc(var(--bar) + var(--stroke)) var(--lane-color);
+}
+
+.main {
+  min-width: 0;
+  padding: var(--space-4) 0 var(--space-6);
+}
+
+.commit + .commit .main {
+  border-top: var(--border);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.hash {
+  color: var(--faint);
+}
+
+.ref {
+  font-weight: var(--weight-semibold);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid currentColor;
+  white-space: nowrap;
+  line-height: var(--leading-body);
+}
+
+.ref.refHead {
+  color: var(--surface);
+  background: var(--lane-0);
+  border-color: var(--lane-0);
+}
+
+.ref.refBranch {
+  color: var(--lane-1-text);
+}
+
+.ref.refTag {
+  color: var(--request-script-text);
+}
+
+.when {
+  margin-left: auto;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.logo {
+  flex: none;
+  width: var(--size-logo);
+  height: var(--size-logo);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--logo-tile);
+  object-fit: cover;
+}
+
+.initials {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-0-5) var(--space-3);
+  font-size: var(--text-job);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-tight);
+}
+
+.title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.title a:hover {
+  text-decoration: underline;
+}
+
+.role {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.summary {
+  margin: var(--space-2) 0 0;
+  max-width: var(--measure-narrow);
+}
+
+.minor .main {
+  padding: var(--space-2) 0 var(--space-4);
+}
+
+.minor .title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-snug);
+}
+
+.minor .summary {
+  margin-top: var(--space-0-5);
+  color: var(--muted);
+  font-size: var(--text-md);
+}
+
+.more ul {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.1em;
+  max-width: var(--measure-narrow);
+  color: var(--muted);
+}
+
+.more li {
+  margin-bottom: var(--space-1);
+}
+
+.more li::marker {
+  color: var(--faint);
+}
+
+.more .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--lane-0-text);
+}
+
+.more .tags li {
+  text-transform: lowercase;
+}
+
+.more .tags li::before {
+  content: "#";
+}
+
+.toggle {
+  display: inline-block;
+  margin-top: var(--space-2);
+  padding: var(--space-0-5) 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--link);
+  cursor: pointer;
+  list-style: none;
+}
+
+.toggle::-webkit-details-marker {
+  display: none;
+}
+
+.toggle:hover {
+  text-decoration: underline;
+}
+
+.opened,
+.details[open] .closed {
+  display: none;
+}
+
+.details[open] .opened {
+  display: inline;
+}
+
+.details[open] > .toggle {
+  margin-bottom: var(--space-0-5);
+}
+
+/* The lines draw in as their commit scrolls into view. RevealOnScroll sets data-armed on the list once the script
+   runs, and data-revealed on each commit when it is on screen. Without that (no script, reduced motion) the
+   finished graph is shown. */
+@media (prefers-reduced-motion: no-preference) {
+  .log[data-armed] .edge {
+    transition: transform var(--duration-draw) var(--ease-out);
+  }
+
+  .log[data-armed] :is(.curve, .dot) {
+    transition: opacity var(--duration-slow) var(--ease-out) var(--duration-base);
+  }
+
+  .log[data-armed] .commit:not([data-revealed]) .edge {
+    transform: scaleY(0);
+  }
+
+  .log[data-armed] .commit:not([data-revealed]) :is(.curve, .dot) {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .body {
+    padding: var(--space-2) var(--space-4) var(--space-1) var(--space-1);
+  }
+  .commit {
+    column-gap: var(--space-2);
+  }
+}
+
+@media print {
+  .rail,
+  .toggle,
+  .hash,
+  .ref {
+    display: none !important;
+  }
+
+  .details::details-content {
+    content-visibility: visible;
+  }
+
+  .body {
+    padding: 0;
+  }
+
+  .commit {
+    display: block;
+  }
+
+  .heading,
+  .meta {
+    break-after: avoid;
+  }
+
+  .summary,
+  .more li {
+    break-inside: avoid;
+  }
+
+  .commit .main,
+  .minor .main {
+    display: block;
+    padding: var(--print-gap) 0;
+    border: 0;
+  }
+
+  .meta {
+    float: right;
+    margin: 0 0 0 var(--print-gap);
+    font-size: var(--print-text-small);
+  }
+
+  .heading {
+    gap: var(--print-gap);
+  }
+
+  .summary,
+  .details {
+    clear: both;
+  }
+
+  .logo {
+    width: var(--print-logo);
+    height: var(--print-logo);
+    border-radius: var(--radius-sm);
+    font-size: var(--print-text-small);
+  }
+
+  .title,
+  .minor .title {
+    gap: 0 var(--print-gap);
+    font-size: var(--print-title);
+  }
+
+  .role {
+    font-size: var(--print-text);
+  }
+
+  .summary,
+  .minor .summary {
+    max-width: none;
+    margin: var(--print-gap) 0 0;
+    font-size: inherit;
+  }
+
+  .more ul {
+    max-width: none;
+    margin: var(--print-gap) 0 0;
+  }
+
+  .more li {
+    margin: 0;
+  }
+
+  .more .tags {
+    gap: 0 1.1ch;
+    margin-top: var(--print-gap);
+    font-size: var(--print-text-small);
+    color: var(--muted);
+  }
+
+  .more .tags li {
+    text-transform: none;
+  }
+
+  .more .tags li::before {
+    content: none;
+  }
+}

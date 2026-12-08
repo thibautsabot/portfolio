@@ -1,0 +1,57 @@
+.line {
+  position: relative;
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-10);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) var(--tint-5), transparent);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+}
+
+.line::before {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-2);
+  width: var(--size-glyph);
+  font: var(--weight-bold) var(--text-xs)/var(--leading-code) var(--font-mono);
+  text-align: center;
+}
+
+.info::before {
+  content: "i";
+  color: var(--request-document);
+}
+
+.warn {
+  background: color-mix(in srgb, var(--request-script) var(--tint-2), transparent);
+}
+
+.warn::before {
+  content: "!";
+  color: var(--request-script);
+}
+
+.cmd {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.line code {
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+}
+
+.button {
+  margin: var(--space-2) var(--space-4) 0 var(--space-10);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--link);
+}

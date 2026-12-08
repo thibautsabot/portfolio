@@ -5,7 +5,6 @@ import styles from "./not-found.module.css";
 
 export const metadata: Metadata = { title: "Page not found" };
 
-// Next.js uses this page for every URL that does not exist, with a 404 status.
 export default function NotFound() {
   return (
     <main id="main" className={styles.page}>

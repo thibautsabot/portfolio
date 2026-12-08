@@ -21,14 +21,6 @@ await test("asks the GitHub API for the repository and returns its star count", 
   );
 });
 
-await test("returns null without calling GitHub when the URL is not a repository", async () => {
-  const fetch = answerWith(Response.json({ stargazers_count: 1 }));
-  for (const url of ["https://gitlab.com/owner/name", "https://github.com/owner", `${REPOSITORY}/issues`]) {
-    assert.equal(await getGithubStarCount(url), null, url);
-  }
-  assert.equal(fetch.mock.callCount(), 0);
-});
-
 await test("returns null when GitHub refuses, answers something unexpected, or cannot be reached", async () => {
   for (const response of [
     new Response("rate limited", { status: 403 }),

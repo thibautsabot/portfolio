@@ -1,7 +1,5 @@
 export const THEME_STORAGE_KEY = "theme";
 
-// Inlined in <head> with toString(), so it can't close over anything. Sets the saved theme before paint, and hides
-// the Network trace until it plays (unless reduced motion).
 function beforeFirstPaint(storageKey: string) {
   const root = document.documentElement;
 

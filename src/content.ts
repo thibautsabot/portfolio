@@ -4,7 +4,6 @@ const chessComUsername = "ginjiban";
 export type Role = {
   company: string;
   url?: string;
-  /** A file in public/logos. Without one, the work graph shows the initials. */
   logo?: string;
   title: string;
   period: string;
@@ -93,7 +92,6 @@ export const career = {
   },
 } satisfies Record<string, Role>;
 
-// New job? Add it to career first, then point this at it.
 const currentJob = career.qonto;
 
 export const profile = {
@@ -117,7 +115,6 @@ export const profile = {
   languages: ["French (native)", "English (full professional, TOEFL certified)"],
 };
 
-/** Talks and community work that are not jobs. Each logo is a file in public/logos. */
 export const community = [
   {
     logo: "/logos/dotconferences.jpg",
@@ -147,37 +144,32 @@ export const hobbies = {
     "My home is my test bench. Devices forgotten at the bottom of a drawer, working together and staying local: Home Assistant, Zigbee, MQTT, ESP32, SmartThings. Current obsession: telling appliances apart from the whole house's electricity consumption (NILM).",
   ],
   games: [
-    "Depending on my mood, I'm either sweating in a competitive FPS or peacefully optimizing a virtual factory.",
+    "Depending on my mood, I'm either sweating in a competitive FPS or getting immersed in a virtual world.",
     "Some of the best games I've played were the ones I expected nothing from.",
   ],
-  chess: [
-    "I'm around 1500 on chess.com, so please don't ask me about the Sicilian 😂",
-    `I'm always up for a game or a puzzle, feel free to [challenge me.](${profile.links.chessCom})`,
-  ],
+  chess: ["I'm around 1500 on chess.com, so please don't ask me about the Sicilian 😂"],
   piano: [
     "I'm learning the piano, and it's humbling: only practice and discipline make it work. You repeat it until your hands get it.",
     "(I swear the dust on the piano is because of the vacuum cleaner).",
   ],
 };
 
-/** logo is a file in public/logos/games. */
 type Achievement = { title: string; text: string; logo: string; locked?: boolean };
 
 export const gameAchievements: Achievement[] = [
   {
     title: "Competitive nature",
-    text: "When you pretend that buying a new keyboard will make you better. — Overwatch",
+    text: "When pretending that buying a new keyboard will make you better at the game — Overwatch",
     logo: "/logos/games/overwatch.png",
   },
   {
     title: "Just one more build…",
-    text: "Farming weeks to gain 1% more damage. — Path of Exile 2",
+    text: "Farming weeks to gain 1% more damage — Path of Exile 2",
     logo: "/logos/games/path-of-exile-2.png",
-    locked: true,
   },
   {
     title: "The factory must grow",
-    text: "There's always something left to optimize. — Satisfactory",
+    text: "There's always something left to optimize — Satisfactory",
     logo: "/logos/games/satisfactory.png",
   },
 ];
@@ -199,9 +191,7 @@ type Project = {
   kind: string;
   blurb: string;
   stack: string[];
-  /** shown when GitHub is unreachable */
   stars?: number;
-  /** addons.mozilla.org slug */
   firefoxAddon?: string;
   chromeExtension?: string;
 };
@@ -246,9 +236,7 @@ export const projects: Project[] = [
   },
 ];
 
-/** Repo URL of a project above, or my profile if it isn't one. */
 export const getProjectUrl = (projectName: string) =>
   projects.find((project) => project.name === projectName)?.url ?? profile.links.github;
 
-/** GitHub owners whose avatar is in public/logos/github (the others get a dot). */
 export const githubOwnersWithLogo = new Set(["vercel", "jest-community", "strophe", "istanbuljs", "excalidraw"]);
