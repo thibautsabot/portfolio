@@ -6,6 +6,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { formatDate, getPost, getPosts } from "@/lib/posts";
 import { profile } from "@/content";
 import { cx } from "@/lib/css";
+import { shareImage } from "@/lib/site";
 import styles from "../article.module.css";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -17,11 +18,20 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const post = getPost((await params).slug);
   if (!post) return {};
-  const { title, description } = post.meta;
+  const { title, description, date, slug } = post.meta;
   return {
     title,
     description,
-    alternates: { canonical: `/blog/${post.meta.slug}` },
+    alternates: { canonical: `/blog/${slug}` },
+    openGraph: {
+      type: "article",
+      title,
+      description,
+      publishedTime: date,
+      authors: [profile.name],
+      images: [shareImage],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [shareImage] },
   };
 }
 
