@@ -74,13 +74,13 @@ function PieceImage({ piece }: { piece: PieceCode }) {
 export function ChessPuzzle() {
   const [position, setPosition] = useState(STARTING_POSITION);
   const [selected, setSelected] = useState<Square | null>(null);
-  const [moveNumber, setMoveNumber] = useState<MoveNumber>(1);
+  const [stage, setStage] = useState<MoveNumber | "solved">(1);
   const [tabStop, setTabStop] = useState<Square>(QUEEN_SACRIFICE.from); // roving tabindex: the one square in the tab order
   const [message, setMessage] = useState<Message>(INTRO_MESSAGE);
   const [hasMissed, setHasMissed] = useState(false);
   const squareButtons = useRef<Record<Square, HTMLButtonElement | null>>({});
 
-  const isSolved = message === SOLVED_MESSAGE;
+  const isSolved = stage === "solved";
   const selectedPiece = selected ? position[selected] : undefined;
   const shownMessage: Message =
     selected && selectedPiece
@@ -91,16 +91,18 @@ export function ChessPuzzle() {
       : message;
 
   const playMove = (from: Square, to: Square) => {
-    const { outcome, position: afterMove } = applyMove(position, moveNumber, from, to);
+    if (stage === "solved") return;
+    const { outcome, position: afterMove } = applyMove(position, stage, from, to);
     setPosition(afterMove);
     if (outcome === "sacrifice") {
-      setMoveNumber(2);
+      setStage(2);
       setMessage(MATE_IN_ONE_MESSAGE);
     } else if (outcome === "mate") {
+      setStage("solved");
       setMessage(SOLVED_MESSAGE);
     } else {
       setHasMissed(true);
-      setMessage(wrongMoveMessage(moveNumber));
+      setMessage(wrongMoveMessage(stage));
     }
     setSelected(null);
   };
@@ -125,7 +127,7 @@ export function ChessPuzzle() {
 
     if (square === selected) {
       setSelected(null);
-      setMessage(moveNumber === 1 ? INTRO_MESSAGE : MATE_IN_ONE_MESSAGE);
+      setMessage(stage === 1 ? INTRO_MESSAGE : MATE_IN_ONE_MESSAGE);
     } else if (isWhite(piece)) {
       setSelected(square); // another piece of mine: pick that one instead
     } else {
@@ -149,7 +151,7 @@ export function ChessPuzzle() {
   const restart = () => {
     setPosition(STARTING_POSITION);
     setSelected(null);
-    setMoveNumber(1);
+    setStage(1);
     setHasMissed(false);
     setMessage(INTRO_MESSAGE);
   };
@@ -204,7 +206,7 @@ export function ChessPuzzle() {
           <a href={`${profile.links.github}/chess-scrapper`}>a scraper</a> to keep them offline. Challenge me on{" "}
           <a href={profile.links.chessCom}>chess.com</a>: I am {profile.chessComUsername}.
         </p>
-        {(hasMissed || moveNumber === 2 || isSolved) && (
+        {(hasMissed || stage !== 1) && (
           <button type="button" className={cx(consoleLine.button, styles.button)} onClick={restart}>
             Reset board
           </button>

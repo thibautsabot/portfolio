@@ -55,29 +55,48 @@
   column-gap: 0.6ch;
 }
 
-/* Bytes: faint until parsed, then tinted by their project. */
-.dump span[class] {
-  color: var(--faint);
+/* Bytes are tinted by their project. */
+.dump .byte {
   border-radius: var(--radius-xs);
-}
-
-.dump .done.byte {
   color: var(--ink);
   background: color-mix(in srgb, var(--k) var(--tint-2), transparent);
 }
 
-.dump .done.nul {
+.dump .nul {
   color: var(--faint);
 }
 
-.dump .head {
-  background: var(--ink);
-  color: var(--surface);
-}
-
-.dump .hl.byte {
+.dump .hl {
   background: color-mix(in srgb, var(--k) var(--tint-4), transparent);
   color: var(--ink);
+}
+
+/* The parse sweep, all in CSS so React does not render every frame (like the Network trace). Each byte has its
+   index in --i and the root the ms per byte in --step: a byte stays faint until the cursor has passed it, and is a
+   solid block while the cursor is on it. Paused until the dump is in view (data-started). */
+[data-armed] .byte {
+  animation:
+    byte-waiting 0s linear calc((var(--i) + 1) * var(--step) * 1ms) backwards,
+    byte-cursor calc(var(--step) * 1ms) linear calc(var(--i) * var(--step) * 1ms);
+  animation-play-state: paused;
+}
+
+[data-started] .byte {
+  animation-play-state: running;
+}
+
+@keyframes byte-waiting {
+  from {
+    color: var(--faint);
+    background: transparent;
+  }
+}
+
+@keyframes byte-cursor {
+  from,
+  to {
+    background: var(--ink);
+  }
 }
 
 .legend {
@@ -230,10 +249,22 @@
   text-underline-offset: var(--underline-offset);
 }
 
-/* While parsing, the entry under the cursor is marked; content itself is always visible. */
-.entry.parsing .card {
-  border-left-color: var(--k);
-  background: color-mix(in srgb, var(--k) var(--tint-1), transparent);
+/* While the sweep is on an entry's bytes (--first and --length), its card is marked; the content is always visible. */
+[data-armed] .card {
+  animation: entry-parsing calc(var(--length) * var(--step) * 1ms) linear calc(var(--first) * var(--step) * 1ms);
+  animation-play-state: paused;
+}
+
+[data-started] .card {
+  animation-play-state: running;
+}
+
+@keyframes entry-parsing {
+  from,
+  to {
+    border-left-color: var(--k);
+    background: color-mix(in srgb, var(--k) var(--tint-1), transparent);
+  }
 }
 
 @media (max-width: 1000px) {

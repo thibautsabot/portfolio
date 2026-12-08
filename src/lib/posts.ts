@@ -28,8 +28,9 @@ export function getPosts(): PostMeta[] {
     .sort((newer, older) => older.date.localeCompare(newer.date));
 }
 
+// A slug is only ever a file name: anything else (such as "../package") is not a post.
 export function getPost(slug: string) {
-  if (!getPosts().some((post) => post.slug === slug)) return null;
+  if (!/^[\w-]+$/.test(slug) || !fs.existsSync(path.join(POSTS_DIR, `${slug}.mdx`))) return null;
   return readPost(slug);
 }
 

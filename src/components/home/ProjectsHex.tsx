@@ -118,52 +118,40 @@ export function ProjectsHex({
 }) {
   const { bytes, ranges } = useMemo(() => buildProjectsFile(), []);
   const byteCount = bytes.length;
-  const [cursor, setCursor] = useState(byteCount);
-  const [isAnimated, setIsAnimated] = useState(false);
+  // "armed" waits for the hex dump to scroll into view, "parsing" plays the sweep, "done" is the finished file.
+  const [phase, setPhase] = useState<"armed" | "parsing" | "done">("done");
   const [highlighted, setHighlighted] = useState<number | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const frameRef = useRef(0);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    setIsAnimated(true);
-    setCursor(0);
+    setPhase("armed");
 
+    let timer = 0;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         observer.disconnect();
-        const startedAt = performance.now();
-        const moveCursor = (now: number) => {
-          const progress = Math.min(1, (now - startedAt) / PARSE_MS);
-          setCursor(Math.round(progress * byteCount));
-          if (progress < 1) frameRef.current = requestAnimationFrame(moveCursor);
-        };
-        frameRef.current = requestAnimationFrame(moveCursor);
+        setPhase("parsing");
+        timer = window.setTimeout(() => setPhase("done"), PARSE_MS);
       },
       { threshold: PARSE_THRESHOLD },
     );
     observer.observe(root);
     return () => {
       observer.disconnect();
-      cancelAnimationFrame(frameRef.current);
+      window.clearTimeout(timer);
     };
-  }, [byteCount]);
+  }, []);
 
-  const byteClass = ({ value, entryIndex }: FileByte, byteIndex: number) =>
-    cx(
-      styles.byte,
-      colorClass(entryIndex),
-      value === 0 && styles.nul,
-      byteIndex < cursor && styles.done,
-      byteIndex === cursor && styles.head,
-      entryIndex === highlighted && styles.hl,
-    );
+  const byteClass = ({ value, entryIndex }: FileByte) =>
+    cx(styles.byte, colorClass(entryIndex), value === 0 && styles.nul, entryIndex === highlighted && styles.hl);
 
-  const isParsing = (entryIndex: number) => {
+  // Where an entry's bytes start and how many there are: the stylesheet marks the entry while the sweep is on them.
+  const rangeVars = (entryIndex: number) => {
     const range = ranges[entryIndex];
-    return isAnimated && range !== undefined && cursor >= range.start && cursor < range.end;
+    return range && vars({ "--first": range.start, "--length": range.end - range.start });
   };
 
   const hexDump = (
@@ -183,7 +171,8 @@ export function ProjectsHex({
               {rowBytes.map((byte, column) => (
                 <span
                   key={rowOffset + column}
-                  className={byteClass(byte, rowOffset + column)}
+                  className={byteClass(byte)}
+                  style={vars({ "--i": rowOffset + column })}
                   onPointerEnter={() => setHighlighted(byte.entryIndex)}
                 >
                   {formatByte(byte.value)}
@@ -206,13 +195,19 @@ export function ProjectsHex({
   });
 
   return (
-    <div className={tool.window} ref={rootRef} data-armed={isAnimated || undefined}>
+    <div
+      className={tool.window}
+      ref={rootRef}
+      data-armed={phase !== "done" || undefined}
+      data-started={phase === "parsing" || undefined}
+      style={vars({ "--step": PARSE_MS / byteCount })}
+    >
       <div className={tool.bar}>
         <span className={tool.title}>Hex</span>
         <span className={tool.file}>projects.bin</span>
         <span className={tool.stat}>
           {projects.length} picks and the rest, {byteCount} bytes
-          {isAnimated && cursor < byteCount ? ", parsing…" : ""}
+          {phase !== "done" ? ", parsing…" : ""}
         </span>
       </div>
       <div className={styles.body}>
@@ -220,12 +215,8 @@ export function ProjectsHex({
           {projects.map((project, projectIndex) => (
             <li
               key={project.name}
-              className={cx(
-                styles.entry,
-                colorClass(projectIndex),
-                isParsing(projectIndex) && styles.parsing,
-                highlighted === projectIndex && styles.hl,
-              )}
+              className={cx(styles.entry, colorClass(projectIndex), highlighted === projectIndex && styles.hl)}
+              style={rangeVars(projectIndex)}
               {...highlightHandlers(projectIndex)}
             >
               <div className={styles.card}>
@@ -259,13 +250,8 @@ export function ProjectsHex({
             </li>
           ))}
           <li
-            className={cx(
-              styles.entry,
-              styles.more,
-              styles.kMore,
-              isParsing(MORE_INDEX) && styles.parsing,
-              highlighted === MORE_INDEX && styles.hl,
-            )}
+            className={cx(styles.entry, styles.more, styles.kMore, highlighted === MORE_INDEX && styles.hl)}
+            style={rangeVars(MORE_INDEX)}
             {...highlightHandlers(MORE_INDEX)}
           >
             <div className={styles.card}>
