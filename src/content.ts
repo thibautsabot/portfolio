@@ -137,7 +137,7 @@ export const hobbies = {
     "I love to learn and to understand how things work. Lately I've been picking locks to see how they work. Have fun unlocking the one below.",
   ],
   reverseEngineering: [
-    "Reverse engineering is an amazing way to learn. In my toolbox: LineageOS (a custom Android ROM), microG (open-source Google services), LSPosed (hooks apps and the system), mitmproxy (reads network traffic) and Frida (injects code into running apps). For me, understanding how something works is often more satisfying than using it.",
+    "Reverse engineering is an amazing way to learn. In my toolbox: LineageOS (a custom Android ROM), microG (privacy focused), LSPosed (hooks apps and the system), mitmproxy (reads network traffic) and Frida (injects code into running apps). For me, understanding how something works is often more satisfying than using it.",
   ],
   smartHome: [
     "My home is my test bench. Devices forgotten at the bottom of a drawer, working together and staying local: Home Assistant, Zigbee, MQTT, ESP32, SmartThings. Current obsession: telling appliances apart from the whole house's electricity consumption (NILM).",

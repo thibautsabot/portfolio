@@ -237,7 +237,6 @@
   from,
   to {
     border-left-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) var(--tint-1), transparent);
   }
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cx, vars } from "@/lib/css";
 import styles from "./LockPick.module.css";
 import {
@@ -43,6 +43,18 @@ export function LockPick() {
   const pinRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [focusedPin, setFocusedPin] = useState<number | null>(null);
   const dragRef = useRef<{ pin: number; lastY: number; scale: number } | null>(null);
+
+  // Chrome on mobile ignores touch-action on SVG shapes, so dragging a pin would scroll the page instead.
+  // Cancelling the touch on a pin keeps the drag with the pointer events below. It has to be a native listener, as React's touchstart is passive.
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return undefined;
+    const keepOnPin = (event: TouchEvent) => {
+      if (event.target instanceof Element && event.target.closest(`.${styles.pin}`)) event.preventDefault();
+    };
+    svg.addEventListener("touchstart", keepOnPin, { passive: false });
+    return () => svg.removeEventListener("touchstart", keepOnPin);
+  }, []);
 
   const pushPin = (pin: number, amount: number) => {
     const now = performance.now();
