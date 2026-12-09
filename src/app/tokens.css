@@ -19,7 +19,6 @@
   --request-wasm: #5a54c8;
   --request-image: #2e9e68;
 
-  /* The page-load metrics: first paint, largest paint, load. */
   --metric-fcp: #2e9e68;
   --metric-lcp: #d6453d;
   --metric-load: #3e6fe0;
@@ -28,7 +27,6 @@
   color-scheme: light;
 }
 
-/* Dark follows the OS until the toggle sets data-theme on <html>. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #15181e;
@@ -76,7 +74,6 @@
   color-scheme: dark;
 }
 
-/* A plain accent is too faint for small text, so each one used as text gets a stronger version. */
 :root {
   --lane-0: var(--request-document);
   --lane-1: var(--request-style);
@@ -97,13 +94,10 @@
   --bar-wait: 35%; /* the waiting part of a request bar */
 }
 
-/* same in both themes */
 :root {
-  --logo-tile: #fff; /* behind a logo, whatever the theme */
-  --shadow-ink: 0 0 0; /* rgb, used by every shadow */
+  --logo-tile: #fff;
+  --shadow-ink: 0 0 0;
 }
-
-/* ---------- Space (4px grid, one half step) ---------- */
 
 :root {
   --space-0-5: 2px;
@@ -125,25 +119,24 @@
   --gutter: clamp(var(--space-4), 4vw, var(--space-12));
   --page-top: clamp(var(--space-8), 6vw, var(--space-18)); /* above the hero and above an article */
 
-  /* Layout */
-  --max: 1280px; /* page width */
-  --label-w: 140px; /* the section label column */
+  --max: 1280px;
+  --label-w: 140px;
   --name-w: 220px; /* the Network panel's name column */
-  --measure-article: 46rem; /* line lengths */
+  --measure-article: 46rem;
   --measure-wide: 54rem;
   --measure: 44rem;
   --measure-narrow: 40rem;
   --measure-compact: 34rem;
   --measure-demo: 32rem;
-  --basis-aside: 14rem; /* below this the chess notes wrap under the board */
-  --panel-w: 580px; /* the Network panel in the hero */
+  --basis-aside: 14rem;
+  --panel-w: 580px;
   --name-w-hero: 184px;
-  --face: clamp(120px, 14vw, 200px); /* the portrait */
+  --face: clamp(120px, 14vw, 200px);
   --face-hero: clamp(120px, 11vw, 168px);
   --face-small: clamp(96px, 34vw, 140px);
   --keyboard-h: clamp(100px, 30vw, 155px);
-  --console-min-h: 350px; /* keeps tab switches from jumping */
-  --head-h: 28px; /* Network panel rows */
+  --console-min-h: 350px;
+  --head-h: 28px;
   --row-h: 26px;
 
   /* Small fixed sizes */
@@ -151,21 +144,19 @@
   --size-dot: 10px;
   --size-dot-lg: 12px;
   --size-dot-xl: 16px;
-  --size-logo-sm: 18px; /* a repo owner next to its name */
-  --size-logo-md: 28px; /* a logo beside a line of text */
-  --size-logo: 40px; /* a company or a school in the work graph */
-  --size-glyph: 14px; /* the level icon in a console line */
+  --size-logo-sm: 18px;
+  --size-logo-md: 28px;
+  --size-logo: 40px;
+  --size-glyph: 14px;
   --size-control: 36px;
   --size-tile: 44px;
-  --size-game-logo: 64px; /* a game's logo on its achievement */
+  --size-game-logo: 64px;
   --size-bulb: 88px;
   --size-board: 264px;
   --hairline: 1px;
   --stroke: 2px;
   --marker-w: 1.5px;
 }
-
-/* ---------- Shape ---------- */
 
 :root {
   --radius-xs: 2px;
@@ -177,10 +168,10 @@
   --radius-round: 50%;
 
   --border: 1px solid var(--line);
-  --bar: 3px; /* the accent bar on a card or a quote */
+  --bar: 3px;
   --focus-ring: 2px solid var(--link);
-  --focus-offset: 2px; /* outside the element */
-  --focus-inset: -3px; /* inside it, where the parent clips */
+  --focus-offset: 2px;
+  --focus-inset: -3px;
 
   --shadow-sm: 0 1px 3px rgb(var(--shadow-ink) / 0.13);
   --shadow-md: 0 2px 3px rgb(var(--shadow-ink) / 0.27);
@@ -192,8 +183,6 @@
   --z-bar: 5;
   --z-skip: 10;
 }
-
-/* ---------- Type ---------- */
 
 :root {
   --underline-offset: 0.18em;
@@ -208,8 +197,7 @@
   --text-lg: 1.15rem;
   --text-xl: 1.25rem;
   --text-2xl: 1.5rem;
-  --text-code: 0.88em; /* inline code, relative to its text */
-  /* Print: a CV of one or two A4 pages */
+  --text-code: 0.88em;
   --print-text: 9pt;
   --print-text-small: 8pt;
   --print-title: 10.5pt;
@@ -219,7 +207,6 @@
   --print-face: 20mm;
   --print-logo: 7mm;
   --print-label-w: 24mm;
-  /* Fluid, one per role */
   --text-kicker: clamp(1rem, 1.6vw, 1.25rem);
   --text-pitch: clamp(1.125rem, 1.8vw, 1.35rem);
   --text-card: clamp(1.3rem, 2.2vw, 1.6rem);
@@ -251,20 +238,16 @@
   --weight-black: 800;
 }
 
-/* ---------- Motion ---------- */
-
 :root {
   --duration-instant: 1ms;
   --duration-fast: 70ms;
   --duration-base: 160ms;
   --duration-slow: 250ms;
   --duration-slower: 350ms;
-  --duration-draw: 600ms; /* a line of the git graph drawing in */
+  --duration-draw: 600ms;
   --duration-spin: 800ms;
   --ease-out: ease-out;
 }
-
-/* ---------- Print (light palette on white, whatever the screen theme) ---------- */
 
 @media print {
   :root:root:root {

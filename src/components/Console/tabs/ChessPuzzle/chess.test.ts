@@ -10,6 +10,20 @@ await test("1.Qg8+ is answered by Rxg8, and it is White's move again", () => {
   assert.equal(position.f8, undefined);
 });
 
+await test("the reply shows the board before Rxg8, with the queen on g8 and the rook still on f8", () => {
+  const { reply } = applyMove(STARTING_POSITION, 1, "d5", "g8");
+  assert.deepEqual({ from: reply?.from, to: reply?.to }, { from: "f8", to: "g8" });
+  assert.equal(reply?.positionBeforeReply.g8, "wQ");
+  assert.equal(reply?.positionBeforeReply.d5, undefined);
+  assert.equal(reply?.positionBeforeReply.f8, "bR");
+});
+
+await test("only the sacrifice has a reply", () => {
+  const afterSacrifice = applyMove(STARTING_POSITION, 1, "d5", "g8").position;
+  assert.equal(applyMove(afterSacrifice, 2, "g5", "f7").reply, undefined);
+  assert.equal(applyMove(STARTING_POSITION, 1, "d5", "d8").reply, undefined);
+});
+
 await test("2.Nf7 after the sacrifice is mate", () => {
   const afterSacrifice = applyMove(STARTING_POSITION, 1, "d5", "g8").position;
   const { outcome, position } = applyMove(afterSacrifice, 2, "g5", "f7");

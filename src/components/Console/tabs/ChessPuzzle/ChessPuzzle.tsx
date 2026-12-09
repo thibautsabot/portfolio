@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { profile } from "@/content";
 import { cx } from "@/lib/css";
 import {
@@ -28,6 +28,10 @@ const ARROW_STEPS: Partial<Record<string, [file: number, rank: number]>> = {
   ArrowDown: [0, -1],
 };
 const SPRITE_URL = "/chess-pieces.svg";
+const SLIDE_MS = 250;
+const REPLY_DELAY_MS = SLIDE_MS + 200; // a short pause before Black answers
+
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const PIECE_NAMES: Record<PieceCode, string> = {
   wK: "white king",
   wQ: "white queen",
@@ -79,6 +83,8 @@ export function ChessPuzzle() {
   const [message, setMessage] = useState<Message>(INTRO_MESSAGE);
   const [hasMissed, setHasMissed] = useState(false);
   const squareButtons = useRef<Record<Square, HTMLButtonElement | null>>({});
+  const slideRef = useRef<{ from: Square; to: Square } | null>(null); // the move to slide in on the next render
+  const replyTimerRef = useRef<number | null>(null);
 
   const isSolved = stage === "solved";
   const selectedPiece = selected ? position[selected] : undefined;
@@ -90,10 +96,55 @@ export function ChessPuzzle() {
         }
       : message;
 
+  const cancelReply = useCallback(() => {
+    if (replyTimerRef.current !== null) window.clearTimeout(replyTimerRef.current);
+    replyTimerRef.current = null;
+  }, []);
+
+  useEffect(() => cancelReply, [cancelReply]);
+
+  // The piece that just arrived starts on the square it came from and slides to its own.
+  useLayoutEffect(() => {
+    const move = slideRef.current;
+    slideRef.current = null;
+    if (!move || prefersReducedMotion()) return;
+
+    const from = squareButtons.current[move.from];
+    const to = squareButtons.current[move.to];
+    const piece = to?.querySelector("svg");
+    if (!from || !to || !piece) return;
+
+    const start = from.getBoundingClientRect();
+    const end = to.getBoundingClientRect();
+    piece.style.position = "relative";
+    piece.style.zIndex = "1";
+    const slide = piece.animate(
+      [{ transform: `translate(${start.left - end.left}px, ${start.top - end.top}px)` }, { transform: "none" }],
+      { duration: SLIDE_MS, easing: "ease-out" },
+    );
+    const settle = () => {
+      piece.style.position = "";
+      piece.style.zIndex = "";
+    };
+    slide.onfinish = settle;
+    slide.oncancel = settle;
+  });
+
   const playMove = (from: Square, to: Square) => {
     if (stage === "solved") return;
-    const { outcome, position: afterMove } = applyMove(position, stage, from, to);
-    setPosition(afterMove);
+    const { outcome, position: afterMove, reply } = applyMove(position, stage, from, to);
+    if (reply && !prefersReducedMotion()) {
+      slideRef.current = { from, to };
+      setPosition(reply.positionBeforeReply);
+      replyTimerRef.current = window.setTimeout(() => {
+        replyTimerRef.current = null;
+        slideRef.current = { from: reply.from, to: reply.to };
+        setPosition(afterMove);
+      }, REPLY_DELAY_MS);
+    } else {
+      if (outcome !== "wrong") slideRef.current = { from, to };
+      setPosition(afterMove);
+    }
     if (outcome === "sacrifice") {
       setStage(2);
       setMessage(MATE_IN_ONE_MESSAGE);
@@ -108,7 +159,7 @@ export function ChessPuzzle() {
   };
 
   const handleSquareClick = (square: Square) => {
-    if (isSolved) return;
+    if (isSolved || replyTimerRef.current !== null) return; // nothing to do while Black is playing
     const piece = position[square];
 
     if (!selected) {
@@ -149,6 +200,8 @@ export function ChessPuzzle() {
   };
 
   const restart = () => {
+    cancelReply();
+    slideRef.current = null;
     setPosition(STARTING_POSITION);
     setSelected(null);
     setStage(1);

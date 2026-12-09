@@ -172,7 +172,7 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .pair {
     grid-template-columns: minmax(0, 1fr);
   }

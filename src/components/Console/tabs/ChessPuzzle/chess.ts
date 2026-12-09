@@ -36,14 +36,24 @@ export function applyMove(
   moveNumber: MoveNumber,
   from: Square,
   to: Square,
-): { outcome: "sacrifice" | "mate" | "wrong"; position: Position } {
+): {
+  outcome: "sacrifice" | "mate" | "wrong";
+  position: Position;
+  /** Black's forced answer, with the board as it is before Black plays it. Only after the sacrifice. */
+  reply?: { from: Square; to: Square; positionBeforeReply: Position };
+} {
   const afterMove = { ...position, [to]: position[from] };
   delete afterMove[from];
 
   if (moveNumber === 1 && from === QUEEN_SACRIFICE.from && to === QUEEN_SACRIFICE.to) {
+    const positionBeforeReply = { ...afterMove };
     delete afterMove[RECAPTURING_ROOK];
     afterMove[to] = "bR";
-    return { outcome: "sacrifice", position: afterMove };
+    return {
+      outcome: "sacrifice",
+      position: afterMove,
+      reply: { from: RECAPTURING_ROOK, to, positionBeforeReply },
+    };
   }
   if (moveNumber === 2 && from === SMOTHERED_MATE.from && to === SMOTHERED_MATE.to) {
     return { outcome: "mate", position: afterMove };
