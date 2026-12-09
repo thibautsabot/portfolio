@@ -48,7 +48,7 @@
   --glow: color-mix(in srgb, var(--request-script) var(--tint-4), transparent);
   color: var(--request-script);
   background: color-mix(in srgb, var(--request-script) var(--tint-3), var(--surface));
-  box-shadow: 0 0 var(--glow-size) var(--glow);
+  box-shadow: 0 0 40px var(--glow);
 }
 
 .bulb.on svg {

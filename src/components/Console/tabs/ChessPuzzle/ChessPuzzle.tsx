@@ -103,7 +103,6 @@ export function ChessPuzzle() {
 
   useEffect(() => cancelReply, [cancelReply]);
 
-  // The piece that just arrived starts on the square it came from and slides to its own.
   useLayoutEffect(() => {
     const move = slideRef.current;
     slideRef.current = null;

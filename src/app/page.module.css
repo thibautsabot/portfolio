@@ -139,7 +139,7 @@ ul.facts {
   .block {
     display: block;
     position: relative;
-    padding: var(--print-section) 0 var(--print-section) var(--print-label-w);
+    padding: var(--print-section) 0 var(--print-section) 24mm;
     break-inside: auto;
   }
 

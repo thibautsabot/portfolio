@@ -37,7 +37,8 @@
 .dump .byte {
   border-radius: var(--radius-xs);
   color: var(--ink);
-  background: color-mix(in srgb, var(--accent) var(--tint-rest), transparent);
+  /* a byte at rest, between a wash and a hover */
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .dump .nul {
@@ -200,7 +201,7 @@
 }
 
 .name {
-  font-size: var(--text-card);
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
   font-weight: var(--weight-heavy);
   letter-spacing: var(--tracking-heading);
   line-height: var(--leading-tight);
@@ -294,7 +295,6 @@
     border: 0;
   }
 
-  /* "Plugin, 66 stars, Name, link" run along one line, then the description */
   .card,
   .entry.hl .card,
   [data-armed] .card,

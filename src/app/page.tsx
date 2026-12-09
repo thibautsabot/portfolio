@@ -13,9 +13,10 @@ import { getGithubStarCount } from "@/lib/github-stars";
 import { getFirefoxAddonStats, type FirefoxAddonStats } from "@/lib/firefox-addon";
 import { getPosts } from "@/lib/posts";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
 import { cx } from "@/lib/css";
 import styles from "./page.module.css";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const logoOfOwner = (owner: string) => (githubOwnersWithLogo.has(owner) ? `/logos/github/${owner}.png` : undefined);
 

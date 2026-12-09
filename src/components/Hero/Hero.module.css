@@ -8,19 +8,19 @@
 
 @media (min-width: 1280px) {
   .hero {
-    grid-template-columns: minmax(0, 1fr) var(--panel-w);
+    grid-template-columns: minmax(0, 1fr) 580px;
     align-items: center;
     gap: var(--space-20);
     padding-top: clamp(var(--space-12), 9vh, var(--space-28));
   }
   .hero .name {
-    font-size: var(--text-name-hero);
+    font-size: clamp(3.4rem, 7vw, 6.25rem);
   }
   .hero .nameRow {
     gap: var(--space-7);
   }
   .hero .face {
-    width: var(--face-hero);
+    width: clamp(120px, 11vw, 168px);
   }
 }
 
@@ -32,16 +32,16 @@
 
 .kicker {
   margin-top: 15px;
-  font-size: var(--text-kicker);
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
   color: var(--muted);
   width: fit-content;
 }
 
 .name {
-  font-size: var(--text-name);
+  font-size: clamp(3.4rem, 9vw, 7.5rem);
   font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-display);
+  letter-spacing: -0.05em;
+  line-height: 0.95;
   width: fit-content;
 }
 
@@ -55,7 +55,7 @@
 
 .pitch p {
   margin: 0 0 var(--space-4);
-  font-size: var(--text-pitch);
+  font-size: clamp(1.125rem, 1.8vw, 1.35rem);
   line-height: var(--leading-normal);
 }
 
@@ -67,7 +67,7 @@
 
 .face {
   flex: none;
-  width: var(--face);
+  width: clamp(120px, 14vw, 200px);
 }
 
 .face img {
@@ -84,10 +84,10 @@
     gap: var(--space-4);
   }
   .face {
-    width: var(--face-small);
+    width: clamp(96px, 34vw, 140px);
   }
   .name {
-    font-size: var(--text-name-small);
+    font-size: 15vw;
   }
 }
 
@@ -109,7 +109,7 @@
   }
 
   .name {
-    font-size: var(--print-name);
+    font-size: 26pt;
     line-height: var(--leading-none);
   }
 
@@ -122,7 +122,7 @@
   }
 
   .face {
-    width: var(--print-face);
+    width: 20mm;
   }
 
   .pitch {

@@ -77,8 +77,6 @@
 :root {
   --lane-0: var(--request-document);
   --lane-1: var(--request-style);
-  --lane-0-text: color-mix(in srgb, var(--lane-0) var(--text-of), var(--ink));
-  --lane-1-text: color-mix(in srgb, var(--lane-1) var(--text-of), var(--ink));
   --request-script-text: color-mix(in srgb, var(--request-script) var(--text-of), var(--ink));
   --metric-fcp-text: color-mix(in srgb, var(--metric-fcp) var(--text-of), var(--ink));
   --metric-lcp-text: color-mix(in srgb, var(--metric-lcp) var(--text-of), var(--ink));
@@ -87,7 +85,6 @@
   --tint-1: 6%; /* hover / selected background */
   --tint-2: 12%;
   --tint-3: 22%;
-  --tint-rest: 18%; /* a hex byte at rest, between a wash and a hover */
   --tint-4: 40%; /* fills and rings */
   --tint-5: 55%;
   --tint-6: 80%; /* near-solid fills */
@@ -95,7 +92,6 @@
 }
 
 :root {
-  --logo-tile: #fff;
   --shadow-ink: 0 0 0;
 }
 
@@ -122,20 +118,12 @@
   --max: 1280px;
   --label-w: 140px;
   --name-w: 220px; /* the Network panel's name column */
-  --measure-article: 46rem;
   --measure-wide: 54rem;
   --measure: 44rem;
   --measure-narrow: 40rem;
   --measure-compact: 34rem;
   --measure-demo: 32rem;
-  --basis-aside: 14rem;
-  --panel-w: 580px;
-  --name-w-hero: 184px;
-  --face: clamp(120px, 14vw, 200px);
-  --face-hero: clamp(120px, 11vw, 168px);
-  --face-small: clamp(96px, 34vw, 140px);
   --keyboard-h: clamp(100px, 30vw, 155px);
-  --console-min-h: 350px;
   --head-h: 28px;
   --row-h: 26px;
 
@@ -143,19 +131,14 @@
   --size-dot-sm: 8px;
   --size-dot: 10px;
   --size-dot-lg: 12px;
-  --size-dot-xl: 16px;
   --size-logo-sm: 18px;
   --size-logo-md: 28px;
   --size-logo: 40px;
-  --size-glyph: 14px;
   --size-control: 36px;
-  --size-tile: 44px;
   --size-game-logo: 64px;
   --size-bulb: 88px;
-  --size-board: 264px;
   --hairline: 1px;
   --stroke: 2px;
-  --marker-w: 1.5px;
 }
 
 :root {
@@ -173,15 +156,8 @@
   --focus-offset: 2px;
   --focus-inset: -3px;
 
-  --shadow-sm: 0 1px 3px rgb(var(--shadow-ink) / 0.13);
-  --shadow-md: 0 2px 3px rgb(var(--shadow-ink) / 0.27);
-  --shadow-pop: 0 6px 18px rgb(var(--shadow-ink) / 0.18);
-  --glow-size: 40px;
-
   --z-raised: 1;
   --z-tip: 2;
-  --z-bar: 5;
-  --z-skip: 10;
 }
 
 :root {
@@ -201,22 +177,11 @@
   --print-text: 9pt;
   --print-text-small: 8pt;
   --print-title: 10.5pt;
-  --print-name: 26pt;
   --print-gap: 1.5mm;
   --print-section: 3.5mm;
-  --print-face: 20mm;
   --print-logo: 7mm;
-  --print-label-w: 24mm;
-  --text-kicker: clamp(1rem, 1.6vw, 1.25rem);
-  --text-pitch: clamp(1.125rem, 1.8vw, 1.35rem);
-  --text-card: clamp(1.3rem, 2.2vw, 1.6rem);
-  --text-job: clamp(1.35rem, 2.4vw, 1.7rem);
   --text-title: clamp(2.2rem, 6vw, 3.6rem);
-  --text-name: clamp(3.4rem, 9vw, 7.5rem);
-  --text-name-hero: clamp(3.4rem, 7vw, 6.25rem);
-  --text-name-small: 15vw;
 
-  --leading-display: 0.95;
   --leading-none: 1;
   --leading-tight: 1.15;
   --leading-snug: 1.4;
@@ -225,7 +190,6 @@
   --leading-relaxed: 1.7;
   --leading-code: 1.8;
 
-  --tracking-display: -0.05em;
   --tracking-title: -0.03em;
   --tracking-heading: -0.02em;
   --tracking-snug: -0.01em;

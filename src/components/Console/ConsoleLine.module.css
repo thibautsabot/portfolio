@@ -11,7 +11,7 @@
   position: absolute;
   left: var(--space-4);
   top: var(--space-2);
-  width: var(--size-glyph);
+  width: 14px;
   font: var(--weight-bold) var(--text-xs)/var(--leading-code) var(--font-mono);
   text-align: center;
 }

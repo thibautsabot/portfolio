@@ -11,7 +11,7 @@
 }
 
 .board {
-  width: var(--size-board);
+  width: 264px;
   aspect-ratio: 1;
   border: var(--border);
   border-radius: var(--radius-sm);
@@ -76,7 +76,7 @@
 }
 
 .side {
-  flex: 1 1 var(--basis-aside);
+  flex: 1 1 14rem;
   min-width: 0;
 }
 

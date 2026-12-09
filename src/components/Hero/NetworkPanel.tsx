@@ -97,8 +97,6 @@ const LOAD_MS = Math.max(...REQUESTS.map((request) => request.start + request.du
 const END_MS = LOAD_MS + 100; // the trace ends here, and the ruler scale with it
 const RULER_TICKS = [0, 500, 1000];
 
-const timing = (start: number, duration = 0) => vars({ "--start": start, "--dur": duration });
-
 export function NetworkPanel() {
   const panelRef = useRef<HTMLElement>(null);
   const countRef = useRef<HTMLSpanElement>(null);
@@ -268,13 +266,13 @@ export function NetworkPanel() {
         )}
 
         <div className={styles.markers} aria-hidden="true">
-          <span className={cx(styles.marker, styles.fcp)} style={timing(FCP_MS)}>
+          <span className={cx(styles.marker, styles.fcp)} style={vars({ "--start": FCP_MS })}>
             <b>FCP</b>
           </span>
-          <span className={cx(styles.marker, styles.lcp)} style={timing(LCP_MS)}>
+          <span className={cx(styles.marker, styles.lcp)} style={vars({ "--start": LCP_MS })}>
             <b>LCP</b>
           </span>
-          <span className={cx(styles.marker, styles.load)} style={timing(LOAD_MS)}>
+          <span className={cx(styles.marker, styles.load)} style={vars({ "--start": LOAD_MS })}>
             <b>Load</b>
           </span>
         </div>

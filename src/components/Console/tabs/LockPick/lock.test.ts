@@ -107,7 +107,7 @@ await test("setting every pin in binding order opens the lock and reports the ti
   let state = raiseUntilSet(lock, nthToBind(lock, 0), 0);
   for (const pin of lock.bindingOrder.slice(1)) state = raiseUntilSet(state, pin, 5000);
   assert.equal(state.isOpen, true);
-  assert.equal(state.message, "Open! Picked in 5 s. The plug turns.");
+  assert.equal(state.message, "Open sesame! Picked in 5 s. The plug turns.");
 });
 
 await test("the open message mentions the oversets it took", () => {

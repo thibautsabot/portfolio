@@ -39,7 +39,6 @@ export function applyMove(
 ): {
   outcome: "sacrifice" | "mate" | "wrong";
   position: Position;
-  /** Black's forced answer, with the board as it is before Black plays it. Only after the sacrifice. */
   reply?: { from: Square; to: Square; positionBeforeReply: Position };
 } {
   const afterMove = { ...position, [to]: position[from] };

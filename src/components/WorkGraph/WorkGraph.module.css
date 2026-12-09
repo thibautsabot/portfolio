@@ -100,7 +100,7 @@
 }
 
 .dot.head {
-  --size: var(--size-dot-xl);
+  --size: 16px;
   box-shadow:
     0 0 0 var(--bar) var(--surface),
     0 0 0 calc(var(--bar) + var(--stroke)) var(--lane-color);
@@ -146,7 +146,7 @@
 }
 
 .ref.refBranch {
-  color: var(--lane-1-text);
+  color: color-mix(in srgb, var(--lane-1) var(--text-of), var(--ink));
 }
 
 .ref.refTag {
@@ -171,7 +171,7 @@
   height: var(--size-logo);
   border: var(--border);
   border-radius: var(--radius-lg);
-  background: var(--logo-tile);
+  background: #fff; /* a white tile, so logos stay legible in dark mode */
   object-fit: cover;
 }
 
@@ -191,7 +191,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-0-5) var(--space-3);
-  font-size: var(--text-job);
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
   font-weight: var(--weight-heavy);
   letter-spacing: var(--tracking-heading);
   line-height: var(--leading-tight);
@@ -258,7 +258,7 @@
   list-style: none;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: var(--lane-0-text);
+  color: color-mix(in srgb, var(--lane-0) var(--text-of), var(--ink));
 }
 
 .more .tags li {

@@ -44,7 +44,6 @@
   align-self: center;
 }
 
-/* A repo with a logo shows it in place of the dot (the spinner still takes over while GitHub loads). */
 .upstream a.hasLogo:not(.pending)::before {
   display: none;
 }

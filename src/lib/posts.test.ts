@@ -2,8 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { getPost, getPosts } from "./posts.ts";
 
-// These read the real posts in content/, so a post with broken frontmatter fails here.
-
 await test("every post has a title, a description, a plain date and a reading time", () => {
   const posts = getPosts();
   assert.ok(posts.length > 0);

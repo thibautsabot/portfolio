@@ -104,7 +104,6 @@ export const profile = {
     "I build large React and Next.js frontends, keep them fast, and help the teams that work on them ship with confidence.",
   email: "thibaut.sabot+portfolio@protonmail.com",
   githubUsername,
-  chessComUsername,
   links: {
     github: `https://github.com/${githubUsername}`,
     chessCom: `https://www.chess.com/member/${chessComUsername}`,
@@ -182,8 +181,6 @@ export const mergedPullRequestsByRepo = {
   "excalidraw/excalidraw": 1,
   "renke/import-sort": 1,
 } satisfies Record<string, number>;
-
-export const nextjsMergedPullRequests = mergedPullRequestsByRepo["vercel/next.js"];
 
 type Project = {
   name: string;
